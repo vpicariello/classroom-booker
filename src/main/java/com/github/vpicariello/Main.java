@@ -2,7 +2,7 @@ package com.github.vpicariello;
 
 public class Main {
 
-    @SuppressWarnings({"unused", "UnnecessaryModifier"})
+    @SuppressWarnings({"unused"})
     public static void main(String[] args) {
 
     }

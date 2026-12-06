@@ -70,12 +70,11 @@ public class ProfessorRegistry {
      * @brief Registers a new professor using case-insensitive email uniqueness
      * (FI2.1, FI2.2).
      * @param professor Professor to register.
-     * @pre `professor != null` and no professor with the same email
-     * (case-insensitive) is registered (FI2.2).
+     * @pre `professor != null`.
      * @post `professor` is stored in `professorMap` and, if active, in
      * `activeProfessors`.
-     * @throws IllegalStateException If a professor with the same email is
-     * already registered.
+     * @throws IllegalStateException If a professor with the same email
+     * (case-insensitive) is already registered (FI2.2).
      */
     public void addProfessor(Professor professor) {
         throw new UnsupportedOperationException("Not yet implemented");
@@ -87,12 +86,11 @@ public class ProfessorRegistry {
      * @param email Professor's email (case-insensitive).
      * @param name New first name.
      * @param surname New last name.
-     * @pre `email`, `name`, and `surname` are non-null and non-blank; an active
-     * professor exists for `email` (FI2.5, UC7).
+     * @pre `email`, `name`, and `surname` are non-null and non-blank (UC7).
      * @post The professor's name and surname are updated and `activeProfessors`
      * remains sorted (FI2.9).
      * @throws IllegalArgumentException If no active professor exists for
-     * `email`.
+     * `email` (FI2.5).
      */
     public void updateProfessor(String email, String name, String surname) {
         throw new UnsupportedOperationException("Not yet implemented");
@@ -120,8 +118,7 @@ public class ProfessorRegistry {
      * @brief Restores a logically deleted professor and re-inserts them into
      * `activeProfessors`.
      * @param email Professor's email (case-insensitive).
-     * @pre `email != null` and a professor with `email` exists in
-     * `professorMap`.
+     * @pre `email != null`.
      * @post The professor has `isDeleted() == false` and is present in
      * `activeProfessors`.
      * @return `true` if the professor was deleted and restored, `false` if

@@ -1,0 +1,63 @@
+package com.github.vpicariello.persistence;
+
+import org.jetbrains.annotations.NotNull;
+
+import java.io.*;
+
+/**
+ * Implementation of {@link PersistentStorage} that serializes binary data to a file.
+ */
+public abstract class PersistentFileStorage implements PersistentStorage {
+
+    /**
+     * @brief the file where data is serialized
+     */
+    private final File file;
+
+    /**
+     * Creates a new {@link PersistentFileStorage}.
+     *
+     * @param file the file to save to.
+     */
+    public PersistentFileStorage(File file) {
+        this.file = file;
+    }
+
+    @Override
+    public void save() throws IOException {
+        throw new UnsupportedOperationException("not yet implemented");
+    }
+
+
+    @Override
+    public void load() throws IOException {
+        throw new UnsupportedOperationException("not yet implemented");
+    }
+
+    /**
+     * Called when {@link PersistentFileStorage#load()} is called after the file stream has been opened
+     *
+     * @param in the input stream coming from the file
+     * @throws IOException if an IOException occurs while loading
+     */
+    protected abstract void loadData(InputStream in) throws IOException;
+
+
+    /**
+     * Called when {@link PersistentFileStorage#save()} is called after the file stream has been opened
+     *
+     * @param out the output stream going to the file
+     * @throws IOException if an IOException occurs while loading
+     */
+    protected abstract void saveData(OutputStream out) throws IOException;
+
+    /**
+     * Returns the file where data will be stored.
+     *
+     * @return the file
+     */
+    @NotNull
+    public File getFile() {
+        return file;
+    }
+}

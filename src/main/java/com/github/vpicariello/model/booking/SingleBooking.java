@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import java.time.LocalDate;
 
 /**
- * @brief Represents an isolated, non-recurring classroom booking (ED1.3, FI3.3).
+ * Represents an isolated, non-recurring classroom booking (ED1.3, FI3.3).
  *
  * Stores its own professor email, activity type, and activity description
  * directly, independently from any `BookingGroup`.
@@ -23,22 +23,22 @@ import java.time.LocalDate;
 public class SingleBooking extends Booking {
 
     /**
-     * @brief Institutional email of the professor responsible for the booking.
+     * Institutional email of the professor responsible for the booking.
      */
     private final String professorEmail;
 
     /**
-     * @brief Descriptive title of the booked activity.
+     * Descriptive title of the booked activity.
      */
     private final String description;
 
     /**
-     * @brief Category of the booked activity.
+     * Category of the booked activity.
      */
     private final ActivityType activityType;
 
     /**
-     * @brief Creates a single, standalone classroom booking.
+     * Creates a single, standalone classroom booking.
      *
      * @param classroomId    Identifier of the booked classroom.
      * @param professorEmail Institutional email of the responsible professor.
@@ -72,7 +72,7 @@ public class SingleBooking extends Booking {
     }
 
     /**
-     * @brief Returns the email of the professor responsible for this booking.
+     * Returns the email of the professor responsible for this booking.
      *
      * @return Non-null institutional email.
      */
@@ -82,7 +82,7 @@ public class SingleBooking extends Booking {
     }
 
     /**
-     * @brief Returns the type of activity scheduled in this booking.
+     * Returns the type of activity scheduled in this booking.
      *
      * @return Non-null `ActivityType`.
      */
@@ -92,7 +92,7 @@ public class SingleBooking extends Booking {
     }
 
     /**
-     * @brief Returns the description of the booked activity.
+     * Returns the description of the booked activity.
      *
      * @return Non-null activity description.
      */

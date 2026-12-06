@@ -14,7 +14,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * @brief Represents a recurring booking series and its occurrences (ED1.4, FI3.4-FI3.5, FI4.6, FI4.8-FI4.9).
+ * Represents a recurring booking series and its occurrences (ED1.4, FI3.4-FI3.5, FI4.6, FI4.8-FI4.9).
  *
  * Holds the metadata shared by all occurrences in the series (professor email,
  * activity type, activity description), the recurrence definition (start date,
@@ -35,42 +35,42 @@ import java.util.Map;
 public class BookingGroup {
 
     /**
-     * @brief Internal chronologically ordered list of occurrences belonging to this series.
+     * Internal chronologically ordered list of occurrences belonging to this series.
      */
     private final BookingList bookings;
 
     /**
-     * @brief Institutional email of the professor responsible for the series.
+     * Institutional email of the professor responsible for the series.
      */
     private final String professorEmail;
 
     /**
-     * @brief Shared activity description for all occurrences in the series.
+     * Shared activity description for all occurrences in the series.
      */
     private final String description;
 
     /**
-     * @brief Shared activity type for all occurrences in the series.
+     * Shared activity type for all occurrences in the series.
      */
     private final ActivityType activityType;
 
     /**
-     * @brief Inclusive start date of the recurrence range (ED1.4).
+     * Inclusive start date of the recurrence range (ED1.4).
      */
     private final LocalDate startDate;
 
     /**
-     * @brief Inclusive end date of the recurrence range (ED1.4).
+     * Inclusive end date of the recurrence range (ED1.4).
      */
     private final LocalDate endDate;
 
     /**
-     * @brief Unmodifiable map associating each scheduled weekday with its time interval (ED1.4).
+     * Unmodifiable map associating each scheduled weekday with its time interval (ED1.4).
      */
     private final Map<DayOfWeek, BookingTimeInterval> weeklySchedule;
 
     /**
-     * @brief Creates a recurring booking group with shared professor, description, and activity type.
+     * Creates a recurring booking group with shared professor, description, and activity type.
      *
      * @param professorEmail Institutional email of the responsible professor.
      * @param description    Descriptive title of the activity.
@@ -95,7 +95,7 @@ public class BookingGroup {
     }
 
     /**
-     * @brief Requests the addition of a new `GroupedBooking` occurrence to this series.
+     * Requests the addition of a new `GroupedBooking` occurrence to this series.
      *
      * Creates a `GroupedBooking` owned by `this` and validates it against
      * existing occurrences in `bookings`. The occurrence is added only when
@@ -122,7 +122,7 @@ public class BookingGroup {
     }
 
     /**
-     * @brief Removes a single occurrence from this series (FI4.6, UC17).
+     * Removes a single occurrence from this series (FI4.6, UC17).
      *
      * @param booking Occurrence to remove from this group.
      * @return `true` if the occurrence belonged to this group and was removed,
@@ -137,7 +137,7 @@ public class BookingGroup {
     }
 
     /**
-     * @brief Removes all occurrences whose start timestamp is strictly after `from` (FI4.8, FI4.9, UC18).
+     * Removes all occurrences whose start timestamp is strictly after `from` (FI4.8, FI4.9, UC18).
      *
      * @param from Reference timestamp; occurrences starting strictly after `from` are removed.
      * @return Number of removed occurrences (zero or positive).
@@ -151,7 +151,7 @@ public class BookingGroup {
     }
 
     /**
-     * @brief Returns the `BookingList` containing the occurrences of this series.
+     * Returns the `BookingList` containing the occurrences of this series.
      *
      * @return Non-null `BookingList` of occurrences in chronological order.
      */
@@ -160,7 +160,7 @@ public class BookingGroup {
     }
 
     /**
-     * @brief Returns the institutional email of the professor responsible for the series.
+     * Returns the institutional email of the professor responsible for the series.
      *
      * @return Non-null professor email.
      */
@@ -169,7 +169,7 @@ public class BookingGroup {
     }
 
     /**
-     * @brief Returns the shared activity description of the series.
+     * Returns the shared activity description of the series.
      *
      * @return Non-null activity description.
      */
@@ -178,7 +178,7 @@ public class BookingGroup {
     }
 
     /**
-     * @brief Returns the shared activity type of the series (ED1.5).
+     * Returns the shared activity type of the series (ED1.5).
      *
      * @return Non-null `ActivityType`.
      */
@@ -187,7 +187,7 @@ public class BookingGroup {
     }
 
     /**
-     * @brief Returns the inclusive start date of the series recurrence range (ED1.4).
+     * Returns the inclusive start date of the series recurrence range (ED1.4).
      *
      * @return Start `LocalDate`, or `null` if not configured via `BookingGroupBuilder`.
      */
@@ -196,7 +196,7 @@ public class BookingGroup {
     }
 
     /**
-     * @brief Returns the inclusive end date of the series recurrence range (ED1.4).
+     * Returns the inclusive end date of the series recurrence range (ED1.4).
      *
      * @return End `LocalDate`, or `null` if not configured via `BookingGroupBuilder`.
      */
@@ -205,7 +205,7 @@ public class BookingGroup {
     }
 
     /**
-     * @brief Returns an unmodifiable view of the weekly schedule (ED1.4).
+     * Returns an unmodifiable view of the weekly schedule (ED1.4).
      *
      * @return Non-null unmodifiable map from weekday (`DayOfWeek`) to `BookingTimeInterval`.
      */

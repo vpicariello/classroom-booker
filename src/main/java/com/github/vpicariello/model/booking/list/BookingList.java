@@ -11,7 +11,7 @@ import java.util.NavigableSet;
 import java.util.TreeSet;
 
 /**
- * @brief Abstract chronologically ordered collection of non-overlapping bookings for a single resource (FI3.11-FI3.13, FI4.1).
+ * Abstract chronologically ordered collection of non-overlapping bookings for a single resource (FI3.11-FI3.13, FI4.1).
  *
  * Maintains bookings sorted by start timestamp in a `NavigableSet` so that
  * overlap checks against the immediately preceding and following bookings run
@@ -31,17 +31,17 @@ import java.util.TreeSet;
 public abstract class BookingList implements Iterable<Booking> {
 
     /**
-     * @brief Comparator ordering bookings chronologically by start timestamp.
+     * Comparator ordering bookings chronologically by start timestamp.
      */
     private static final Comparator<Booking> START_TIME_COMPARATOR = Comparator.comparing(Booking::getStart);
 
     /**
-     * @brief Navigable set storing non-overlapping bookings ordered by start time.
+     * Navigable set storing non-overlapping bookings ordered by start time.
      */
     private final NavigableSet<Booking> bookings;
 
     /**
-     * @brief Creates an empty booking list ordered by start timestamp.
+     * Creates an empty booking list ordered by start timestamp.
      *
      * @post `size() == 0` and `getValues()` is empty.
      */
@@ -50,7 +50,7 @@ public abstract class BookingList implements Iterable<Booking> {
     }
 
     /**
-     * @brief Evaluates whether `booking` can be inserted without overlapping existing entries (FI3.11-FI3.13, UC14).
+     * Evaluates whether `booking` can be inserted without overlapping existing entries (FI3.11-FI3.13, UC14).
      *
      * Inspects only the immediate neighbors (`floor` and `ceiling`) in
      * `O(log n)` time without modifying the list. If a conflict is found,
@@ -71,7 +71,7 @@ public abstract class BookingList implements Iterable<Booking> {
     }
 
     /**
-     * @brief Returns the navigable set of bookings stored in chronological order (FI4.1).
+     * Returns the navigable set of bookings stored in chronological order (FI4.1).
      *
      * @return Non-null `NavigableSet` of bookings ordered by start timestamp.
      */
@@ -80,7 +80,7 @@ public abstract class BookingList implements Iterable<Booking> {
     }
 
     /**
-     * @brief Returns an iterator traversing the bookings in ascending chronological order.
+     * Returns an iterator traversing the bookings in ascending chronological order.
      *
      * @return Non-null `Iterator` over the bookings in this list.
      */
@@ -90,7 +90,7 @@ public abstract class BookingList implements Iterable<Booking> {
     }
 
     /**
-     * @brief Returns the number of bookings currently stored in this list.
+     * Returns the number of bookings currently stored in this list.
      *
      * @return Non-negative booking count.
      */
@@ -99,7 +99,7 @@ public abstract class BookingList implements Iterable<Booking> {
     }
 
     /**
-     * @brief Returns the `CollisionType` reported when a booking conflicts with an entry in this list.
+     * Returns the `CollisionType` reported when a booking conflicts with an entry in this list.
      *
      * @return Non-null `CollisionType` associated with this list.
      */

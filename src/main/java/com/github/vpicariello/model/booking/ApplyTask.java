@@ -3,7 +3,7 @@ package com.github.vpicariello.model.booking;
 import java.io.IOException;
 
 /**
- * @brief Functional interface representing the deferred confirmation action of a successful booking request (FI5.2, FI5.5).
+ * Functional interface representing the deferred confirmation action of a successful booking request (FI5.2, FI5.5).
  *
  * Encapsulates the command executed when a caller confirms a valid
  * `BookingRequest` or `GroupBookingRequest` via `apply()`, allowing layers such
@@ -18,7 +18,7 @@ import java.io.IOException;
 public interface ApplyTask {
 
     /**
-     * @brief Executes the deferred booking registration and optional persistence step.
+     * Executes the deferred booking registration and optional persistence step.
      *
      * @post If the operation succeeds, all wrapped state updates and persistence
      *       steps have been applied; if an `IOException` is thrown, the caller

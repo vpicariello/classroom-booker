@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import java.time.LocalDate;
 
 /**
- * @brief Represents a single booking occurrence belonging to a recurring `BookingGroup` (ED1.4, FI3.4-FI3.5).
+ * Represents a single booking occurrence belonging to a recurring `BookingGroup` (ED1.4, FI3.4-FI3.5).
  *
  * Delegates professor email, activity type, and activity description to its
  * owning `BookingGroup`, keeping shared series metadata consistent across all
@@ -23,12 +23,12 @@ import java.time.LocalDate;
 public class GroupedBooking extends Booking {
 
     /**
-     * @brief Recurring booking series that owns this occurrence.
+     * Recurring booking series that owns this occurrence.
      */
     private final BookingGroup group;
 
     /**
-     * @brief Creates a booking occurrence belonging to the specified `BookingGroup`.
+     * Creates a booking occurrence belonging to the specified `BookingGroup`.
      *
      * @param group       Owning recurring booking group.
      * @param classroomId Identifier of the classroom booked for this occurrence.
@@ -56,7 +56,7 @@ public class GroupedBooking extends Booking {
     }
 
     /**
-     * @brief Returns the recurring series to which this occurrence belongs.
+     * Returns the recurring series to which this occurrence belongs.
      *
      * @return Non-null owning `BookingGroup`.
      */
@@ -65,7 +65,7 @@ public class GroupedBooking extends Booking {
     }
 
     /**
-     * @brief Returns the professor's email inherited from the owning group.
+     * Returns the professor's email inherited from the owning group.
      *
      * @return Non-null institutional email.
      */
@@ -75,7 +75,7 @@ public class GroupedBooking extends Booking {
     }
 
     /**
-     * @brief Returns the activity type inherited from the owning group.
+     * Returns the activity type inherited from the owning group.
      *
      * @return Non-null `ActivityType`.
      */
@@ -85,7 +85,7 @@ public class GroupedBooking extends Booking {
     }
 
     /**
-     * @brief Returns the activity description inherited from the owning group.
+     * Returns the activity description inherited from the owning group.
      *
      * @return Non-null activity description.
      */

@@ -7,7 +7,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * @brief Result of requesting the atomic insertion of a recurring `BookingGroup` (FI3.13-FI3.14, UC13, UC14).
+ * Result of requesting the atomic insertion of a recurring `BookingGroup` (FI3.13-FI3.14, UC13, UC14).
  *
  * Implements the same two-step validation/confirmation protocol as
  * `BookingRequest` for an entire recurring series: either every occurrence is
@@ -32,14 +32,14 @@ import java.util.List;
 public abstract class GroupBookingRequest {
 
     /**
-     * @brief Package-private constructor for internal concrete implementations.
+     * Package-private constructor for internal concrete implementations.
      * @note Package-private: instances are created exclusively via `success` and `failure`.
      */
     GroupBookingRequest() {
     }
 
     /**
-     * @brief Creates a successful request for an entire recurring booking group.
+     * Creates a successful request for an entire recurring booking group.
      *
      * @param group   Recurring series whose occurrences are all conflict-free.
      * @param onApply Deferred action registering the group and all its occurrences.
@@ -53,7 +53,7 @@ public abstract class GroupBookingRequest {
     }
 
     /**
-     * @brief Creates a failed request aggregating all conflicting occurrences of a series (FI3.13, FI3.14).
+     * Creates a failed request aggregating all conflicting occurrences of a series (FI3.13, FI3.14).
      *
      * @param failures Non-empty list of failed single-occurrence `BookingRequest`s.
      * @return Non-null `GroupBookingRequest` with `success() == false`.
@@ -70,7 +70,7 @@ public abstract class GroupBookingRequest {
     }
 
     /**
-     * @brief Indicates whether all occurrences of the recurring series are conflict-free.
+     * Indicates whether all occurrences of the recurring series are conflict-free.
      *
      * @return `true` if the series can be applied atomically, `false` if one or
      *         more occurrences conflicted.
@@ -78,7 +78,7 @@ public abstract class GroupBookingRequest {
     public abstract boolean success();
 
     /**
-     * @brief Applies the validated recurring series and executes its wrapped `ApplyTask` (FI5.2, FI5.5).
+     * Applies the validated recurring series and executes its wrapped `ApplyTask` (FI5.2, FI5.5).
      *
      * @pre `success() == true`.
      * @post The `BookingGroup` and all its occurrences are registered (and
@@ -90,7 +90,7 @@ public abstract class GroupBookingRequest {
     public abstract void apply() throws IOException;
 
     /**
-     * @brief Returns an unmodifiable collection of all occurrences to be registered for the series.
+     * Returns an unmodifiable collection of all occurrences to be registered for the series.
      *
      * @return Non-null unmodifiable collection of `Booking` occurrences.
      *
@@ -100,7 +100,7 @@ public abstract class GroupBookingRequest {
     public abstract @NotNull Collection<Booking> getAddedBookings();
 
     /**
-     * @brief Returns the complete list of single-occurrence requests that failed (FI3.13, FI3.18).
+     * Returns the complete list of single-occurrence requests that failed (FI3.13, FI3.18).
      *
      * @return Non-null, non-empty unmodifiable list of failed `BookingRequest`s.
      *

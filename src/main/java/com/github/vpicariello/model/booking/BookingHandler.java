@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * @brief Central manager for classroom bookings, recurring series, conflict detection, querying, and cancellation (BF3, BF4, FI1.9, FI2.8, FI3.1-FI3.14, FI4.1-FI4.11).
+ * Central manager for classroom bookings, recurring series, conflict detection, querying, and cancellation (BF3, BF4, FI1.9, FI2.8, FI3.1-FI3.14, FI4.1-FI4.11).
  *
  * Indexes active and historical bookings by classroom identifier (via
  * `ClassroomBookingList`) and by professor email (via `ProfessorBookingList`)
@@ -44,32 +44,32 @@ import java.util.Set;
 public class BookingHandler {
 
     /**
-     * @brief External clock providing the current instant for past/future checks (FI3.7, FI4.10).
+     * External clock providing the current instant for past/future checks (FI3.7, FI4.10).
      */
     private final Clock clock;
 
     /**
-     * @brief Map from normalized classroom identifier to its `ClassroomBookingList`.
+     * Map from normalized classroom identifier to its `ClassroomBookingList`.
      */
     private final Map<String, BookingList> classroomBookings;
 
     /**
-     * @brief Map from normalized lowercase professor email to their `ProfessorBookingList`.
+     * Map from normalized lowercase professor email to their `ProfessorBookingList`.
      */
     private final Map<String, BookingList> professorBookings;
 
     /**
-     * @brief Set of all registered bookings (single bookings and series occurrences).
+     * Set of all registered bookings (single bookings and series occurrences).
      */
     private final Set<Booking> bookings;
 
     /**
-     * @brief Set of all registered recurring booking groups.
+     * Set of all registered recurring booking groups.
      */
     private final Set<BookingGroup> bookingGroups;
 
     /**
-     * @brief Creates an empty `BookingHandler` backed by the specified `Clock`.
+     * Creates an empty `BookingHandler` backed by the specified `Clock`.
      *
      * @param clock Clock used to determine the current date and time.
      *
@@ -85,7 +85,7 @@ public class BookingHandler {
     }
 
     /**
-     * @brief Evaluates a single booking for conflicts without modifying state (FI3.7, FI3.11-FI3.13, UC12, UC14).
+     * Evaluates a single booking for conflicts without modifying state (FI3.7, FI3.11-FI3.13, UC12, UC14).
      *
      * Rejects bookings starting before the current instant according to `clock`
      * (FI3.7). Checks both the classroom's `ClassroomBookingList` and the
@@ -112,7 +112,7 @@ public class BookingHandler {
     }
 
     /**
-     * @brief Evaluates all occurrences of a recurring `BookingGroup` atomically (FI3.7, FI3.11-FI3.14, UC13, UC14).
+     * Evaluates all occurrences of a recurring `BookingGroup` atomically (FI3.7, FI3.11-FI3.14, UC13, UC14).
      *
      * Validates every occurrence in `group` and collects all conflicting
      * single-occurrence requests instead of stopping at the first conflict
@@ -139,7 +139,7 @@ public class BookingHandler {
     }
 
     /**
-     * @brief Queries registered bookings matching optional classroom, professor, and date-range filters in chronological order (FI4.1-FI4.5, FI4.13, UC16).
+     * Queries registered bookings matching optional classroom, professor, and date-range filters in chronological order (FI4.1-FI4.5, FI4.13, UC16).
      *
      * Any `null` filter parameter is ignored. When both `from` and `to` are
      * provided, `to` must not precede `from` (FI4.13) and both endpoints are
@@ -167,7 +167,7 @@ public class BookingHandler {
     }
 
     /**
-     * @brief Checks whether the classroom identified by `classroomId` has no overlapping booking during `interval` (FI3.1, FI3.15-FI3.16, UC11).
+     * Checks whether the classroom identified by `classroomId` has no overlapping booking during `interval` (FI3.1, FI3.15-FI3.16, UC11).
      *
      * @param classroomId Identifier of the classroom to check (case-insensitive).
      * @param interval    Valid booking time interval to test.
@@ -182,7 +182,7 @@ public class BookingHandler {
     }
 
     /**
-     * @brief Counts future bookings currently scheduled in the specified classroom (FI1.9, UC3).
+     * Counts future bookings currently scheduled in the specified classroom (FI1.9, UC3).
      *
      * @param classroomId Classroom identifier (case-insensitive).
      * @return Number of bookings for `classroomId` starting strictly after the current instant.
@@ -195,7 +195,7 @@ public class BookingHandler {
     }
 
     /**
-     * @brief Checks whether the specified classroom has at least one past or ongoing booking (FI1.2, FI4.11, UC3).
+     * Checks whether the specified classroom has at least one past or ongoing booking (FI1.2, FI4.11, UC3).
      *
      * Used by `Archive` to decide between permanent removal and logical deletion.
      *
@@ -211,7 +211,7 @@ public class BookingHandler {
     }
 
     /**
-     * @brief Removes a single future booking or single future series occurrence (FI4.6, FI4.7, FI4.10, UC17).
+     * Removes a single future booking or single future series occurrence (FI4.6, FI4.7, FI4.10, UC17).
      *
      * Refuses to cancel bookings that have already started or ended according
      * to `clock` (FI4.10). If `booking` is a `GroupedBooking`, removes only
@@ -232,7 +232,7 @@ public class BookingHandler {
     }
 
     /**
-     * @brief Removes a recurring booking group and its occurrences from the handler (FI4.8, UC18).
+     * Removes a recurring booking group and its occurrences from the handler (FI4.8, UC18).
      *
      * @param group Recurring booking group to remove.
      * @return `true` if `group` was registered and removed, `false` otherwise.
@@ -246,7 +246,7 @@ public class BookingHandler {
     }
 
     /**
-     * @brief Removes all future bookings associated with the specified classroom while preserving past ones (FI1.9, FI4.11, UC3).
+     * Removes all future bookings associated with the specified classroom while preserving past ones (FI1.9, FI4.11, UC3).
      *
      * @param classroomId Classroom identifier (case-insensitive).
      * @return Number of future bookings removed.
@@ -260,7 +260,7 @@ public class BookingHandler {
     }
 
     /**
-     * @brief Removes all future bookings associated with the specified professor while preserving past ones (FI2.8, FI4.11, UC8).
+     * Removes all future bookings associated with the specified professor while preserving past ones (FI2.8, FI4.11, UC8).
      *
      * @param professorEmail Professor's institutional email (case-insensitive).
      * @return Number of future bookings removed.

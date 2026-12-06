@@ -6,7 +6,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 
 /**
- * @brief Result of requesting the insertion of a single `Booking` (FI3.11-FI3.13, UC12, UC14).
+ * Result of requesting the insertion of a single `Booking` (FI3.11-FI3.13, UC12, UC14).
  *
  * Implements a two-step Command-like workflow: when created via `success(...)`
  * or `failure(...)`, the conflict check has already been performed without
@@ -33,14 +33,14 @@ import java.io.IOException;
 public abstract class BookingRequest {
 
     /**
-     * @brief Package-private constructor for internal concrete implementations.
+     * Package-private constructor for internal concrete implementations.
      * @note Package-private: instances are created exclusively via `success` and `failure`.
      */
     BookingRequest() {
     }
 
     /**
-     * @brief Creates a successful request for a single booking.
+     * Creates a successful request for a single booking.
      *
      * @param booking Booking validated for insertion.
      * @param onApply Deferred action executed when `apply()` is called.
@@ -55,7 +55,7 @@ public abstract class BookingRequest {
     }
 
     /**
-     * @brief Creates a failed request reporting a conflict for a single booking (FI3.13).
+     * Creates a failed request reporting a conflict for a single booking (FI3.13).
      *
      * @param booking   Booking whose insertion was rejected.
      * @param before    Existing booking immediately preceding `booking` in chronological order, or `null` if none.
@@ -80,14 +80,14 @@ public abstract class BookingRequest {
     }
 
     /**
-     * @brief Indicates whether the booking request succeeded without conflicts.
+     * Indicates whether the booking request succeeded without conflicts.
      *
      * @return `true` if the booking can be applied, `false` if a conflict was detected.
      */
     public abstract boolean success();
 
     /**
-     * @brief Applies the validated booking request and runs its wrapped `ApplyTask` (FI5.2, FI5.5).
+     * Applies the validated booking request and runs its wrapped `ApplyTask` (FI5.2, FI5.5).
      *
      * @pre `success() == true`.
      * @post The booking is registered (and persisted if wrapped by `Archive`).
@@ -98,7 +98,7 @@ public abstract class BookingRequest {
     public abstract void apply() throws IOException;
 
     /**
-     * @brief Returns the booking that was requested for insertion.
+     * Returns the booking that was requested for insertion.
      *
      * Available on both successful and failed requests.
      *
@@ -107,7 +107,7 @@ public abstract class BookingRequest {
     public abstract @NotNull Booking getAddedBooking();
 
     /**
-     * @brief Returns the existing booking that collided with the requested booking (FI3.13).
+     * Returns the existing booking that collided with the requested booking (FI3.13).
      *
      * @return Non-null colliding `Booking`.
      *
@@ -117,7 +117,7 @@ public abstract class BookingRequest {
     public abstract @NotNull Booking getCollision();
 
     /**
-     * @brief Returns the type of collision that caused this request to fail (FI3.13, FI3.15-FI3.16).
+     * Returns the type of collision that caused this request to fail (FI3.13, FI3.15-FI3.16).
      *
      * @return Non-null `CollisionType` (`CLASSROOM`, `PROFESSOR`, or `BOTH`).
      *
@@ -127,7 +127,7 @@ public abstract class BookingRequest {
     public abstract @NotNull CollisionType getCollisionType();
 
     /**
-     * @brief Returns the existing booking immediately preceding the requested booking, if any.
+     * Returns the existing booking immediately preceding the requested booking, if any.
      *
      * Useful when searching for adjacent free time slots for conflict resolution (FI3.15-FI3.16).
      *
@@ -139,7 +139,7 @@ public abstract class BookingRequest {
     public abstract @Nullable Booking getBefore();
 
     /**
-     * @brief Returns the existing booking immediately following the requested booking, if any.
+     * Returns the existing booking immediately following the requested booking, if any.
      *
      * Useful when searching for adjacent free time slots for conflict resolution (FI3.15-FI3.16).
      *

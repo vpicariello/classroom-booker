@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import java.time.LocalDate;
 
 /**
- * @brief Abstract base class representing a classroom booking (ED1.3, FI3.3-FI3.4).
+ * Abstract base class representing a classroom booking (ED1.3, FI3.3-FI3.4).
  *
  * Holds the data common to every booking: the identifier of the booked classroom
  * and the time interval `period`. References to classroom and professor are
@@ -28,17 +28,17 @@ import java.time.LocalDate;
 public abstract class Booking {
 
     /**
-     * @brief Identifier of the booked classroom.
+     * Identifier of the booked classroom.
      */
     private final String classroomId;
 
     /**
-     * @brief Valid single-day time interval during which the booking takes place.
+     * Valid single-day time interval during which the booking takes place.
      */
     private final BookingTimeInterval period;
 
     /**
-     * @brief Creates a booking for the specified classroom, date, and hour bounds.
+     * Creates a booking for the specified classroom, date, and hour bounds.
      *
      * @param classroomId Identifier of the booked classroom.
      * @param date        Calendar date of the booking (Monday-Friday, FI3.9).
@@ -64,7 +64,7 @@ public abstract class Booking {
     }
 
     /**
-     * @brief Checks whether this booking's time interval overlaps with `interval`.
+     * Checks whether this booking's time interval overlaps with `interval`.
      *
      * Adjacent intervals sharing only an endpoint do not overlap.
      *
@@ -79,7 +79,7 @@ public abstract class Booking {
     }
 
     /**
-     * @brief Checks whether this booking conflicts with another booking (FI3.11, FI3.12).
+     * Checks whether this booking conflicts with another booking (FI3.11, FI3.12).
      *
      * Two bookings conflict if their time intervals strictly overlap and they
      * share either the same classroom (case-insensitive) or the same professor
@@ -97,28 +97,28 @@ public abstract class Booking {
     }
 
     /**
-     * @brief Returns the email identifying the professor responsible for this booking (ED1.3).
+     * Returns the email identifying the professor responsible for this booking (ED1.3).
      *
      * @return Non-null institutional email of the professor.
      */
     public abstract @NotNull String getProfessorEmail();
 
     /**
-     * @brief Returns the type of activity scheduled in this booking (ED1.3, ED1.5).
+     * Returns the type of activity scheduled in this booking (ED1.3, ED1.5).
      *
      * @return Non-null `ActivityType`.
      */
     public abstract @NotNull ActivityType getActivityType();
 
     /**
-     * @brief Returns the descriptive title of the activity (ED1.3).
+     * Returns the descriptive title of the activity (ED1.3).
      *
      * @return Non-null activity description (e.g., course or seminar title).
      */
     public abstract @NotNull String getDescription();
 
     /**
-     * @brief Returns the time interval of this booking.
+     * Returns the time interval of this booking.
      *
      * @return Non-null `BookingTimeInterval`.
      */
@@ -127,7 +127,7 @@ public abstract class Booking {
     }
 
     /**
-     * @brief Returns the calendar date of this booking.
+     * Returns the calendar date of this booking.
      *
      * @return Non-null `LocalDate` on which the booking occurs.
      */
@@ -136,7 +136,7 @@ public abstract class Booking {
     }
 
     /**
-     * @brief Returns the start timestamp of this booking.
+     * Returns the start timestamp of this booking.
      *
      * @return Non-null start `BookingTime`.
      */
@@ -145,7 +145,7 @@ public abstract class Booking {
     }
 
     /**
-     * @brief Returns the end timestamp of this booking.
+     * Returns the end timestamp of this booking.
      *
      * @return Non-null end `BookingTime`.
      */
@@ -154,7 +154,7 @@ public abstract class Booking {
     }
 
     /**
-     * @brief Returns the identifier of the booked classroom (ED1.3).
+     * Returns the identifier of the booked classroom (ED1.3).
      *
      * @return Non-null classroom identifier.
      */

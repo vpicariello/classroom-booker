@@ -9,7 +9,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * @brief Builder responsible for validating and constructing a recurring `BookingGroup` (ED1.4, FI3.4-FI3.10, UC13).
+ * Builder responsible for validating and constructing a recurring `BookingGroup` (ED1.4, FI3.4-FI3.10, UC13).
  *
  * Implements the Builder pattern to collect all recurring series parameters
  * (classroom identifier, professor email, activity type and description, date
@@ -28,42 +28,42 @@ import java.util.Map;
 public class BookingGroupBuilder {
 
     /**
-     * @brief Identifier of the default classroom for the series occurrences.
+     * Identifier of the default classroom for the series occurrences.
      */
     private String classroomId;
 
     /**
-     * @brief Institutional email of the professor responsible for the series.
+     * Institutional email of the professor responsible for the series.
      */
     private String professorEmail;
 
     /**
-     * @brief Activity type for the series.
+     * Activity type for the series.
      */
     private ActivityType activityType;
 
     /**
-     * @brief Descriptive title of the series activity.
+     * Descriptive title of the series activity.
      */
     private String description;
 
     /**
-     * @brief Inclusive start date of the recurrence range.
+     * Inclusive start date of the recurrence range.
      */
     private LocalDate startDate;
 
     /**
-     * @brief Inclusive end date of the recurrence range.
+     * Inclusive end date of the recurrence range.
      */
     private LocalDate endDate;
 
     /**
-     * @brief Weekly schedule mapping weekdays (Monday-Friday) to their time intervals.
+     * Weekly schedule mapping weekdays (Monday-Friday) to their time intervals.
      */
     private final Map<DayOfWeek, BookingTimeInterval> weeklySchedule;
 
     /**
-     * @brief Creates an empty `BookingGroupBuilder`.
+     * Creates an empty `BookingGroupBuilder`.
      *
      * @post All scalar fields are unset and `weeklySchedule` is empty.
      */
@@ -72,7 +72,7 @@ public class BookingGroupBuilder {
     }
 
     /**
-     * @brief Sets the classroom identifier for the series occurrences (FI3.4).
+     * Sets the classroom identifier for the series occurrences (FI3.4).
      *
      * @param classroomId Identifier of the active classroom to book.
      * @return This builder instance for method chaining.
@@ -86,7 +86,7 @@ public class BookingGroupBuilder {
     }
 
     /**
-     * @brief Sets the institutional email of the responsible professor (FI3.4).
+     * Sets the institutional email of the responsible professor (FI3.4).
      *
      * @param professorEmail Institutional email of the active professor.
      * @return This builder instance for method chaining.
@@ -100,7 +100,7 @@ public class BookingGroupBuilder {
     }
 
     /**
-     * @brief Sets the activity type and descriptive title for the series (ED1.3, ED1.5).
+     * Sets the activity type and descriptive title for the series (ED1.3, ED1.5).
      *
      * @param type        Category of activity (`LESSON`, `EXAM`, `SEMINAR`, or `OTHER`).
      * @param description Descriptive title of the activity.
@@ -116,7 +116,7 @@ public class BookingGroupBuilder {
     }
 
     /**
-     * @brief Sets the inclusive date range delimiting the recurring series (ED1.4, FI3.4, FI3.9).
+     * Sets the inclusive date range delimiting the recurring series (ED1.4, FI3.4, FI3.9).
      *
      * Per FI3.9, `startDate` and `endDate` only delimit the interval and may
      * fall on any day of the week (including weekends).
@@ -135,7 +135,7 @@ public class BookingGroupBuilder {
     }
 
     /**
-     * @brief Sets the weekly schedule associating weekdays (Monday-Friday) with their time intervals (ED1.4, FI3.4, FI3.9).
+     * Sets the weekly schedule associating weekdays (Monday-Friday) with their time intervals (ED1.4, FI3.4, FI3.9).
      *
      * @param schedule Map associating one or more weekdays (Monday-Friday) with their `BookingTimeInterval`s.
      * @return This builder instance for method chaining.
@@ -151,7 +151,7 @@ public class BookingGroupBuilder {
     }
 
     /**
-     * @brief Validates all series constraints and builds the populated `BookingGroup` (FI3.5-FI3.10, UC13).
+     * Validates all series constraints and builds the populated `BookingGroup` (FI3.5-FI3.10, UC13).
      *
      * Verifies that:
      * - all required fields (`classroomId`, `professorEmail`, `activityType`,

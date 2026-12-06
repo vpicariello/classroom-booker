@@ -4,7 +4,7 @@ import com.github.vpicariello.model.booking.CollisionType;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * @brief Concrete `BookingList` tracking bookings assigned to a single classroom (FI3.11).
+ * Concrete `BookingList` tracking bookings assigned to a single classroom (FI3.11).
  *
  * Specializes `BookingList` so that any detected time overlap is reported with
  * `CollisionType.CLASSROOM`.
@@ -16,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
 public class ClassroomBookingList extends BookingList {
 
     /**
-     * @brief Creates an empty booking list for a classroom.
+     * Creates an empty booking list for a classroom.
      *
      * @post `size() == 0`.
      */
@@ -25,7 +25,7 @@ public class ClassroomBookingList extends BookingList {
     }
 
     /**
-     * @brief Returns `CollisionType.CLASSROOM` for conflicts detected in this list.
+     * Returns `CollisionType.CLASSROOM` for conflicts detected in this list.
      *
      * @return Always `CollisionType.CLASSROOM`.
      */

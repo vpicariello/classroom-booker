@@ -32,7 +32,8 @@ import java.time.Clock;
  * Exposes operations on bookings, classrooms, professors and settings to the controllers,
  * coordinating cross-module rules and file persistence with rollback on save errors (FI5.5).
  *
- * @invariant `clock`, `bookingHandler`, `classroomRegistry`, `professorRegistry`,
+ * @par Invariant
+ * `clock`, `bookingHandler`, `classroomRegistry`, `professorRegistry`,
  *            `alternativeFinder` and `settings` are never `null`.
  *
  * @see BookingHandler
@@ -465,7 +466,7 @@ public class Archive {
     }
 
     /**
-     * Saves settings to disk via `ConfigFileStorage`.
+     * Saves settings to disk via `SettingsFileStorage`.
      * @throws IOException If writing fails.
      */
     public void saveSettings() throws IOException {
@@ -473,7 +474,7 @@ public class Archive {
     }
 
     /**
-     * Loads settings from disk via `ConfigFileStorage`.
+     * Loads settings from disk via `SettingsFileStorage`.
      * @throws IOException If the file cannot be read or contains invalid data.
      */
     public void loadSettings() throws IOException {

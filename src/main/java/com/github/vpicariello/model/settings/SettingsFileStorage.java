@@ -1,6 +1,6 @@
-package com.github.vpicariello.persistence;
+package com.github.vpicariello.model.settings;
 
-import com.github.vpicariello.model.Settings;
+import com.github.vpicariello.persistence.PersistentFileStorage;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;

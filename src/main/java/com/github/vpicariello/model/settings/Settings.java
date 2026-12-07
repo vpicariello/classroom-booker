@@ -1,4 +1,4 @@
-package com.github.vpicariello.model;
+package com.github.vpicariello.model.settings;
 
 import org.jetbrains.annotations.NotNull;
 

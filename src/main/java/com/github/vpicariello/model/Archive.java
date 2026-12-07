@@ -17,8 +17,9 @@ import com.github.vpicariello.model.booking.Booking;
 import com.github.vpicariello.model.booking.BookingGroup;
 import com.github.vpicariello.model.booking.BookingRequest;
 import com.github.vpicariello.model.booking.GroupBookingRequest;
+import com.github.vpicariello.model.settings.Settings;
 import com.github.vpicariello.model.time.BookingTimeInterval;
-import com.github.vpicariello.persistence.PersistentStorage;
+
 import java.util.List;
 import java.io.IOException;
 import java.util.Iterator;

@@ -1,6 +1,6 @@
-package com.github.vpicariello.persistence;
+package com.github.vpicariello.model.booking;
 
-import com.github.vpicariello.model.booking.BookingHandler;
+import com.github.vpicariello.persistence.PersistentFileStorage;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;

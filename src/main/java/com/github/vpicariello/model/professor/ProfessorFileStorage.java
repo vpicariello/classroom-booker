@@ -1,6 +1,6 @@
-package com.github.vpicariello.persistence;
+package com.github.vpicariello.model.professor;
 
-import com.github.vpicariello.model.classroom.ClassroomRegistry;
+import com.github.vpicariello.persistence.PersistentFileStorage;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -9,25 +9,25 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Handles the serialization of data stored inside a {@link ClassroomRegistry}.
+ * Handles the serialization of data stored inside a {@link ProfessorRegistry}.
  *
  * @author Vincenzo
  */
-public class ClassroomFileStorage extends PersistentFileStorage {
+public class ProfessorFileStorage extends PersistentFileStorage {
 
     /**
-     * The registry that holds the data to serialize.
+     * The registry that holds the data to serialize
      */
-    private final ClassroomRegistry registry;
+    private final ProfessorRegistry registry;
 
     /**
-     * Creates a new {@link ClassroomFileStorage}.
+     * Creates a new {@link ProfessorFileStorage}.
      *
      * @param registry the registry whose data is serialized.
      * @param file     the file to save to.
      * @pre file != null
      */
-    public ClassroomFileStorage(@NotNull ClassroomRegistry registry, @NotNull File file) {
+    public ProfessorFileStorage(@NotNull ProfessorRegistry registry, @NotNull File file) {
         super(file);
         this.registry = registry;
     }

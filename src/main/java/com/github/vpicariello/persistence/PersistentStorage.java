@@ -4,6 +4,8 @@ import java.io.IOException;
 
 /**
  * Interface implemented by classes that offer persistent storage.
+ *
+ * @author Vincenzo
  */
 public interface PersistentStorage {
 

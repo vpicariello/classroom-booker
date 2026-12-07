@@ -1,7 +1,5 @@
 package com.github.vpicariello.model.booking;
 
-import com.github.vpicariello.model.booking.list.BookingList;
-import com.github.vpicariello.model.booking.list.ProfessorBookingList;
 import com.github.vpicariello.model.time.BookingHour;
 import com.github.vpicariello.model.time.BookingTime;
 import com.github.vpicariello.model.time.BookingTimeInterval;
@@ -85,7 +83,7 @@ public class BookingGroup {
             @NotNull String description,
             @NotNull ActivityType activityType
     ) {
-        this.bookings = new ProfessorBookingList();
+        this.bookings = new BookingList();
         this.professorEmail = professorEmail;
         this.description = description;
         this.activityType = activityType;

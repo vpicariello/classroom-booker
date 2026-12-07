@@ -7,48 +7,46 @@ import java.io.IOException;
 
 /**
  * Result of requesting the insertion of a single `Booking` (FI3.11-FI3.13, UC12, UC14).
- *
+ * <p>
  * Implements a two-step Command-like workflow: when created via `success(...)`
  * or `failure(...)`, the conflict check has already been performed without
  * mutating the archive. Calling `success()` is sufficient to determine which
  * operations are legal:
  * - if `success() == true`, the caller may confirm the booking via `apply()`
- *   and retrieve it via `getAddedBooking()`;
+ * and retrieve it via `getAddedBooking()`;
  * - if `success() == false`, the caller may inspect `getAddedBooking()`,
- *   `getCollision()`, `getCollisionType()`, `getBefore()`, and `getAfter()`.
- *
+ * `getClassroomCollision()`, `getProfessorCollision()`.
+ * <p>
  * Kept intentionally separate from `GroupBookingRequest` so that `success()`
  * unambiguously determines the callable contract without type ambiguity.
  *
+ * @author Francesco
  * @par Invariant
  * Every instance is immutable in its outcome: `success()` never changes over
  * the object's lifetime; `getAddedBooking()` is always non-null.
- *
- * @author Francesco
  * @see GroupBookingRequest
  * @see ApplyTask
- * @see CollisionType
  * @see BookingHandler
  */
 public abstract class BookingRequest {
 
     /**
-     * Package-private constructor for internal concrete implementations.
+     * Private constructor for internal concrete implementations.
+     *
      * @note Package-private: instances are created exclusively via `success` and `failure`.
      */
-    BookingRequest() {
+    private BookingRequest() {
     }
 
     /**
      * Creates a successful request for a single booking.
      *
      * @param booking Booking validated for insertion.
-     * @param onApply Deferred action executed when `apply()` is called.
-     * @return Non-null `BookingRequest` with `success() == true`.
-     *
+     * @param onApply Deferred action executed when {@link apply()} is called.
+     * @return Non-null {@link BookingRequest} with `{@link success()} == {@code true}`.
      * @pre `booking != null` and `onApply != null`.
      * @post The returned request satisfies `success() == true` and
-     *       `getAddedBooking() == booking`.
+     * `getAddedBooking() == booking`.
      */
     public static @NotNull BookingRequest success(@NotNull Booking booking, @NotNull ApplyTask onApply) {
         throw new UnsupportedOperationException("Not yet implemented");
@@ -57,24 +55,21 @@ public abstract class BookingRequest {
     /**
      * Creates a failed request reporting a conflict for a single booking (FI3.13).
      *
-     * @param booking   Booking whose insertion was rejected.
-     * @param before    Existing booking immediately preceding `booking` in chronological order, or `null` if none.
-     * @param after     Existing booking immediately following `booking` in chronological order, or `null` if none.
-     * @param collision Existing booking that overlapped with `booking`.
-     * @param type      Type of conflict (`CLASSROOM`, `PROFESSOR`, or `BOTH`).
+     * @param addedBooking       Booking whose insertion was rejected.
+     * @param classroomCollision A collision that happened because the classroom is booked,
+     *                           or null if there is no classroom collision.
+     * @param professorCollision Existing booking immediately following `booking` in chronological order,
+     *                           or `null` if there is no professor collision.
      * @return Non-null `BookingRequest` with `success() == false`.
-     *
-     * @pre `booking != null`, `collision != null`, and `type != null`.
+     * @pre `booking != null`, `classroomCollision != null || professorCollision != null`.
      * @post The returned request satisfies `success() == false`,
-     *       `getAddedBooking() == booking`, `getCollision() == collision`, and
-     *       `getCollisionType() == type`.
+     * `getAddedBooking() == booking`, `getClassroomCollision() == classroom collision` and
+     * `getClassroomCollision() == classroom collision`
      */
     public static @NotNull BookingRequest failure(
-            @NotNull Booking booking,
-            @Nullable Booking before,
-            @Nullable Booking after,
-            @NotNull Booking collision,
-            @NotNull CollisionType type
+            @NotNull Booking addedBooking,
+            @Nullable Collision classroomCollision,
+            @Nullable Collision professorCollision
     ) {
         throw new UnsupportedOperationException("Not yet implemented");
     }
@@ -89,17 +84,16 @@ public abstract class BookingRequest {
     /**
      * Applies the validated booking request and runs its wrapped `ApplyTask` (FI5.2, FI5.5).
      *
-     * @pre `success() == true`.
-     * @post The booking is registered (and persisted if wrapped by `Archive`).
-     *
      * @throws UnsupportedOperationException If `success() == false`.
      * @throws IOException                   If the underlying persistence operation fails (FI5.5).
+     * @pre `success() == true`.
+     * @post The booking is registered (and persisted if wrapped by `Archive`).
      */
     public abstract void apply() throws IOException;
 
     /**
      * Returns the booking that was requested for insertion.
-     *
+     * <p>
      * Available on both successful and failed requests.
      *
      * @return Non-null requested `Booking`.
@@ -107,46 +101,21 @@ public abstract class BookingRequest {
     public abstract @NotNull Booking getAddedBooking();
 
     /**
-     * Returns the existing booking that collided with the requested booking (FI3.13).
+     * Returns the classroom collision that happened when requesting the booking (FI3.13).
      *
-     * @return Non-null colliding `Booking`.
-     *
-     * @pre `success() == false`.
+     * @return the collision, {@code null} if it did not collide.
      * @throws UnsupportedOperationException If `success() == true`.
+     * @pre `success() == false`.
      */
-    public abstract @NotNull Booking getCollision();
+    public abstract @Nullable Collision getClassroomCollision();
 
     /**
-     * Returns the type of collision that caused this request to fail (FI3.13, FI3.15-FI3.16).
+     * Returns the professor collision that happened when requesting the booking (FI3.13).
      *
-     * @return Non-null `CollisionType` (`CLASSROOM`, `PROFESSOR`, or `BOTH`).
-     *
-     * @pre `success() == false`.
+     * @return the collision, {@code null} if it did not collide.
      * @throws UnsupportedOperationException If `success() == true`.
+     * @pre `success() == false`.
      */
-    public abstract @NotNull CollisionType getCollisionType();
+    public abstract @Nullable Collision getProfessorCollision();
 
-    /**
-     * Returns the existing booking immediately preceding the requested booking, if any.
-     *
-     * Useful when searching for adjacent free time slots for conflict resolution (FI3.15-FI3.16).
-     *
-     * @return Preceding `Booking`, or `null` if no booking precedes it.
-     *
-     * @pre `success() == false`.
-     * @throws UnsupportedOperationException If `success() == true`.
-     */
-    public abstract @Nullable Booking getBefore();
-
-    /**
-     * Returns the existing booking immediately following the requested booking, if any.
-     *
-     * Useful when searching for adjacent free time slots for conflict resolution (FI3.15-FI3.16).
-     *
-     * @return Following `Booking`, or `null` if no booking follows it.
-     *
-     * @pre `success() == false`.
-     * @throws UnsupportedOperationException If `success() == true`.
-     */
-    public abstract @Nullable Booking getAfter();
 }

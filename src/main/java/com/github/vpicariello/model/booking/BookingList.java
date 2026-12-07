@@ -1,9 +1,7 @@
-package com.github.vpicariello.model.booking.list;
+package com.github.vpicariello.model.booking;
 
-import com.github.vpicariello.model.booking.Booking;
-import com.github.vpicariello.model.booking.BookingRequest;
-import com.github.vpicariello.model.booking.CollisionType;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.Iterator;
@@ -11,24 +9,21 @@ import java.util.NavigableSet;
 import java.util.TreeSet;
 
 /**
- * Abstract chronologically ordered collection of non-overlapping bookings for a single resource (FI3.11-FI3.13, FI4.1).
- *
- * Maintains bookings sorted by start timestamp in a `NavigableSet` so that
+ * Chronologically ordered collection of non-overlapping bookings for a
+ * single resource (either a professor or a classroom) (FI3.11-FI3.13, FI4.1).
+ * <p>
+ * Maintains bookings sorted by start timestamp in a {@link NavigableSet} so that
  * overlap checks against the immediately preceding and following bookings run
- * in `O(log n)` time. Subclasses implement `getCollisionType()` to indicate
- * whether conflicts belong to a classroom or a professor.
+ * in `O(log n)` time.
  *
+ * @author Francesco
  * @par Invariant
  * `bookings` is non-null, ordered ascending by `Booking::getStart`, and
  * contains mutually non-overlapping bookings.
- *
- * @author Francesco
- * @see ClassroomBookingList
- * @see ProfessorBookingList
  * @see Booking
  * @see BookingRequest
  */
-public abstract class BookingList implements Iterable<Booking> {
+public class BookingList implements Iterable<Booking> {
 
     /**
      * Comparator ordering bookings chronologically by start timestamp.
@@ -51,7 +46,7 @@ public abstract class BookingList implements Iterable<Booking> {
 
     /**
      * Evaluates whether `booking` can be inserted without overlapping existing entries (FI3.11-FI3.13, UC14).
-     *
+     * <p>
      * Inspects only the immediate neighbors (`floor` and `ceiling`) in
      * `O(log n)` time without modifying the list. If a conflict is found,
      * returns a failed `BookingRequest` carrying the colliding booking, the
@@ -60,13 +55,12 @@ public abstract class BookingList implements Iterable<Booking> {
      *
      * @param booking Candidate booking to check for insertion.
      * @return A `BookingRequest` representing either a deferred insertion or a
-     *         conflict report.
-     *
+     * conflict report.
      * @pre `booking != null`.
      * @post The list is unchanged until `apply()` is invoked on a successful
-     *       returned request.
+     * returned request.
      */
-    public @NotNull BookingRequest requestBooking(@NotNull Booking booking) {
+    public @Nullable BookingRequest requestBooking(@NotNull Booking booking) {
         throw new UnsupportedOperationException("Not yet implemented");
     }
 
@@ -98,10 +92,4 @@ public abstract class BookingList implements Iterable<Booking> {
         return bookings.size();
     }
 
-    /**
-     * Returns the `CollisionType` reported when a booking conflicts with an entry in this list.
-     *
-     * @return Non-null `CollisionType` associated with this list.
-     */
-    protected abstract @NotNull CollisionType getCollisionType();
 }

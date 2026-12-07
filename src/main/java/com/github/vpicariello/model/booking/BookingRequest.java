@@ -6,24 +6,24 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 
 /**
- * Result of requesting the insertion of a single `Booking` (FI3.11-FI3.13, UC12, UC14).
+ * Result of requesting the insertion of a single {@code Booking} (FI3.11-FI3.13, UC12, UC14).
  * <p>
- * Implements a two-step Command-like workflow: when created via `success(...)`
- * or `failure(...)`, the conflict check has already been performed without
- * mutating the archive. Calling `success()` is sufficient to determine which
+ * Implements a two-step Command-like workflow: when created via {@code success(...)}
+ * or {@code failure(...)}, the conflict check has already been performed without
+ * mutating the archive. Calling {@code success()} is sufficient to determine which
  * operations are legal:
- * - if `success() == true`, the caller may confirm the booking via `apply()`
- * and retrieve it via `getAddedBooking()`;
- * - if `success() == false`, the caller may inspect `getAddedBooking()`,
- * `getClassroomCollision()`, `getProfessorCollision()`.
+ * - if {@code success() == true}, the caller may confirm the booking via {@code apply()}
+ * and retrieve it via {@code getAddedBooking()};
+ * - if {@code success() == false}, the caller may inspect {@code getAddedBooking()},
+ * {@code getClassroomCollision()}, {@code getProfessorCollision()}.
  * <p>
- * Kept intentionally separate from `GroupBookingRequest` so that `success()`
+ * Kept intentionally separate from {@code GroupBookingRequest} so that {@code success()}
  * unambiguously determines the callable contract without type ambiguity.
  *
  * @author Francesco
  * @par Invariant
- * Every instance is immutable in its outcome: `success()` never changes over
- * the object's lifetime; `getAddedBooking()` is always non-null.
+ * Every instance is immutable in its outcome: {@code success()} never changes over
+ * the object's lifetime; {@code getAddedBooking()} is always non-null.
  * @see GroupBookingRequest
  * @see ApplyTask
  * @see BookingHandler
@@ -33,7 +33,7 @@ public abstract class BookingRequest {
     /**
      * Private constructor for internal concrete implementations.
      *
-     * @note Package-private: instances are created exclusively via `success` and `failure`.
+     * @note Package-private: instances are created exclusively via {@code success} and {@code failure}.
      */
     private BookingRequest() {
     }
@@ -42,11 +42,11 @@ public abstract class BookingRequest {
      * Creates a successful request for a single booking.
      *
      * @param booking Booking validated for insertion.
-     * @param onApply Deferred action executed when {@link apply()} is called.
-     * @return Non-null {@link BookingRequest} with `{@link success()} == {@code true}`.
-     * @pre `booking != null` and `onApply != null`.
-     * @post The returned request satisfies `success() == true` and
-     * `getAddedBooking() == booking`.
+     * @param onApply Deferred action executed when {@code apply()} is called.
+     * @return Non-null {@code BookingRequest} with {@code success() == true}.
+     * @pre {@code booking != null} and {@code onApply != null}.
+     * @post The returned request satisfies {@code success() == true} and
+     * {@code getAddedBooking() == booking}.
      */
     public static @NotNull BookingRequest success(@NotNull Booking booking, @NotNull ApplyTask onApply) {
         throw new UnsupportedOperationException("Not yet implemented");
@@ -56,15 +56,17 @@ public abstract class BookingRequest {
      * Creates a failed request reporting a conflict for a single booking (FI3.13).
      *
      * @param addedBooking       Booking whose insertion was rejected.
-     * @param classroomCollision A collision that happened because the classroom is booked,
-     *                           or null if there is no classroom collision.
-     * @param professorCollision Existing booking immediately following `booking` in chronological order,
-     *                           or `null` if there is no professor collision.
-     * @return Non-null `BookingRequest` with `success() == false`.
-     * @pre `booking != null`, `classroomCollision != null || professorCollision != null`.
-     * @post The returned request satisfies `success() == false`,
-     * `getAddedBooking() == booking`, `getClassroomCollision() == classroom collision` and
-     * `getClassroomCollision() == classroom collision`
+     * @param classroomCollision Collision detected on the classroom schedule,
+     *                           or {@code null} if there is no classroom collision.
+     * @param professorCollision Collision detected on the professor schedule,
+     *                           or {@code null} if there is no professor collision.
+     * @return Non-null {@code BookingRequest} with {@code success() == false}.
+     * @pre {@code addedBooking != null} and
+     * {@code classroomCollision != null || professorCollision != null}.
+     * @post The returned request satisfies {@code success() == false},
+     * {@code getAddedBooking() == addedBooking},
+     * {@code getClassroomCollision() == classroomCollision}, and
+     * {@code getProfessorCollision() == professorCollision}.
      */
     public static @NotNull BookingRequest failure(
             @NotNull Booking addedBooking,
@@ -77,17 +79,17 @@ public abstract class BookingRequest {
     /**
      * Indicates whether the booking request succeeded without conflicts.
      *
-     * @return `true` if the booking can be applied, `false` if a conflict was detected.
+     * @return {@code true} if the booking can be applied, {@code false} if a conflict was detected.
      */
     public abstract boolean success();
 
     /**
-     * Applies the validated booking request and runs its wrapped `ApplyTask` (FI5.2, FI5.5).
+     * Applies the validated booking request and runs its wrapped {@code ApplyTask} (FI5.2, FI5.5).
      *
-     * @throws UnsupportedOperationException If `success() == false`.
+     * @throws UnsupportedOperationException If {@code success() == false}.
      * @throws IOException                   If the underlying persistence operation fails (FI5.5).
-     * @pre `success() == true`.
-     * @post The booking is registered (and persisted if wrapped by `Archive`).
+     * @pre {@code success() == true}.
+     * @post The booking is registered (and persisted if wrapped by {@code Archive}).
      */
     public abstract void apply() throws IOException;
 
@@ -96,7 +98,7 @@ public abstract class BookingRequest {
      * <p>
      * Available on both successful and failed requests.
      *
-     * @return Non-null requested `Booking`.
+     * @return Non-null requested {@code Booking}.
      */
     public abstract @NotNull Booking getAddedBooking();
 
@@ -104,8 +106,8 @@ public abstract class BookingRequest {
      * Returns the classroom collision that happened when requesting the booking (FI3.13).
      *
      * @return the collision, {@code null} if it did not collide.
-     * @throws UnsupportedOperationException If `success() == true`.
-     * @pre `success() == false`.
+     * @throws UnsupportedOperationException If {@code success() == true}.
+     * @pre {@code success() == false}.
      */
     public abstract @Nullable Collision getClassroomCollision();
 
@@ -113,8 +115,8 @@ public abstract class BookingRequest {
      * Returns the professor collision that happened when requesting the booking (FI3.13).
      *
      * @return the collision, {@code null} if it did not collide.
-     * @throws UnsupportedOperationException If `success() == true`.
-     * @pre `success() == false`.
+     * @throws UnsupportedOperationException If {@code success() == true}.
+     * @pre {@code success() == false}.
      */
     public abstract @Nullable Collision getProfessorCollision();
 

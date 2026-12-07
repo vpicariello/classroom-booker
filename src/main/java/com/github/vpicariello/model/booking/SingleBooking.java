@@ -9,11 +9,11 @@ import java.time.LocalDate;
  * Represents an isolated, non-recurring classroom booking (ED1.3, FI3.3).
  *
  * Stores its own professor email, activity type, and activity description
- * directly, independently from any `BookingGroup`.
+ * directly, independently from any {@code BookingGroup}.
  *
  * @par Invariant
- * Inherits `Booking` invariants; `professorEmail` and `description` are
- * non-null and non-blank; `activityType` is non-null. All fields are immutable.
+ * Inherits {@code Booking} invariants; {@code professorEmail} and {@code description} are
+ * non-null and non-blank; {@code activityType} is non-null. All fields are immutable.
  *
  * @author Francesco
  * @see Booking
@@ -44,14 +44,14 @@ public class SingleBooking extends Booking {
      * @param professorEmail Institutional email of the responsible professor.
      * @param date           Calendar date of the booking (Monday-Friday, FI3.9).
      * @param start          Start hour of the booking (FI3.8).
-     * @param end            End hour of the booking, strictly after `start` (FI3.6, FI3.8).
+     * @param end            End hour of the booking, strictly after {@code start} (FI3.6, FI3.8).
      * @param description    Descriptive title of the activity (ED1.3).
      * @param activityType   Type of activity (ED1.5).
      *
-     * @pre `classroomId`, `professorEmail`, and `description` are non-null and
-     *      non-blank; `date`, `start`, `end`, and `activityType` are non-null;
-     *      `start` precedes `end` on a weekday.
-     * @post A valid immutable `SingleBooking` is initialized with the given data.
+     * @pre {@code classroomId}, {@code professorEmail}, and {@code description} are non-null and
+     *      non-blank; {@code date}, {@code start}, {@code end}, and {@code activityType} are non-null;
+     *      {@code start} precedes {@code end} on a weekday.
+     * @post A valid immutable {@code SingleBooking} is initialized with the given data.
      *
      * @throws IllegalArgumentException If any text field is blank or the time
      *                                  interval is invalid (FI3.6, FI3.9).
@@ -84,7 +84,7 @@ public class SingleBooking extends Booking {
     /**
      * Returns the type of activity scheduled in this booking.
      *
-     * @return Non-null `ActivityType`.
+     * @return Non-null {@code ActivityType}.
      */
     @Override
     public @NotNull ActivityType getActivityType() {

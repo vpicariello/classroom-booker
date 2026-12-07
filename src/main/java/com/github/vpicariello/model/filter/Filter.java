@@ -62,7 +62,7 @@ public interface Filter<T> {
      * @pre value != null
      *
      * @param value the value
-     * @return {@link true} if matches
+     * @return {@code true} if matches
      */
     boolean matches(@NotNull T value);
 

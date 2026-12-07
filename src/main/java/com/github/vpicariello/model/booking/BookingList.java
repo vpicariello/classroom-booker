@@ -14,11 +14,11 @@ import java.util.TreeSet;
  * <p>
  * Maintains bookings sorted by start timestamp in a {@link NavigableSet} so that
  * overlap checks against the immediately preceding and following bookings run
- * in `O(log n)` time.
+ * in {@code O(log n)} time.
  *
  * @author Francesco
  * @par Invariant
- * `bookings` is non-null, ordered ascending by `Booking::getStart`, and
+ * {@link bookings} is not null, ordered ascending by {@link START_TIME_COMPARATOR}, and
  * contains mutually non-overlapping bookings.
  * @see Booking
  * @see BookingRequest
@@ -38,26 +38,26 @@ public class BookingList implements Iterable<Booking> {
     /**
      * Creates an empty booking list ordered by start timestamp.
      *
-     * @post `size() == 0` and `getValues()` is empty.
+     * @post {@code size() == 0} and {@code getValues()} is empty.
      */
     public BookingList() {
         this.bookings = new TreeSet<>(START_TIME_COMPARATOR);
     }
 
     /**
-     * Evaluates whether `booking` can be inserted without overlapping existing entries (FI3.11-FI3.13, UC14).
+     * Evaluates whether {@code booking} can be inserted without overlapping existing entries (FI3.11-FI3.13, UC14).
      * <p>
-     * Inspects only the immediate neighbors (`floor` and `ceiling`) in
-     * `O(log n)` time without modifying the list. If a conflict is found,
-     * returns a failed `BookingRequest` carrying the colliding booking, the
-     * adjacent bookings, and the subclass-specific `CollisionType`; otherwise
-     * returns a successful `BookingRequest` whose `apply()` inserts `booking`.
+     * Calling this method does not immediately cause a change in the list, instead a
+     * {@link BookingRequest} is returned.
+     * If the request is successful, calling {@link BookingRequest#apply()} will apply the modification.
+     * If a conflict is found, this method returns a failed {@link BookingRequest}
+     * that carries information about the conflict.
      *
      * @param booking Candidate booking to check for insertion.
-     * @return A `BookingRequest` representing either a deferred insertion or a
+     * @return A {@link BookingRequest} representing either a deferred insertion or a
      * conflict report.
-     * @pre `booking != null`.
-     * @post The list is unchanged until `apply()` is invoked on a successful
+     * @pre {@code booking != null}.
+     * @post The list is unchanged until {@link BookingRequest#apply()} is invoked on a successful
      * returned request.
      */
     public @Nullable BookingRequest requestBooking(@NotNull Booking booking) {
@@ -67,7 +67,7 @@ public class BookingList implements Iterable<Booking> {
     /**
      * Returns the navigable set of bookings stored in chronological order (FI4.1).
      *
-     * @return Non-null `NavigableSet` of bookings ordered by start timestamp.
+     * @return Non-null {@link NavigableSet} of bookings ordered by start timestamp.
      */
     public @NotNull NavigableSet<Booking> getValues() {
         return bookings;
@@ -76,7 +76,7 @@ public class BookingList implements Iterable<Booking> {
     /**
      * Returns an iterator traversing the bookings in ascending chronological order.
      *
-     * @return Non-null `Iterator` over the bookings in this list.
+     * @return Non-null {@link Iterator} over the bookings in this list.
      */
     @Override
     public @NotNull Iterator<Booking> iterator() {

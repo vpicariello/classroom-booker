@@ -25,10 +25,6 @@ public enum Building {
     D,
     /** @brief Building E. */
     E,
-    /** @brief Building E1. */
-    E1,
-    /** @brief Building E2. */
-    E2,
     /** @brief Building F. */
     F;
 

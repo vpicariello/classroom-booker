@@ -12,6 +12,13 @@ import com.github.vpicariello.model.professor.ProfessorRegistry;
 import com.github.vpicariello.model.professor.Professor;
 import com.github.vpicariello.model.classroom.Classroom;
 import com.github.vpicariello.model.filter.Filter;
+import com.github.vpicariello.model.alternative.Alternative;
+import com.github.vpicariello.model.booking.Booking;
+import com.github.vpicariello.model.booking.BookingGroup;
+import com.github.vpicariello.model.booking.BookingRequest;
+import com.github.vpicariello.model.booking.GroupBookingRequest;
+import com.github.vpicariello.model.time.BookingTimeInterval;
+import java.util.List;
 import java.io.IOException;
 import java.util.Iterator;
 import java.time.Clock;
@@ -254,6 +261,126 @@ public class Archive {
      * @pre `input != null`.
      */
     public Iterator<Professor> findProfessor(String input, Filter<Professor> filter) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Checks if a single booking can be registered (UC12).
+     *
+     * Applying a successful request inserts the booking and saves to disk, rolling back on error (FI5.5).
+     *
+     * @param booking Booking to request.
+     * @return Request containing the apply task or conflict details.
+     * @pre `booking != null`.
+     * @post State is not modified until `apply()` is called.
+     */
+    public BookingRequest requestBooking(Booking booking) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Checks if a recurring booking group can be registered atomically (UC13, FI3.14).
+     *
+     * Returns all conflicts without inserting anything if any occurrence fails.
+     *
+     * @param group Recurring booking series to request.
+     * @return Group request with the apply task or the list of failed occurrences.
+     * @pre `group != null`.
+     * @post No occurrence is inserted until `apply()` is called.
+     */
+    public GroupBookingRequest requestBooking(BookingGroup group) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Finds alternative proposals for a failed booking request.
+     *
+     * @param failedRequest Failed request returned by `requestBooking`.
+     * @return List of proposed alternatives (empty if none found).
+     * @pre `failedRequest != null && !failedRequest.success()`.
+     */
+    public List<Alternative> findAlternatives(BookingRequest failedRequest) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Searches bookings matching an optional filter.
+     *
+     * @param filter Filter predicate, or `null` for all bookings.
+     * @return Iterator over matching bookings.
+     */
+    public Iterator<Booking> findBookings(Filter<Booking> filter) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Finds active classrooms free during `interval` with at least `minCapacity` seats.
+     *
+     * @param interval    Time interval to check.
+     * @param minCapacity Minimum required capacity, or `null` if unspecified.
+     * @return Active free classrooms sorted by code.
+     * @pre `interval != null`; if `minCapacity != null`, `minCapacity > 0`.
+     * @throws IllegalArgumentException If `minCapacity` is non-positive.
+     */
+    public List<Classroom> findAvailableClassrooms(BookingTimeInterval interval, Integer minCapacity) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Counts future bookings for a classroom (used in UC3 confirmation).
+     *
+     * @param classroomId Classroom code.
+     * @return Number of future bookings.
+     * @pre `classroomId != null`.
+     */
+    public int countFutureBookingsForClassroom(String classroomId) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Counts future bookings for a professor (used in UC8 confirmation).
+     *
+     * @param professorEmail Professor email.
+     * @return Number of future bookings.
+     * @pre `professorEmail != null`.
+     */
+    public int countFutureBookingsForProfessor(String professorEmail) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Removes a single booking and saves the bookings file.
+     *
+     * @param booking Booking to remove.
+     * @pre `booking != null`.
+     * @post Booking is removed and saved, or restored on error (FI5.5).
+     * @throws IOException If saving fails.
+     */
+    public void removeBooking(Booking booking) throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Removes an entire booking group and saves the bookings file.
+     *
+     * @param group Booking group to remove.
+     * @pre `group != null`.
+     * @post Group and its occurrences are removed and saved, or restored on error (FI5.5).
+     * @throws IOException If saving fails.
+     */
+    public void removeBookingGroup(BookingGroup group) throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Removes only future occurrences of a booking group and saves.
+     *
+     * @param group Booking group to trim.
+     * @pre `group != null`.
+     * @post Future occurrences are removed while past ones remain; rolled back on error (FI5.5).
+     * @throws IOException If saving fails.
+     */
+    public void removeFutureBookings(BookingGroup group) throws IOException {
         throw new UnsupportedOperationException("Not yet implemented");
     }
 }

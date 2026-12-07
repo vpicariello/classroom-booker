@@ -19,6 +19,8 @@ public class Settings {
      * Sets the domain to the {@code domain} argument.
      *
      * @param domain the domain
+     * @pre domain != null
+     * @post the domain has changed to the argument domain
      */
     public void setEmailDomain(@NotNull String domain) {
         throw new UnsupportedOperationException("not yet implemented");

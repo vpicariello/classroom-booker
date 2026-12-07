@@ -1,6 +1,5 @@
 package com.github.vpicariello.model.booking;
 
-import com.github.vpicariello.model.booking.list.BookingList;
 import com.github.vpicariello.model.time.BookingTimeInterval;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -86,15 +85,12 @@ public class BookingHandler {
 
     /**
      * Evaluates a single booking for conflicts without modifying state (FI3.7, FI3.11-FI3.13, UC12, UC14).
-     *
+     * <p>
      * Rejects bookings starting before the current instant according to `clock`
-     * (FI3.7). Checks both the classroom's `ClassroomBookingList` and the
-     * professor's `ProfessorBookingList` so that simultaneous conflicts are
-     * reported with `CollisionType.BOTH` (FI3.16), single classroom conflicts
-     * with `CollisionType.CLASSROOM` (FI3.11), and single professor conflicts
-     * with `CollisionType.PROFESSOR` (FI3.12). If conflict-free, returns a
-     * successful `BookingRequest` whose `apply()` registers the booking in
-     * `bookings` and both lists.
+     * (FI3.7). If there is either a classroom or professor conflict (or both), they are
+     * reported through a failed {@link BookingRequest}. If conflict-free,
+     * returns a successful {@link BookingRequest} whose {@link BookingRequest#apply()}
+     * registers the booking.
      *
      * @param booking Candidate booking to validate.
      * @return `BookingRequest` representing either a deferred insertion or a

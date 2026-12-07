@@ -9,6 +9,7 @@ import com.github.vpicariello.model.alternative.NoOpAlternativeFinder;
 import com.github.vpicariello.model.booking.BookingHandler;
 import com.github.vpicariello.model.classroom.ClassroomRegistry;
 import com.github.vpicariello.model.professor.ProfessorRegistry;
+import com.github.vpicariello.model.professor.InvalidEmailFormatException;
 import com.github.vpicariello.model.professor.Professor;
 import com.github.vpicariello.model.classroom.Classroom;
 import com.github.vpicariello.model.filter.Filter;
@@ -211,7 +212,7 @@ public class Archive {
      * @throws IllegalStateException If the email is already registered.
      * @throws IOException           If saving fails.
      */
-    public void addProfessor(Professor professor) throws IOException {
+    public void addProfessor(Professor professor) throws IOException, InvalidEmailFormatException {
         throw new UnsupportedOperationException("Not yet implemented");
     }
 

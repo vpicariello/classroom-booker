@@ -50,7 +50,6 @@ public class Classroom implements Comparable<Classroom> {
      *
      * @pre `id` and `name` are non-null and non-blank, `id` matches the admitted code format (FI1.3),
      *      `building != null` and `capacity > 0` (FI1.4).
-     * @post The classroom is created in active state (`deleted == false`).
      *
      * @throws IllegalArgumentException If `id` format is invalid (FI1.3), `name` is blank,
      *                                  `building` is `null` or `capacity <= 0` (FI1.4).

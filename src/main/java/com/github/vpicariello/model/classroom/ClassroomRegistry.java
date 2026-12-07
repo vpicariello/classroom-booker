@@ -40,7 +40,7 @@ public class ClassroomRegistry {
 
     /**
      * @brief Creates an empty classroom registry.
-     * @post Both `classroomMap` and `activeClassrooms` are empty.
+     *
      */
     public ClassroomRegistry() {
         this.classroomMap = new HashMap<>();

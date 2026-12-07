@@ -10,21 +10,21 @@ import java.util.List;
 /**
  * @brief Represents an admitted booking hour at which a classroom booking can start or end (FI3.8).
  * <p>
- * Valid booking hours span from `08:00` (`START_HOUR`) to `20:00` (`END_HOUR`) in steps
- * of `15` minutes (`MINUTES_INCREMENT`). Objects of this class cannot be instantiated directly
- * from outside (`BookingHour(int, int)` is private); pre-created instances are exposed
- * in the read-only list `HOURS` and retrieved through static factory and search methods
- * such as `fromString(String)`, `fromTime(int, int)`, and `allMatching(String)`.
+ * Valid booking hours span from {@code 08:00} ({@link #START_HOUR}) to {@code 20:00} ({@link #END_HOUR}) in steps
+ * of {@code 15} minutes ({@link #MINUTES_INCREMENT}). Objects of this class cannot be instantiated directly
+ * from outside ({@code BookingHour(int, int)} is private); pre-created instances are exposed
+ * in the read-only list {@link #HOURS} and retrieved through static factory and search methods
+ * such as {@link #fromString(String)}, {@link #fromTime(int, int)}, and {@link #allMatching(String)}.
  * <p>
  * The natural ordering of the class is strictly chronological in ascending order
- * (e.g., `8:00` comes before `9:00`).
+ * (e.g., {@code 8:00} comes before {@code 9:00}).
  */
 public class BookingHour implements Comparable<BookingHour> {
 
     /** @brief First hour of the day at which a booking can start. */
     public static final int START_HOUR = 8;
 
-    /** @brief Last hour of the day at which a booking can end (`20:00`). */
+    /** @brief Last hour of the day at which a booking can end ({@code 20:00}). */
     public static final int END_HOUR = 20;
 
     /** @brief Granularity in minutes between consecutive valid booking hours. */
@@ -36,22 +36,22 @@ public class BookingHour implements Comparable<BookingHour> {
     /** @brief Auto-incrementing counter assigning chronological indices during static setup. */
     private static int currentIndex = 0;
 
-    /** @brief Position index of this hour inside `HOURS`, used for chronological comparisons. */
+    /** @brief Position index of this hour inside {@link #HOURS}, used for chronological comparisons. */
     private final int index;
 
-    /** @brief Formatted string representation of the hour (e.g., `"8:15"`). */
+    /** @brief Formatted string representation of the hour (e.g., {@code "8:15"}). */
     private final String display;
 
     /**
-     * @brief Creates a new `BookingHour` instance for the specified hour and minute.
+     * @brief Creates a new {@link BookingHour} instance for the specified hour and minute.
      *
-     * @note Private constructor intended exclusively for populating `HOURS` once at class loading.
+     * @note Private constructor intended exclusively for populating {@link #HOURS} once at class loading.
      *
-     * @param hour   Hour of the day (`START_HOUR`..`END_HOUR`).
-     * @param minute Minute of the hour (multiple of `MINUTES_INCREMENT`).
+     * @param hour   Hour of the day ({@link #START_HOUR}..{@link #END_HOUR}).
+     * @param minute Minute of the hour (multiple of {@link #MINUTES_INCREMENT}).
      *
-     * @pre `hour` and `minute` denote a valid slot within `[START_HOUR:00, END_HOUR:00]`.
-     * @post The hour is assigned its formatted `display` label and monotonic `index`.
+     * @pre {@code hour} and {@code minute} denote a valid slot within {@code [START_HOUR:00, END_HOUR:00]}.
+     *
      */
     private BookingHour(int hour, int minute) {
         String minuteFormat = String.format("%02d", minute);
@@ -60,67 +60,67 @@ public class BookingHour implements Comparable<BookingHour> {
     }
 
     /**
-     * @brief Returns an `Iterator` over all valid `BookingHour`s matching the input prefix in ascending order.
+     * @brief Returns an {@link Iterator} over all valid {@link BookingHour}s matching the input prefix in ascending order.
      *
-     * A `BookingHour` matches if its `display` string starts with `string` (including
+     * A {@link BookingHour} matches if its {@code display} string starts with {@code string} (including
      * matching without a colon where supported).
      *
      * @param string Prefix string to match against valid booking hours.
-     * @return An `Iterator` yielding matching `BookingHour` instances in chronological order.
+     * @return An {@link Iterator} yielding matching {@link BookingHour} instances in chronological order.
      *
-     * @pre `string != null`.
-     * @post The returned iterator traverses matching elements without altering `HOURS`.
+     * @pre {@code string != null}.
+     * @post The returned iterator traverses matching elements without altering {@link #HOURS}.
      */
     public static Iterator<BookingHour> allMatching(@NotNull String string) {
         throw new UnsupportedOperationException("Not yet implemented");
     }
 
     /**
-     * @brief Returns the `BookingHour` matching the exact formatted string (e.g., `"8:15"`).
+     * @brief Returns the {@link BookingHour} matching the exact formatted string (e.g., {@code "8:15"}).
      *
      * @param string Formatted hour string to parse.
-     * @return The corresponding `BookingHour` instance from `HOURS`.
+     * @return The corresponding {@link BookingHour} instance from {@link #HOURS}.
      *
-     * @pre `string` is non-null and matches a valid formatted slot in `HOURS`.
-     * @post A non-null `BookingHour` whose `getDisplay()` equals `string` is returned.
+     * @pre {@code string} is non-null and matches a valid formatted slot in {@link #HOURS}.
+     * @post A non-null {@link BookingHour} whose {@link #getDisplay()} equals {@code string} is returned.
      *
-     * @throws IllegalArgumentException If `string` does not match any valid booking hour.
+     * @throws IllegalArgumentException If {@code string} does not match any valid booking hour.
      */
     public static BookingHour fromString(@NotNull String string) throws IllegalArgumentException {
         throw new UnsupportedOperationException("Not yet implemented");
     }
 
     /**
-     * @brief Returns the `BookingHour` corresponding to the given `hour` and `minute`.
+     * @brief Returns the {@link BookingHour} corresponding to the given {@code hour} and {@code minute}.
      *
      * @param hour   Hour of the day.
      * @param minute Minute of the hour.
-     * @return The `BookingHour` instance in `HOURS` at `indexFromTime(hour, minute)`.
+     * @return The {@link BookingHour} instance in {@link #HOURS} at {@code indexFromTime(hour, minute)}.
      *
-     * @pre `hour` is in `[START_HOUR, END_HOUR]`, `minute` is in `[0, 59]`, `minute % MINUTES_INCREMENT == 0`,
-     *      and if `hour == END_HOUR` then `minute == 0`.
-     * @post Returns the corresponding singleton `BookingHour` from `HOURS`.
+     * @pre {@code hour} is in {@code [START_HOUR, END_HOUR]}, {@code minute} is in {@code [0, 59]}, {@code minute % MINUTES_INCREMENT == 0},
+     *      and if {@code hour == END_HOUR} then {@code minute == 0}.
+     * @post Returns the corresponding singleton {@link BookingHour} from {@link #HOURS}.
      *
-     * @throws IllegalArgumentException If `hour` or `minute` is out of bounds (including e.g. `20:15`)
-     *                                  or `minute` is not a valid multiple of `MINUTES_INCREMENT`.
+     * @throws IllegalArgumentException If {@code hour} or {@code minute} is out of bounds (including e.g. {@code 20:15})
+     *                                  or {@code minute} is not a valid multiple of {@link #MINUTES_INCREMENT}.
      */
     public static BookingHour fromTime(int hour, int minute) throws IllegalArgumentException {
         throw new UnsupportedOperationException("Not yet implemented");
     }
 
     /**
-     * @brief Computes the index inside `HOURS` corresponding to the given `hour` and `minute`.
+     * @brief Computes the index inside {@link #HOURS} corresponding to the given {@code hour} and {@code minute}.
      *
      * @param hour   Hour of the day.
      * @param minute Minute of the hour.
-     * @return Zero-based index of the corresponding entry in `HOURS`.
+     * @return Zero-based index of the corresponding entry in {@link #HOURS}.
      *
-     * @pre `hour` is in `[START_HOUR, END_HOUR]`, `minute` is in `[0, 59]`, `minute % MINUTES_INCREMENT == 0`,
-     *      and if `hour == END_HOUR` then `minute == 0`.
-     * @post Returns an integer index within `[0, HOURS.size() - 1]`.
+     * @pre {@code hour} is in {@code [START_HOUR, END_HOUR]}, {@code minute} is in {@code [0, 59]}, {@code minute % MINUTES_INCREMENT == 0},
+     *      and if {@code hour == END_HOUR} then {@code minute == 0}.
+     * @post Returns an integer index within {@code [0, HOURS.size() - 1]}.
      *
-     * @throws IllegalArgumentException If `hour` or `minute` is out of bounds (including e.g. `20:15`)
-     *                                  or `minute` is not a valid multiple of `MINUTES_INCREMENT`.
+     * @throws IllegalArgumentException If {@code hour} or {@code minute} is out of bounds (including e.g. {@code 20:15})
+     *                                  or {@code minute} is not a valid multiple of {@link #MINUTES_INCREMENT}.
      */
     public static int indexFromTime(int hour, int minute) throws IllegalArgumentException {
         throw new UnsupportedOperationException("Not yet implemented");
@@ -129,53 +129,53 @@ public class BookingHour implements Comparable<BookingHour> {
     /**
      * @brief Returns the formatted display string of this booking hour.
      *
-     * @return The hour formatted as `H:mm` (e.g., `"8:15"`).
+     * @return The hour formatted as {@code H:mm} (e.g., {@code "8:15"}).
      */
     public String getDisplay() {
         return display;
     }
 
     /**
-     * @brief Returns the chronological index of this booking hour inside `HOURS`.
+     * @brief Returns the chronological index of this booking hour inside {@link #HOURS}.
      *
-     * @return The zero-based index in `HOURS`.
+     * @return The zero-based index in {@link #HOURS}.
      */
     public int getIndex() {
         return index;
     }
 
     /**
-     * @brief Checks whether this hour strictly precedes `other` in chronological order.
+     * @brief Checks whether this hour strictly precedes {@code other} in chronological order.
      *
-     * @param other `BookingHour` to compare against.
-     * @return `true` if `this` comes strictly before `other`, `false` otherwise.
+     * @param other {@link BookingHour} to compare against.
+     * @return {@code true} if {@code this} comes strictly before {@code other}, {@code false} otherwise.
      *
-     * @pre `other != null`.
+     * @pre {@code other != null}.
      */
     public boolean isBefore(@NotNull BookingHour other) {
         throw new UnsupportedOperationException("Not yet implemented");
     }
 
     /**
-     * @brief Checks whether this hour strictly follows `other` in chronological order.
+     * @brief Checks whether this hour strictly follows {@code other} in chronological order.
      *
-     * @param other `BookingHour` to compare against.
-     * @return `true` if `this` comes strictly after `other`, `false` otherwise.
+     * @param other {@link BookingHour} to compare against.
+     * @return {@code true} if {@code this} comes strictly after {@code other}, {@code false} otherwise.
      *
-     * @pre `other != null`.
+     * @pre {@code other != null}.
      */
     public boolean isAfter(@NotNull BookingHour other) {
         throw new UnsupportedOperationException("Not yet implemented");
     }
 
     /**
-     * @brief Checks whether this hour falls between `before` and `after`, endpoints included.
+     * @brief Checks whether this hour falls between {@code before} and {@code after}, endpoints included.
      *
      * @param before Lower bound hour (inclusive).
      * @param after  Upper bound hour (inclusive).
-     * @return `true` if `!isBefore(before) && !isAfter(after)`, `false` otherwise.
+     * @return {@code true} if {@code !isBefore(before) && !isAfter(after)}, {@code false} otherwise.
      *
-     * @pre `before != null` and `after != null`.
+     * @pre {@code before != null} and {@code after != null}.
      */
     public boolean isBetween(@NotNull BookingHour before, @NotNull BookingHour after) {
         throw new UnsupportedOperationException("Not yet implemented");
@@ -184,11 +184,11 @@ public class BookingHour implements Comparable<BookingHour> {
     /**
      * @brief Compares this booking hour with another in ascending chronological order.
      *
-     * @param o `BookingHour` to compare against.
+     * @param o {@link BookingHour} to compare against.
      * @return A negative integer, zero, or positive integer if this hour precedes, matches,
-     *         or follows `o` chronologically.
+     *         or follows {@code o} chronologically.
      *
-     * @throws NullPointerException If `o` is `null`.
+     * @throws NullPointerException If {@code o} is {@code null}.
      */
     @Override
     public int compareTo(@NotNull BookingHour o) {

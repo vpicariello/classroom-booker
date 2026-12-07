@@ -16,13 +16,13 @@ import java.util.Map;
  *
  * Holds the metadata shared by all occurrences in the series (professor email,
  * activity type, activity description), the recurrence definition (start date,
- * end date, and weekly schedule), and the chronologically ordered `BookingList`
- * of `GroupedBooking` occurrences.
+ * end date, and weekly schedule), and the chronologically ordered {@code BookingList}
+ * of {@code GroupedBooking} occurrences.
  *
  * @par Invariant
- * `professorEmail` and `description` are non-null and non-blank; `activityType`
- * and `bookings` are non-null; every booking in `bookings` is a
- * `GroupedBooking` whose `getGroup() == this`.
+ * {@code professorEmail} and {@code description} are non-null and non-blank; {@code activityType}
+ * and {@code bookings} are non-null; every booking in {@code bookings} is a
+ * {@code GroupedBooking} whose {@code getGroup() == this}.
  *
  * @author Francesco
  * @see GroupedBooking
@@ -74,9 +74,9 @@ public class BookingGroup {
      * @param description    Descriptive title of the activity.
      * @param activityType   Type of activity (ED1.5).
      *
-     * @pre `professorEmail` and `description` are non-null and non-blank;
-     *      `activityType != null`.
-     * @post The group is initialized with an empty `bookings` list.
+     * @pre {@code professorEmail} and {@code description} are non-null and non-blank;
+     *      {@code activityType != null}.
+     * @post The group is initialized with an empty {@code bookings} list.
      */
     public BookingGroup(
             @NotNull String professorEmail,
@@ -93,22 +93,22 @@ public class BookingGroup {
     }
 
     /**
-     * Requests the addition of a new `GroupedBooking` occurrence to this series.
+     * Requests the addition of a new {@code GroupedBooking} occurrence to this series.
      *
-     * Creates a `GroupedBooking` owned by `this` and validates it against
-     * existing occurrences in `bookings`. The occurrence is added only when
-     * `apply()` is called on the returned successful `BookingRequest`.
+     * Creates a {@code GroupedBooking} owned by {@code this} and validates it against
+     * existing occurrences in {@code bookings}. The occurrence is added only when
+     * {@code apply()} is called on the returned successful {@code BookingRequest}.
      *
      * @param classroomId Identifier of the classroom for this occurrence.
      * @param date        Calendar date of this occurrence (Monday-Friday, FI3.9).
      * @param start       Start hour of this occurrence (FI3.8).
-     * @param end         End hour of this occurrence, strictly after `start` (FI3.6, FI3.8).
-     * @return `BookingRequest` indicating whether the occurrence can be added
+     * @param end         End hour of this occurrence, strictly after {@code start} (FI3.6, FI3.8).
+     * @return {@code BookingRequest} indicating whether the occurrence can be added
      *         without overlapping another occurrence in this group.
      *
-     * @pre `classroomId` is non-null and non-blank; `date`, `start`, and `end`
-     *      form a valid `BookingTimeInterval`.
-     * @post `bookings` is unchanged until `apply()` is called on a successful request.
+     * @pre {@code classroomId} is non-null and non-blank; {@code date}, {@code start}, and {@code end}
+     *      form a valid {@code BookingTimeInterval}.
+     * @post {@code bookings} is unchanged until {@code apply()} is called on a successful request.
      */
     public @NotNull BookingRequest add(
             @NotNull String classroomId,
@@ -123,11 +123,11 @@ public class BookingGroup {
      * Removes a single occurrence from this series (FI4.6, UC17).
      *
      * @param booking Occurrence to remove from this group.
-     * @return `true` if the occurrence belonged to this group and was removed,
-     *         `false` otherwise.
+     * @return {@code true} if the occurrence belonged to this group and was removed,
+     *         {@code false} otherwise.
      *
-     * @pre `booking != null`.
-     * @post `booking` is no longer present in `bookings`; all other occurrences
+     * @pre {@code booking != null}.
+     * @post {@code booking} is no longer present in {@code bookings}; all other occurrences
      *       remain unchanged (FI4.6).
      */
     public boolean removeOccurrence(@NotNull GroupedBooking booking) {
@@ -135,23 +135,23 @@ public class BookingGroup {
     }
 
     /**
-     * Removes all occurrences whose start timestamp is strictly after `from` (FI4.8, FI4.9, UC18).
+     * Removes all occurrences whose start timestamp is strictly after {@code from} (FI4.8, FI4.9, UC18).
      *
-     * @param from Reference timestamp; occurrences starting strictly after `from` are removed.
+     * @param from Reference timestamp; occurrences starting strictly after {@code from} are removed.
      * @return Number of removed occurrences (zero or positive).
      *
-     * @pre `from != null`.
-     * @post No occurrence with `b.getStart().isAfter(from)` remains in `bookings`;
-     *       occurrences at or before `from` are preserved (FI4.10).
+     * @pre {@code from != null}.
+     * @post No occurrence with {@code b.getStart().isAfter(from)} remains in {@code bookings};
+     *       occurrences at or before {@code from} are preserved (FI4.10).
      */
     public int removeFutureOccurrences(@NotNull BookingTime from) {
         throw new UnsupportedOperationException("Not yet implemented");
     }
 
     /**
-     * Returns the `BookingList` containing the occurrences of this series.
+     * Returns the {@code BookingList} containing the occurrences of this series.
      *
-     * @return Non-null `BookingList` of occurrences in chronological order.
+     * @return Non-null {@code BookingList} of occurrences in chronological order.
      */
     public @NotNull BookingList getBookings() {
         return bookings;
@@ -178,7 +178,7 @@ public class BookingGroup {
     /**
      * Returns the shared activity type of the series (ED1.5).
      *
-     * @return Non-null `ActivityType`.
+     * @return Non-null {@code ActivityType}.
      */
     public @NotNull ActivityType getActivityType() {
         return activityType;
@@ -187,7 +187,7 @@ public class BookingGroup {
     /**
      * Returns the inclusive start date of the series recurrence range (ED1.4).
      *
-     * @return Start `LocalDate`, or `null` if not configured via `BookingGroupBuilder`.
+     * @return Start {@code LocalDate}, or {@code null} if not configured via {@code BookingGroupBuilder}.
      */
     public LocalDate getStartDate() {
         return startDate;
@@ -196,7 +196,7 @@ public class BookingGroup {
     /**
      * Returns the inclusive end date of the series recurrence range (ED1.4).
      *
-     * @return End `LocalDate`, or `null` if not configured via `BookingGroupBuilder`.
+     * @return End {@code LocalDate}, or {@code null} if not configured via {@code BookingGroupBuilder}.
      */
     public LocalDate getEndDate() {
         return endDate;
@@ -205,7 +205,7 @@ public class BookingGroup {
     /**
      * Returns an unmodifiable view of the weekly schedule (ED1.4).
      *
-     * @return Non-null unmodifiable map from weekday (`DayOfWeek`) to `BookingTimeInterval`.
+     * @return Non-null unmodifiable map from weekday ({@code DayOfWeek}) to {@code BookingTimeInterval}.
      */
     public @NotNull Map<DayOfWeek, BookingTimeInterval> getWeeklySchedule() {
         return weeklySchedule;

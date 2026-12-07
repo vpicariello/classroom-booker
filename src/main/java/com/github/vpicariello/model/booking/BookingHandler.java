@@ -15,23 +15,23 @@ import java.util.Set;
 /**
  * Central manager for classroom bookings, recurring series, conflict detection, querying, and cancellation (BF3, BF4, FI1.9, FI2.8, FI3.1-FI3.14, FI4.1-FI4.11).
  *
- * Indexes active and historical bookings by classroom identifier (via
- * `ClassroomBookingList`) and by professor email (via `ProfessorBookingList`)
- * to verify classroom and professor conflicts in `O(log n)` time. Uses an
- * externally provided `Clock` for all time-dependent rules (rejecting bookings
+ * Indexes active and historical bookings by classroom identifier and by
+ * professor email (each backed by a {@code BookingList})
+ * to verify classroom and professor conflicts in {@code O(log n)} time. Uses an
+ * externally provided {@code Clock} for all time-dependent rules (rejecting bookings
  * in the past in FI3.7 and distinguishing past vs. future bookings in FI1.9,
  * FI2.8, FI4.8-FI4.11) so unit tests remain deterministic (V4).
  *
- * Deliberately operates exclusively on `String` resource keys (`classroomId`
- * and `professorEmail`) to avoid coupling `model.booking` to `model.classroom`
- * or `model.professor`.
+ * Deliberately operates exclusively on {@code String} resource keys ({@code classroomId}
+ * and {@code professorEmail}) to avoid coupling {@code model.booking} to {@code model.classroom}
+ * or {@code model.professor}.
  *
  * @par Invariant
- * `clock`, `classroomBookings`, `professorBookings`, `bookings`, and
- * `bookingGroups` are non-null. Every `Booking` in `bookings` appears in the
- * `ClassroomBookingList` for its normalized classroom id and in the
- * `ProfessorBookingList` for its normalized professor email, and vice versa.
- * Every `BookingList` maintains mutually non-overlapping bookings.
+ * {@code clock}, {@code classroomBookings}, {@code professorBookings}, {@code bookings}, and
+ * {@code bookingGroups} are non-null. Every {@code Booking} in {@code bookings} appears in the
+ * {@code BookingList} for its normalized classroom id and in the
+ * {@code BookingList} for its normalized professor email, and vice versa.
+ * Every {@code BookingList} maintains mutually non-overlapping bookings.
  *
  * @author Francesco
  * @see Booking
@@ -48,12 +48,12 @@ public class BookingHandler {
     private final Clock clock;
 
     /**
-     * Map from normalized classroom identifier to its `ClassroomBookingList`.
+     * Map from normalized classroom identifier to its {@code BookingList}.
      */
     private final Map<String, BookingList> classroomBookings;
 
     /**
-     * Map from normalized lowercase professor email to their `ProfessorBookingList`.
+     * Map from normalized lowercase professor email to their {@code BookingList}.
      */
     private final Map<String, BookingList> professorBookings;
 
@@ -68,11 +68,11 @@ public class BookingHandler {
     private final Set<BookingGroup> bookingGroups;
 
     /**
-     * Creates an empty `BookingHandler` backed by the specified `Clock`.
+     * Creates an empty {@code BookingHandler} backed by the specified {@code Clock}.
      *
      * @param clock Clock used to determine the current date and time.
      *
-     * @pre `clock != null`.
+     * @pre {@code clock != null}.
      * @post All internal collections are empty.
      */
     public BookingHandler(@NotNull Clock clock) {
@@ -86,21 +86,21 @@ public class BookingHandler {
     /**
      * Evaluates a single booking for conflicts without modifying state (FI3.7, FI3.11-FI3.13, UC12, UC14).
      * <p>
-     * Rejects bookings starting before the current instant according to `clock`
+     * Rejects bookings starting before the current instant according to {@code clock}
      * (FI3.7). If there is either a classroom or professor conflict (or both), they are
      * reported through a failed {@link BookingRequest}. If conflict-free,
      * returns a successful {@link BookingRequest} whose {@link BookingRequest#apply()}
      * registers the booking.
      *
      * @param booking Candidate booking to validate.
-     * @return `BookingRequest` representing either a deferred insertion or a
+     * @return {@code BookingRequest} representing either a deferred insertion or a
      *         detailed conflict report.
      *
-     * @pre `booking != null` and `booking` is not already registered in `bookings`.
-     * @post The handler state is unchanged until `apply()` is called on a
+     * @pre {@code booking != null} and {@code booking} is not already registered in {@code bookings}.
+     * @post The handler state is unchanged until {@code apply()} is called on a
      *       successful returned request.
      *
-     * @throws IllegalArgumentException If `booking` is already registered or
+     * @throws IllegalArgumentException If {@code booking} is already registered or
      *                                  starts before the current instant (FI3.7).
      */
     public @NotNull BookingRequest requestBooking(@NotNull Booking booking) {
@@ -108,25 +108,25 @@ public class BookingHandler {
     }
 
     /**
-     * Evaluates all occurrences of a recurring `BookingGroup` atomically (FI3.7, FI3.11-FI3.14, UC13, UC14).
+     * Evaluates all occurrences of a recurring {@code BookingGroup} atomically (FI3.7, FI3.11-FI3.14, UC13, UC14).
      *
-     * Validates every occurrence in `group` and collects all conflicting
+     * Validates every occurrence in {@code group} and collects all conflicting
      * single-occurrence requests instead of stopping at the first conflict
      * (FI3.13). If at least one occurrence conflicts, returns a failed
-     * `GroupBookingRequest` without registering any occurrence (FI3.14).
-     * Otherwise returns a successful `GroupBookingRequest` whose `apply()`
-     * registers `group` and all its occurrences atomically.
+     * {@code GroupBookingRequest} without registering any occurrence (FI3.14).
+     * Otherwise returns a successful {@code GroupBookingRequest} whose {@code apply()}
+     * registers {@code group} and all its occurrences atomically.
      *
      * @param group Recurring series to validate.
-     * @return `GroupBookingRequest` with `success() == true` if all occurrences
-     *         are conflict-free, or `success() == false` containing all failed
+     * @return {@code GroupBookingRequest} with {@code success() == true} if all occurrences
+     *         are conflict-free, or {@code success() == false} containing all failed
      *         occurrence requests.
      *
-     * @pre `group != null` and `group` is not already registered in `bookingGroups`.
-     * @post The handler state is unchanged until `apply()` is called on a
+     * @pre {@code group != null} and {@code group} is not already registered in {@code bookingGroups}.
+     * @post The handler state is unchanged until {@code apply()} is called on a
      *       successful returned request.
      *
-     * @throws IllegalArgumentException If `group` is already registered, has no
+     * @throws IllegalArgumentException If {@code group} is already registered, has no
      *                                  occurrences, or contains an occurrence
      *                                  starting in the past (FI3.7).
      */
@@ -137,21 +137,21 @@ public class BookingHandler {
     /**
      * Queries registered bookings matching optional classroom, professor, and date-range filters in chronological order (FI4.1-FI4.5, FI4.13, UC16).
      *
-     * Any `null` filter parameter is ignored. When both `from` and `to` are
-     * provided, `to` must not precede `from` (FI4.13) and both endpoints are
+     * Any {@code null} filter parameter is ignored. When both {@code from} and {@code to} are
+     * provided, {@code to} must not precede {@code from} (FI4.13) and both endpoints are
      * inclusive (FI4.4).
      *
-     * @param classroomId    Optional classroom identifier filter (case-insensitive), or `null`.
-     * @param professorEmail Optional professor email filter (case-insensitive), or `null`.
-     * @param from           Optional inclusive lower bound date, or `null`.
-     * @param to             Optional inclusive upper bound date, or `null`.
+     * @param classroomId    Optional classroom identifier filter (case-insensitive), or {@code null}.
+     * @param professorEmail Optional professor email filter (case-insensitive), or {@code null}.
+     * @param from           Optional inclusive lower bound date, or {@code null}.
+     * @param to             Optional inclusive upper bound date, or {@code null}.
      * @return Unmodifiable list of matching bookings ordered by date and start hour (FI4.1).
      *
-     * @pre If `from != null` and `to != null`, then `!to.isBefore(from)` (FI4.13).
+     * @pre If {@code from != null} and {@code to != null}, then {@code !to.isBefore(from)} (FI4.13).
      * @post The handler state is unchanged.
      *
-     * @throws IllegalArgumentException If both `from` and `to` are non-null and
-     *                                  `to.isBefore(from)` (FI4.13).
+     * @throws IllegalArgumentException If both {@code from} and {@code to} are non-null and
+     *                                  {@code to.isBefore(from)} (FI4.13).
      */
     public @NotNull List<Booking> findBookings(
             @Nullable String classroomId,
@@ -163,14 +163,14 @@ public class BookingHandler {
     }
 
     /**
-     * Checks whether the classroom identified by `classroomId` has no overlapping booking during `interval` (FI3.1, FI3.15-FI3.16, UC11).
+     * Checks whether the classroom identified by {@code classroomId} has no overlapping booking during {@code interval} (FI3.1, FI3.15-FI3.16, UC11).
      *
      * @param classroomId Identifier of the classroom to check (case-insensitive).
      * @param interval    Valid booking time interval to test.
-     * @return `true` if no registered booking for `classroomId` overlaps
-     *         `interval`, `false` otherwise.
+     * @return {@code true} if no registered booking for {@code classroomId} overlaps
+     *         {@code interval}, {@code false} otherwise.
      *
-     * @pre `classroomId` is non-null and non-blank; `interval != null`.
+     * @pre {@code classroomId} is non-null and non-blank; {@code interval != null}.
      * @post The handler state is unchanged.
      */
     public boolean isClassroomAvailable(@NotNull String classroomId, @NotNull BookingTimeInterval interval) {
@@ -181,9 +181,9 @@ public class BookingHandler {
      * Counts future bookings currently scheduled in the specified classroom (FI1.9, UC3).
      *
      * @param classroomId Classroom identifier (case-insensitive).
-     * @return Number of bookings for `classroomId` starting strictly after the current instant.
+     * @return Number of bookings for {@code classroomId} starting strictly after the current instant.
      *
-     * @pre `classroomId` is non-null and non-blank.
+     * @pre {@code classroomId} is non-null and non-blank.
      * @post The handler state is unchanged.
      */
     public int countFutureBookings(@NotNull String classroomId) {
@@ -193,13 +193,13 @@ public class BookingHandler {
     /**
      * Checks whether the specified classroom has at least one past or ongoing booking (FI1.2, FI4.11, UC3).
      *
-     * Used by `Archive` to decide between permanent removal and logical deletion.
+     * Used by {@code Archive} to decide between permanent removal and logical deletion.
      *
      * @param classroomId Classroom identifier (case-insensitive).
-     * @return `true` if at least one booking for `classroomId` started at or
-     *         before the current instant, `false` otherwise.
+     * @return {@code true} if at least one booking for {@code classroomId} started at or
+     *         before the current instant, {@code false} otherwise.
      *
-     * @pre `classroomId` is non-null and non-blank.
+     * @pre {@code classroomId} is non-null and non-blank.
      * @post The handler state is unchanged.
      */
     public boolean hasPastBookings(@NotNull String classroomId) {
@@ -210,18 +210,18 @@ public class BookingHandler {
      * Removes a single future booking or single future series occurrence (FI4.6, FI4.7, FI4.10, UC17).
      *
      * Refuses to cancel bookings that have already started or ended according
-     * to `clock` (FI4.10). If `booking` is a `GroupedBooking`, removes only
-     * that occurrence from its owning `BookingGroup`, leaving other occurrences
+     * to {@code clock} (FI4.10). If {@code booking} is a {@code GroupedBooking}, removes only
+     * that occurrence from its owning {@code BookingGroup}, leaving other occurrences
      * intact (FI4.6).
      *
      * @param booking Future booking to cancel.
-     * @return `true` if `booking` was registered and removed, `false` if not found.
+     * @return {@code true} if {@code booking} was registered and removed, {@code false} if not found.
      *
-     * @pre `booking != null` and `booking` starts strictly after the current instant (FI4.10).
-     * @post `booking` is absent from `bookings`, both index lists, and (if
-     *       grouped) its `BookingGroup`.
+     * @pre {@code booking != null} and {@code booking} starts strictly after the current instant (FI4.10).
+     * @post {@code booking} is absent from {@code bookings}, both index lists, and (if
+     *       grouped) its {@code BookingGroup}.
      *
-     * @throws IllegalStateException If `booking` has already started or ended (FI4.10).
+     * @throws IllegalStateException If {@code booking} has already started or ended (FI4.10).
      */
     public boolean removeBooking(@NotNull Booking booking) {
         throw new UnsupportedOperationException("Not yet implemented");
@@ -231,11 +231,11 @@ public class BookingHandler {
      * Removes a recurring booking group and its occurrences from the handler (FI4.8, UC18).
      *
      * @param group Recurring booking group to remove.
-     * @return `true` if `group` was registered and removed, `false` otherwise.
+     * @return {@code true} if {@code group} was registered and removed, {@code false} otherwise.
      *
-     * @pre `group != null`.
-     * @post `group` and its removed occurrences are absent from `bookingGroups`,
-     *       `bookings`, and both index lists.
+     * @pre {@code group != null}.
+     * @post {@code group} and its removed occurrences are absent from {@code bookingGroups},
+     *       {@code bookings}, and both index lists.
      */
     public boolean removeBookingGroup(@NotNull BookingGroup group) {
         throw new UnsupportedOperationException("Not yet implemented");
@@ -247,8 +247,8 @@ public class BookingHandler {
      * @param classroomId Classroom identifier (case-insensitive).
      * @return Number of future bookings removed.
      *
-     * @pre `classroomId` is non-null and non-blank.
-     * @post No future booking for `classroomId` remains registered; past
+     * @pre {@code classroomId} is non-null and non-blank.
+     * @post No future booking for {@code classroomId} remains registered; past
      *       bookings remain intact (FI4.11).
      */
     public int removeFutureBookings(@NotNull String classroomId) {
@@ -261,8 +261,8 @@ public class BookingHandler {
      * @param professorEmail Professor's institutional email (case-insensitive).
      * @return Number of future bookings removed.
      *
-     * @pre `professorEmail` is non-null and non-blank.
-     * @post No future booking for `professorEmail` remains registered; past
+     * @pre {@code professorEmail} is non-null and non-blank.
+     * @post No future booking for {@code professorEmail} remains registered; past
      *       bookings remain intact (FI4.11).
      */
     public int removeFutureBookingsByProfessor(@NotNull String professorEmail) {

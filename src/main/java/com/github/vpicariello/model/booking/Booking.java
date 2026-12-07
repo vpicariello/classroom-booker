@@ -11,14 +11,14 @@ import java.time.LocalDate;
  * Abstract base class representing a classroom booking (ED1.3, FI3.3-FI3.4).
  *
  * Holds the data common to every booking: the identifier of the booked classroom
- * and the time interval `period`. References to classroom and professor are
- * stored exclusively by key (`classroomId` and `professorEmail`) to avoid
- * coupling `model.booking` to `model.classroom` and `model.professor`.
+ * and the time interval {@code period}. References to classroom and professor are
+ * stored exclusively by key ({@code classroomId} and {@code professorEmail}) to avoid
+ * coupling {@code model.booking} to {@code model.classroom} and {@code model.professor}.
  *
  * @par Invariant
- * `classroomId` is non-null and non-blank; `period` is non-null and represents
- * a valid single-weekday interval within `[08:00, 20:00]` (FI3.6, FI3.8, FI3.9).
- * All attributes of a `Booking` are immutable after construction.
+ * {@code classroomId} is non-null and non-blank; {@code period} is non-null and represents
+ * a valid single-weekday interval within {@code [08:00, 20:00]} (FI3.6, FI3.8, FI3.9).
+ * All attributes of a {@code Booking} are immutable after construction.
  *
  * @author Francesco
  * @see SingleBooking
@@ -43,14 +43,14 @@ public abstract class Booking {
      * @param classroomId Identifier of the booked classroom.
      * @param date        Calendar date of the booking (Monday-Friday, FI3.9).
      * @param start       Start hour of the booking (FI3.8).
-     * @param end         End hour of the booking, strictly after `start` (FI3.6, FI3.8).
+     * @param end         End hour of the booking, strictly after {@code start} (FI3.6, FI3.8).
      *
-     * @pre `classroomId` is non-null and non-blank; `date`, `start`, and `end`
-     *      are non-null and define a valid `BookingTimeInterval`.
-     * @post `getClassroomId()` equals `classroomId` and `getPeriod()` spans
-     *       `[BookingTime(date, start), BookingTime(date, end))`.
+     * @pre {@code classroomId} is non-null and non-blank; {@code date}, {@code start}, and {@code end}
+     *      are non-null and define a valid {@code BookingTimeInterval}.
+     * @post {@code getClassroomId()} equals {@code classroomId} and {@code getPeriod()} spans
+     *       {@code [BookingTime(date, start), BookingTime(date, end))}.
      *
-     * @throws IllegalArgumentException If `classroomId` is blank or the resulting
+     * @throws IllegalArgumentException If {@code classroomId} is blank or the resulting
      *                                  time interval is invalid (FI3.6, FI3.9).
      */
     public Booking(
@@ -64,14 +64,14 @@ public abstract class Booking {
     }
 
     /**
-     * Checks whether this booking's time interval overlaps with `interval`.
+     * Checks whether this booking's time interval overlaps with {@code interval}.
      *
      * Adjacent intervals sharing only an endpoint do not overlap.
      *
      * @param interval Time interval to test for overlap.
-     * @return `true` if `period` strictly overlaps with `interval`, `false` otherwise.
+     * @return {@code true} if {@code period} strictly overlaps with {@code interval}, {@code false} otherwise.
      *
-     * @pre `interval != null`.
+     * @pre {@code interval != null}.
      * @post The booking state is unchanged.
      */
     public boolean overlaps(@NotNull BookingTimeInterval interval) {
@@ -86,10 +86,10 @@ public abstract class Booking {
      * (case-insensitive).
      *
      * @param booking Other booking to test for conflict.
-     * @return `true` if the two bookings overlap in time and share classroom or
-     *         professor, `false` otherwise.
+     * @return {@code true} if the two bookings overlap in time and share classroom or
+     *         professor, {@code false} otherwise.
      *
-     * @pre `booking != null`.
+     * @pre {@code booking != null}.
      * @post The booking state is unchanged.
      */
     public boolean overlaps(@NotNull Booking booking) {
@@ -106,7 +106,7 @@ public abstract class Booking {
     /**
      * Returns the type of activity scheduled in this booking (ED1.3, ED1.5).
      *
-     * @return Non-null `ActivityType`.
+     * @return Non-null {@code ActivityType}.
      */
     public abstract @NotNull ActivityType getActivityType();
 
@@ -120,7 +120,7 @@ public abstract class Booking {
     /**
      * Returns the time interval of this booking.
      *
-     * @return Non-null `BookingTimeInterval`.
+     * @return Non-null {@code BookingTimeInterval}.
      */
     public @NotNull BookingTimeInterval getPeriod() {
         return period;
@@ -129,7 +129,7 @@ public abstract class Booking {
     /**
      * Returns the calendar date of this booking.
      *
-     * @return Non-null `LocalDate` on which the booking occurs.
+     * @return Non-null {@code LocalDate} on which the booking occurs.
      */
     public @NotNull LocalDate getDate() {
         return period.getStart().getDate();
@@ -138,7 +138,7 @@ public abstract class Booking {
     /**
      * Returns the start timestamp of this booking.
      *
-     * @return Non-null start `BookingTime`.
+     * @return Non-null start {@code BookingTime}.
      */
     public @NotNull BookingTime getStart() {
         return period.getStart();
@@ -147,7 +147,7 @@ public abstract class Booking {
     /**
      * Returns the end timestamp of this booking.
      *
-     * @return Non-null end `BookingTime`.
+     * @return Non-null end {@code BookingTime}.
      */
     public @NotNull BookingTime getEnd() {
         return period.getEnd();

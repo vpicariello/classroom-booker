@@ -9,17 +9,17 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Builder responsible for validating and constructing a recurring `BookingGroup` (ED1.4, FI3.4-FI3.10, UC13).
+ * Builder responsible for validating and constructing a recurring {@code BookingGroup} (ED1.4, FI3.4-FI3.10, UC13).
  *
  * Implements the Builder pattern to collect all recurring series parameters
  * (classroom identifier, professor email, activity type and description, date
  * range, and weekly weekday schedule) and validate all structural and calendar
- * rules in `build()` before generating every scheduled `GroupedBooking`
- * occurrence between `startDate` and `endDate` inclusive (FI3.5).
+ * rules in {@code build()} before generating every scheduled {@code GroupedBooking}
+ * occurrence between {@code startDate} and {@code endDate} inclusive (FI3.5).
  *
  * @par Invariant
- * `weeklySchedule` is never null; calling any fluent setter updates only the
- * builder's configuration and returns `this`.
+ * {@code weeklySchedule} is never null; calling any fluent setter updates only the
+ * builder's configuration and returns {@code this}.
  *
  * @author Francesco
  * @see BookingGroup
@@ -63,9 +63,9 @@ public class BookingGroupBuilder {
     private final Map<DayOfWeek, BookingTimeInterval> weeklySchedule;
 
     /**
-     * Creates an empty `BookingGroupBuilder`.
+     * Creates an empty {@code BookingGroupBuilder}.
      *
-     * @post All scalar fields are unset and `weeklySchedule` is empty.
+     * @post All scalar fields are unset and {@code weeklySchedule} is empty.
      */
     public BookingGroupBuilder() {
         this.weeklySchedule = new EnumMap<>(DayOfWeek.class);
@@ -77,8 +77,8 @@ public class BookingGroupBuilder {
      * @param classroomId Identifier of the active classroom to book.
      * @return This builder instance for method chaining.
      *
-     * @pre `classroomId` is non-null and non-blank.
-     * @post The configured classroom identifier is updated to `classroomId`.
+     * @pre {@code classroomId} is non-null and non-blank.
+     * @post The configured classroom identifier is updated to {@code classroomId}.
      */
     public @NotNull BookingGroupBuilder setClassroom(@NotNull String classroomId) {
         this.classroomId = classroomId;
@@ -91,8 +91,8 @@ public class BookingGroupBuilder {
      * @param professorEmail Institutional email of the active professor.
      * @return This builder instance for method chaining.
      *
-     * @pre `professorEmail` is non-null and non-blank.
-     * @post The configured professor email is updated to `professorEmail`.
+     * @pre {@code professorEmail} is non-null and non-blank.
+     * @post The configured professor email is updated to {@code professorEmail}.
      */
     public @NotNull BookingGroupBuilder setProfessor(@NotNull String professorEmail) {
         this.professorEmail = professorEmail;
@@ -102,11 +102,11 @@ public class BookingGroupBuilder {
     /**
      * Sets the activity type and descriptive title for the series (ED1.3, ED1.5).
      *
-     * @param type        Category of activity (`LESSON`, `EXAM`, `SEMINAR`, or `OTHER`).
+     * @param type        Category of activity ({@code LESSON}, {@code EXAM}, {@code SEMINAR}, or {@code OTHER}).
      * @param description Descriptive title of the activity.
      * @return This builder instance for method chaining.
      *
-     * @pre `type != null`; `description` is non-null and non-blank.
+     * @pre {@code type != null}; {@code description} is non-null and non-blank.
      * @post The configured activity type and description are updated.
      */
     public @NotNull BookingGroupBuilder setActivity(@NotNull ActivityType type, @NotNull String description) {
@@ -118,14 +118,14 @@ public class BookingGroupBuilder {
     /**
      * Sets the inclusive date range delimiting the recurring series (ED1.4, FI3.4, FI3.9).
      *
-     * Per FI3.9, `startDate` and `endDate` only delimit the interval and may
+     * Per FI3.9, {@code startDate} and {@code endDate} only delimit the interval and may
      * fall on any day of the week (including weekends).
      *
      * @param startDate Inclusive start date of the series.
      * @param endDate   Inclusive end date of the series.
      * @return This builder instance for method chaining.
      *
-     * @pre `startDate != null`, `endDate != null`, and `!endDate.isBefore(startDate)`.
+     * @pre {@code startDate != null}, {@code endDate != null}, and {@code !endDate.isBefore(startDate)}.
      * @post The configured period bounds are updated.
      */
     public @NotNull BookingGroupBuilder setPeriod(@NotNull LocalDate startDate, @NotNull LocalDate endDate) {
@@ -137,36 +137,36 @@ public class BookingGroupBuilder {
     /**
      * Sets the weekly schedule associating weekdays (Monday-Friday) with their time intervals (ED1.4, FI3.4, FI3.9).
      *
-     * @param schedule Map associating one or more weekdays (Monday-Friday) with their `BookingTimeInterval`s.
+     * @param schedule Map associating one or more weekdays (Monday-Friday) with their {@code BookingTimeInterval}s.
      * @return This builder instance for method chaining.
      *
-     * @pre `schedule != null`, `!schedule.isEmpty()`, and all keys are Monday
+     * @pre {@code schedule != null}, {@code !schedule.isEmpty()}, and all keys are Monday
      *      through Friday (FI3.9).
-     * @post `weeklySchedule` contains an independent copy of `schedule`.
+     * @post {@code weeklySchedule} contains an independent copy of {@code schedule}.
      *
-     * @throws IllegalArgumentException If `schedule` is empty or contains weekend days (FI3.9).
+     * @throws IllegalArgumentException If {@code schedule} is empty or contains weekend days (FI3.9).
      */
     public @NotNull BookingGroupBuilder setRecurrence(@NotNull Map<DayOfWeek, BookingTimeInterval> schedule) {
         throw new UnsupportedOperationException("Not yet implemented");
     }
 
     /**
-     * Validates all series constraints and builds the populated `BookingGroup` (FI3.5-FI3.10, UC13).
+     * Validates all series constraints and builds the populated {@code BookingGroup} (FI3.5-FI3.10, UC13).
      *
      * Verifies that:
-     * - all required fields (`classroomId`, `professorEmail`, `activityType`,
-     *   `description`, `startDate`, `endDate`, and non-empty `weeklySchedule`) are set;
-     * - `endDate` is not before `startDate`;
+     * - all required fields ({@code classroomId}, {@code professorEmail}, {@code activityType},
+     *   {@code description}, {@code startDate}, {@code endDate}, and non-empty {@code weeklySchedule}) are set;
+     * - {@code endDate} is not before {@code startDate};
      * - every scheduled day is Monday-Friday (FI3.9) with valid hours (FI3.6, FI3.8);
-     * - every day in `weeklySchedule` produces at least two occurrences between
-     *   `startDate` and `endDate` inclusive (FI3.10).
+     * - every day in {@code weeklySchedule} produces at least two occurrences between
+     *   {@code startDate} and {@code endDate} inclusive (FI3.10).
      *
-     * Then generates one `GroupedBooking` per matching date in `[startDate, endDate]` (FI3.5).
+     * Then generates one {@code GroupedBooking} per matching date in {@code [startDate, endDate]} (FI3.5).
      *
-     * @return Newly built and populated `BookingGroup`.
+     * @return Newly built and populated {@code BookingGroup}.
      *
      * @pre All required fields have been configured validly on this builder.
-     * @post The returned `BookingGroup` contains all generated occurrences in
+     * @post The returned {@code BookingGroup} contains all generated occurrences in
      *       chronological order and satisfies FI3.5-FI3.10.
      *
      * @throws IllegalStateException    If any required builder field has not been set.

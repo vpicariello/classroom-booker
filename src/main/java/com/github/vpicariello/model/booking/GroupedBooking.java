@@ -6,15 +6,15 @@ import org.jetbrains.annotations.NotNull;
 import java.time.LocalDate;
 
 /**
- * Represents a single booking occurrence belonging to a recurring `BookingGroup` (ED1.4, FI3.4-FI3.5).
+ * Represents a single booking occurrence belonging to a recurring {@code BookingGroup} (ED1.4, FI3.4-FI3.5).
  *
  * Delegates professor email, activity type, and activity description to its
- * owning `BookingGroup`, keeping shared series metadata consistent across all
+ * owning {@code BookingGroup}, keeping shared series metadata consistent across all
  * occurrences while allowing each occurrence to have its own date, time slot,
  * and classroom (e.g., when an alternative classroom or slot is accepted in UC15).
  *
  * @par Invariant
- * Inherits `Booking` invariants; `group` is non-null and immutable.
+ * Inherits {@code Booking} invariants; {@code group} is non-null and immutable.
  *
  * @author Francesco
  * @see Booking
@@ -28,20 +28,20 @@ public class GroupedBooking extends Booking {
     private final BookingGroup group;
 
     /**
-     * Creates a booking occurrence belonging to the specified `BookingGroup`.
+     * Creates a booking occurrence belonging to the specified {@code BookingGroup}.
      *
      * @param group       Owning recurring booking group.
      * @param classroomId Identifier of the classroom booked for this occurrence.
      * @param date        Calendar date of this occurrence (Monday-Friday, FI3.9).
      * @param start       Start hour of this occurrence (FI3.8).
-     * @param end         End hour of this occurrence, strictly after `start` (FI3.6, FI3.8).
+     * @param end         End hour of this occurrence, strictly after {@code start} (FI3.6, FI3.8).
      *
-     * @pre `group != null`; `classroomId` is non-null and non-blank; `date`,
-     *      `start`, and `end` define a valid `BookingTimeInterval`.
-     * @post `getGroup()` returns `group` and the occurrence stores its own
-     *       `classroomId` and time interval.
+     * @pre {@code group != null}; {@code classroomId} is non-null and non-blank; {@code date},
+     *      {@code start}, and {@code end} define a valid {@code BookingTimeInterval}.
+     * @post {@code getGroup()} returns {@code group} and the occurrence stores its own
+     *       {@code classroomId} and time interval.
      *
-     * @throws IllegalArgumentException If `classroomId` is blank or the time
+     * @throws IllegalArgumentException If {@code classroomId} is blank or the time
      *                                  interval is invalid (FI3.6, FI3.9).
      */
     public GroupedBooking(
@@ -58,7 +58,7 @@ public class GroupedBooking extends Booking {
     /**
      * Returns the recurring series to which this occurrence belongs.
      *
-     * @return Non-null owning `BookingGroup`.
+     * @return Non-null owning {@code BookingGroup}.
      */
     public @NotNull BookingGroup getGroup() {
         return group;
@@ -77,7 +77,7 @@ public class GroupedBooking extends Booking {
     /**
      * Returns the activity type inherited from the owning group.
      *
-     * @return Non-null `ActivityType`.
+     * @return Non-null {@code ActivityType}.
      */
     @Override
     public @NotNull ActivityType getActivityType() {

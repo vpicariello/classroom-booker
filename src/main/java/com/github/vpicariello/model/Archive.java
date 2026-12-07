@@ -9,7 +9,19 @@ import com.github.vpicariello.model.alternative.NoOpAlternativeFinder;
 import com.github.vpicariello.model.booking.BookingHandler;
 import com.github.vpicariello.model.classroom.ClassroomRegistry;
 import com.github.vpicariello.model.professor.ProfessorRegistry;
-
+import com.github.vpicariello.model.professor.Professor;
+import com.github.vpicariello.model.classroom.Classroom;
+import com.github.vpicariello.model.filter.Filter;
+import com.github.vpicariello.model.alternative.Alternative;
+import com.github.vpicariello.model.booking.Booking;
+import com.github.vpicariello.model.booking.BookingGroup;
+import com.github.vpicariello.model.booking.BookingRequest;
+import com.github.vpicariello.model.booking.GroupBookingRequest;
+import com.github.vpicariello.model.time.BookingTimeInterval;
+import com.github.vpicariello.persistence.PersistentStorage;
+import java.util.List;
+import java.io.IOException;
+import java.util.Iterator;
 import java.time.Clock;
 
 /**
@@ -89,4 +101,381 @@ public class Archive {
     public Clock getClock() {
         return clock;
     }
+
+    /**
+     * Returns an active classroom by its code.
+     *
+     * @param classroomId Classroom code.
+     * @return The classroom, or `null` if not found or deleted.
+     * @pre `classroomId != null`.
+     */
+    public Classroom getClassroom(String classroomId) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Returns a classroom by its code, optionally including logically deleted ones (FI4.11).
+     *
+     * @param classroomId  Classroom code.
+     * @param allowDeleted `true` to include logically deleted classrooms.
+     * @return The classroom, or `null` if not found.
+     * @pre `classroomId != null`.
+     */
+    public Classroom getClassroom(String classroomId, boolean allowDeleted) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Registers a new classroom and saves the classrooms file.
+     *
+     * @param classroom Classroom to add.
+     * @pre `classroom != null` and its code is not already in use.
+     * @post Classroom is registered and saved, or rolled back on error (FI5.5).
+     * @throws IllegalStateException If the code is already registered.
+     * @throws IOException           If saving fails.
+     */
+    public void addClassroom(Classroom classroom) throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Updates an existing classroom and saves the classrooms file.
+     *
+     * @param classroom Updated classroom.
+     * @pre `classroom != null` and exists as an active classroom.
+     * @post Changes are saved, or rolled back on error (FI5.5).
+     * @throws IllegalArgumentException If the classroom does not exist.
+     * @throws IOException              If saving fails.
+     */
+    public void updateClassroom(Classroom classroom) throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Deletes a classroom and its future bookings (UC3).
+     *
+     * Marks it logically deleted if past bookings exist (FI4.11), otherwise removes it permanently.
+     *
+     * @param classroomId Code of the classroom to delete.
+     * @return `true` if the classroom existed and was deleted, `false` otherwise.
+     * @pre `classroomId != null`.
+     * @post Future bookings are removed and both files are saved, or rolled back on error (FI5.5).
+     * @throws IOException If saving fails.
+     */
+    public boolean deleteClassroom(String classroomId) throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Searches active classrooms matching `input` and an optional filter.
+     *
+     * @param input  Search text (code or name).
+     * @param filter Optional filter, or `null`.
+     * @return Iterator over matching classrooms.
+     * @pre `input != null`.
+     */
+    public Iterator<Classroom> findClassroom(String input, Filter<Classroom> filter) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Returns an active professor by email.
+     *
+     * @param email Professor email.
+     * @return The professor, or `null` if not found or deleted.
+     * @pre `email != null`.
+     */
+    public Professor getProfessor(String email) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Returns a professor by email, optionally including logically deleted ones (FI4.11).
+     *
+     * @param email        Professor email.
+     * @param allowDeleted `true` to include logically deleted professors.
+     * @return The professor, or `null` if not found.
+     * @pre `email != null`.
+     */
+    public Professor getProfessor(String email, boolean allowDeleted) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Registers a new professor after checking the configured email domain and saves.
+     *
+     * @param professor Professor to add.
+     * @pre `professor != null`, email matches `settings` domain and is not already registered.
+     * @post Professor is registered and saved, or rolled back on error (FI5.5).
+     * @throws IllegalStateException If the email is already registered.
+     * @throws IOException           If saving fails.
+     */
+    public void addProfessor(Professor professor) throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Updates an existing professor and saves the professors file.
+     *
+     * @param professor Updated professor.
+     * @pre `professor != null` and exists as an active professor.
+     * @post Changes are saved, or rolled back on error (FI5.5).
+     * @throws IllegalArgumentException If the professor does not exist.
+     * @throws IOException              If saving fails.
+     */
+    public void updateProfessor(Professor professor) throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Deletes a professor and their future bookings (UC8).
+     *
+     * Marks them logically deleted if past bookings exist (FI4.11), otherwise removes them permanently.
+     *
+     * @param email Email of the professor to delete.
+     * @return `true` if the professor existed and was deleted, `false` otherwise.
+     * @pre `email != null`.
+     * @post Future bookings are removed and both files are saved, or rolled back on error (FI5.5).
+     * @throws IOException If saving fails.
+     */
+    public boolean deleteProfessor(String email) throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Searches active professors matching `input`.
+     *
+     * @param input Search text (name, surname or email).
+     * @return Iterator over matching professors.
+     * @pre `input != null`.
+     */
+    public Iterator<Professor> findProfessor(String input) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Searches active professors matching `input` and an optional filter.
+     *
+     * @param input  Search text (name, surname or email).
+     * @param filter Optional filter, or `null`.
+     * @return Iterator over matching professors.
+     * @pre `input != null`.
+     */
+    public Iterator<Professor> findProfessor(String input, Filter<Professor> filter) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Checks if a single booking can be registered (UC12).
+     *
+     * Applying a successful request inserts the booking and saves to disk, rolling back on error (FI5.5).
+     *
+     * @param booking Booking to request.
+     * @return Request containing the apply task or conflict details.
+     * @pre `booking != null`.
+     * @post State is not modified until `apply()` is called.
+     */
+    public BookingRequest requestBooking(Booking booking) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Checks if a recurring booking group can be registered atomically (UC13, FI3.14).
+     *
+     * Returns all conflicts without inserting anything if any occurrence fails.
+     *
+     * @param group Recurring booking series to request.
+     * @return Group request with the apply task or the list of failed occurrences.
+     * @pre `group != null`.
+     * @post No occurrence is inserted until `apply()` is called.
+     */
+    public GroupBookingRequest requestBooking(BookingGroup group) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Finds alternative proposals for a failed booking request.
+     *
+     * @param failedRequest Failed request returned by `requestBooking`.
+     * @return List of proposed alternatives (empty if none found).
+     * @pre `failedRequest != null && !failedRequest.success()`.
+     */
+    public List<Alternative> findAlternatives(BookingRequest failedRequest) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Searches bookings matching an optional filter.
+     *
+     * @param filter Filter predicate, or `null` for all bookings.
+     * @return Iterator over matching bookings.
+     */
+    public Iterator<Booking> findBookings(Filter<Booking> filter) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Finds active classrooms free during `interval` with at least `minCapacity` seats.
+     *
+     * @param interval    Time interval to check.
+     * @param minCapacity Minimum required capacity, or `null` if unspecified.
+     * @return Active free classrooms sorted by code.
+     * @pre `interval != null`; if `minCapacity != null`, `minCapacity > 0`.
+     * @throws IllegalArgumentException If `minCapacity` is non-positive.
+     */
+    public List<Classroom> findAvailableClassrooms(BookingTimeInterval interval, Integer minCapacity) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Counts future bookings for a classroom (used in UC3 confirmation).
+     *
+     * @param classroomId Classroom code.
+     * @return Number of future bookings.
+     * @pre `classroomId != null`.
+     */
+    public int countFutureBookingsForClassroom(String classroomId) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Counts future bookings for a professor (used in UC8 confirmation).
+     *
+     * @param professorEmail Professor email.
+     * @return Number of future bookings.
+     * @pre `professorEmail != null`.
+     */
+    public int countFutureBookingsForProfessor(String professorEmail) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Removes a single booking and saves the bookings file.
+     *
+     * @param booking Booking to remove.
+     * @pre `booking != null`.
+     * @post Booking is removed and saved, or restored on error (FI5.5).
+     * @throws IOException If saving fails.
+     */
+    public void removeBooking(Booking booking) throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Removes an entire booking group and saves the bookings file.
+     *
+     * @param group Booking group to remove.
+     * @pre `group != null`.
+     * @post Group and its occurrences are removed and saved, or restored on error (FI5.5).
+     * @throws IOException If saving fails.
+     */
+    public void removeBookingGroup(BookingGroup group) throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Removes only future occurrences of a booking group and saves.
+     *
+     * @param group Booking group to trim.
+     * @pre `group != null`.
+     * @post Future occurrences are removed while past ones remain; rolled back on error (FI5.5).
+     * @throws IOException If saving fails.
+     */
+    public void removeFutureBookings(BookingGroup group) throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Returns the application settings object.
+     * @return The `Settings` instance.
+     */
+    public Settings getSettings() {
+        return settings;
+    }
+
+    /**
+     * Returns the configured institutional email domain (default `"unisa.it"`).
+     * @return Current email domain.
+     */
+    public String getEmailDomain() {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Updates and saves the institutional email domain (UC20, FI5.7).
+     *
+     * @param emailDomain New email domain (without `@`).
+     * @pre `emailDomain` is non-null and syntactically valid.
+     * @post Domain is updated and saved, or restored on error (FI5.5).
+     * @throws IllegalArgumentException If `emailDomain` is invalid.
+     * @throws IOException              If saving fails.
+     */
+    public void setEmailDomain(String emailDomain) throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Saves bookings to disk via `BookingFileStorage`.
+     * @throws IOException If writing fails.
+     */
+    public void saveBookings() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Loads bookings from disk via `BookingFileStorage`.
+     * @throws IOException If the file cannot be read or is corrupted.
+     */
+    public void loadBookings() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Saves classrooms to disk via `ClassroomFileStorage`.
+     * @throws IOException If writing fails.
+     */
+    public void saveClassrooms() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Loads classrooms from disk via `ClassroomFileStorage` (UC19).
+     * @throws IOException If the file cannot be read or is corrupted.
+     */
+    public void loadClassrooms() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Saves professors to disk via `ProfessorFileStorage`.
+     * @throws IOException If writing fails.
+     */
+    public void saveProfessors() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Loads professors from disk via `ProfessorFileStorage`.
+     * @throws IOException If the file cannot be read or is corrupted.
+     */
+    public void loadProfessors() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Saves settings to disk via `ConfigFileStorage`.
+     * @throws IOException If writing fails.
+     */
+    public void saveSettings() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Loads settings from disk via `ConfigFileStorage`.
+     * @throws IOException If the file cannot be read or contains invalid data.
+     */
+    public void loadSettings() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
 }

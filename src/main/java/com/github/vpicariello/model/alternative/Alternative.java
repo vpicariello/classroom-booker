@@ -4,15 +4,17 @@ import com.github.vpicariello.model.booking.Booking;
 import com.github.vpicariello.model.booking.BookingRequest;
 
 /**
- * @author Flavia
  * @brief Represents a valid alternative proposed to resolve a conflicting
  * booking occurrence (FI3.15, FI3.16, FI3.18).
- * <p>
+ * 
  * Immutable value object pairing the original conflicting booking and the valid
  * replacement `BookingRequest`
+ * 
  * @par Invariant
  * `original != null`, `proposal != null` and `proposal.success() == true`;
  * all fields are immutable.
+ * 
+ * @author Flavia
  * @see AlternativeFinder
  * @see Booking
  * @see BookingRequest

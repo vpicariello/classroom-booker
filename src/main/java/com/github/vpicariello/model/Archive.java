@@ -18,6 +18,7 @@ import com.github.vpicariello.model.booking.BookingGroup;
 import com.github.vpicariello.model.booking.BookingRequest;
 import com.github.vpicariello.model.booking.GroupBookingRequest;
 import com.github.vpicariello.model.time.BookingTimeInterval;
+import com.github.vpicariello.persistence.PersistentStorage;
 import java.util.List;
 import java.io.IOException;
 import java.util.Iterator;
@@ -383,4 +384,98 @@ public class Archive {
     public void removeFutureBookings(BookingGroup group) throws IOException {
         throw new UnsupportedOperationException("Not yet implemented");
     }
+
+    /**
+     * Returns the application settings object.
+     * @return The `Settings` instance.
+     */
+    public Settings getSettings() {
+        return settings;
+    }
+
+    /**
+     * Returns the configured institutional email domain (default `"unisa.it"`).
+     * @return Current email domain.
+     */
+    public String getEmailDomain() {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Updates and saves the institutional email domain (UC20, FI5.7).
+     *
+     * @param emailDomain New email domain (without `@`).
+     * @pre `emailDomain` is non-null and syntactically valid.
+     * @post Domain is updated and saved, or restored on error (FI5.5).
+     * @throws IllegalArgumentException If `emailDomain` is invalid.
+     * @throws IOException              If saving fails.
+     */
+    public void setEmailDomain(String emailDomain) throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Saves bookings to disk via `BookingFileStorage`.
+     * @throws IOException If writing fails.
+     */
+    public void saveBookings() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Loads bookings from disk via `BookingFileStorage`.
+     * @throws IOException If the file cannot be read or is corrupted.
+     */
+    public void loadBookings() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Saves classrooms to disk via `ClassroomFileStorage`.
+     * @throws IOException If writing fails.
+     */
+    public void saveClassrooms() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Loads classrooms from disk via `ClassroomFileStorage` (UC19).
+     * @throws IOException If the file cannot be read or is corrupted.
+     */
+    public void loadClassrooms() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Saves professors to disk via `ProfessorFileStorage`.
+     * @throws IOException If writing fails.
+     */
+    public void saveProfessors() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Loads professors from disk via `ProfessorFileStorage`.
+     * @throws IOException If the file cannot be read or is corrupted.
+     */
+    public void loadProfessors() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Saves settings to disk via `ConfigFileStorage`.
+     * @throws IOException If writing fails.
+     */
+    public void saveSettings() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Loads settings from disk via `ConfigFileStorage`.
+     * @throws IOException If the file cannot be read or contains invalid data.
+     */
+    public void loadSettings() throws IOException {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
 }

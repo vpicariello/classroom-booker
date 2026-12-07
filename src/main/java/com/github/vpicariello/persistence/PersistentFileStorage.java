@@ -6,6 +6,8 @@ import java.io.*;
 
 /**
  * Implementation of {@link PersistentStorage} that serializes binary data to a file.
+ *
+ * @author Vincenzo
  */
 public abstract class PersistentFileStorage implements PersistentStorage {
 
@@ -18,8 +20,9 @@ public abstract class PersistentFileStorage implements PersistentStorage {
      * Creates a new {@link PersistentFileStorage}.
      *
      * @param file the file to save to.
+     * @pre file != null
      */
-    public PersistentFileStorage(File file) {
+    public PersistentFileStorage(@NotNull File file) {
         this.file = file;
     }
 
@@ -39,8 +42,10 @@ public abstract class PersistentFileStorage implements PersistentStorage {
      *
      * @param in the input stream coming from the file
      * @throws IOException if an IOException occurs while loading
+     * @pre in != null
+     * @post data has been loaded from the stream
      */
-    protected abstract void loadData(InputStream in) throws IOException;
+    protected abstract void loadData(@NotNull InputStream in) throws IOException;
 
 
     /**
@@ -48,8 +53,10 @@ public abstract class PersistentFileStorage implements PersistentStorage {
      *
      * @param out the output stream going to the file
      * @throws IOException if an IOException occurs while loading
+     * @pre out != null
+     * @post data has been written to the stream
      */
-    protected abstract void saveData(OutputStream out) throws IOException;
+    protected abstract void saveData(@NotNull OutputStream out) throws IOException;
 
     /**
      * Returns the file where data will be stored.

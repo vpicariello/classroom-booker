@@ -99,6 +99,15 @@ public class ClassroomRegistry {
     }
 
     /**
+     * Removes all of the classrooms present in the registry.
+     *
+     * @post the registry is empty
+     */
+    public void clearClassrooms() {
+        throw new UnsupportedOperationException("not yet implemented");
+    }
+
+    /**
      * @brief Restores a logically deleted classroom and re-inserts it into
      * `activeClassrooms`.
      * @param id Classroom code (case-insensitive).

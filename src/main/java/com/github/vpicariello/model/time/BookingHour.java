@@ -39,6 +39,12 @@ public class BookingHour implements Comparable<BookingHour> {
     /** @brief Position index of this hour inside {@link #HOURS}, used for chronological comparisons. */
     private final int index;
 
+    /** @brief Hour value of this booking hour*/
+    private final int hour;
+
+    /** @brief Minute value of this booking hour*/
+    private final int minute;
+
     /** @brief Formatted string representation of the hour (e.g., {@code "8:15"}). */
     private final String display;
 
@@ -57,6 +63,8 @@ public class BookingHour implements Comparable<BookingHour> {
         String minuteFormat = String.format("%02d", minute);
         this.display = hour + ":" + minuteFormat;
         this.index = currentIndex++;
+        this.hour = hour;
+        this.minute = minute;
     }
 
     /**
@@ -142,6 +150,26 @@ public class BookingHour implements Comparable<BookingHour> {
      */
     public int getIndex() {
         return index;
+    }
+
+
+    /**
+     * Returns the hour of this booking hour.
+     *
+     * @return the hour.
+     */
+    public int getHour() {
+        return hour;
+    }
+
+
+    /**
+     * Returns the minute of this booking hour.
+     *
+     * @return the hour.
+     */
+    public int getMinute() {
+        return minute;
     }
 
     /**

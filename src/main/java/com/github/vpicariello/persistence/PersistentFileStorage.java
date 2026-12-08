@@ -28,13 +28,19 @@ public abstract class PersistentFileStorage implements PersistentStorage {
 
     @Override
     public void save() throws IOException {
-        throw new UnsupportedOperationException("not yet implemented");
+        //noinspection IOStreamConstructor
+        try (OutputStream out = new BufferedOutputStream(new FileOutputStream(file))) {
+            saveData(out);
+        }
     }
 
 
     @Override
     public void load() throws IOException {
-        throw new UnsupportedOperationException("not yet implemented");
+        //noinspection IOStreamConstructor
+        try (InputStream in = new BufferedInputStream(new FileInputStream(file))) {
+            loadData(in);
+        }
     }
 
     /**

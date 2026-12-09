@@ -1,6 +1,7 @@
 package com.github.vpicariello.model.settings;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Stores the settings (E.D. 1.6) for the application that can be changed by the operator.
@@ -14,25 +15,51 @@ public class Settings {
      */
     public static final String DEFAULT_DOMAIN = "unisa.it";
 
+    /**
+     * The allowed email domain of the professors
+     */
+    private String emailDomain;
+
+
+    public Settings(@NotNull String emailDomain) {
+        this.emailDomain = emailDomain;
+    }
+
+    public Settings() {
+        this(DEFAULT_DOMAIN);
+    }
+
 
     /**
      * Sets the domain to the {@code domain} argument.
+     * If {@code domain} is null, the domain is set to {@link DEFAULT_DOMAIN}.
      *
      * @param domain the domain
-     * @pre domain != null
-     * @post the domain has changed to the argument domain
+     * @pre {@code domain != null && domain.trim().isEmpty() == false}
+     * @post the domain has changed to the {@code domain} argument
      */
-    public void setEmailDomain(@NotNull String domain) {
-        throw new UnsupportedOperationException("not yet implemented");
+    public void setEmailDomain(@Nullable String domain) {
+        if (domain == null) {
+            this.emailDomain = DEFAULT_DOMAIN;
+            return;
+        }
+
+        String trim = domain.trim();
+        if (trim.isEmpty()) {
+            throw new IllegalArgumentException("Domain cannot be a blank string.");
+        }
+
+        this.emailDomain = domain;
     }
 
     /**
      * Returns the email domain.
      *
      * @return the domain
+     * @post the returned value is not null.
      */
     @NotNull
     public String getEmailDomain() {
-        throw new UnsupportedOperationException("not yet implemented");
+        return emailDomain;
     }
 }

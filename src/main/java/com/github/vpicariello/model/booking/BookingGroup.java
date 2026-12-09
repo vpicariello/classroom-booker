@@ -7,8 +7,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -182,7 +184,15 @@ public class BookingGroup {
      *       remain unchanged (FI4.6).
      */
     public boolean removeOccurrence(@NotNull GroupedBooking booking) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (booking == null) {
+            throw new IllegalArgumentException("booking must not be null.");
+        }
+
+        if (booking.getGroup() != this) {
+            return false;
+        }
+
+        return bookings.remove(booking);
     }
 
     /**
@@ -196,7 +206,25 @@ public class BookingGroup {
      *       occurrences at or before {@code from} are preserved (FI4.10).
      */
     public int removeFutureOccurrences(@NotNull BookingTime from) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (from == null) {
+            throw new IllegalArgumentException("from must not be null.");
+        }
+
+        List<Booking> toRemove = new ArrayList<>();
+        for (Booking booking : bookings) {
+            if (booking.getStart().isAfter(from)) {
+                toRemove.add(booking);
+            }
+        }
+
+        int removed = 0;
+        for (Booking booking : toRemove) {
+            if (bookings.remove(booking)) {
+                removed++;
+            }
+        }
+
+        return removed;
     }
 
     /**

@@ -45,4 +45,12 @@ public class BookerApplication extends Application {
     public Archive getArchive() {
         return archive;
     }
+
+    public RootPane getRootPane() {
+        return rootPane;
+    }
+
+    public RootController getRootController() {
+        return rootController;
+    }
 }

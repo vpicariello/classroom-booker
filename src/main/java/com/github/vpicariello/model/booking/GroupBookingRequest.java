@@ -3,7 +3,9 @@ package com.github.vpicariello.model.booking;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -49,7 +51,15 @@ public abstract class GroupBookingRequest {
      * @post The returned request satisfies {@code success() == true}.
      */
     public static @NotNull GroupBookingRequest success(@NotNull BookingGroup group, @NotNull ApplyTask onApply) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (group == null) {
+            throw new IllegalArgumentException("group must not be null.");
+        }
+
+        if (onApply == null) {
+            throw new IllegalArgumentException("onApply must not be null.");
+        }
+
+        return new Success(group, onApply);
     }
 
     /**
@@ -66,7 +76,19 @@ public abstract class GroupBookingRequest {
      * @throws IllegalArgumentException If {@code failures} is empty or contains a successful request.
      */
     public static @NotNull GroupBookingRequest failure(@NotNull List<BookingRequest> failures) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (failures == null || failures.isEmpty()) {
+            throw new IllegalArgumentException("failures must be non-null and non-empty.");
+        }
+
+        List<BookingRequest> copy = new ArrayList<>(failures.size());
+        for (BookingRequest req : failures) {
+            if (req == null || req.success()) {
+                throw new IllegalArgumentException("Every entry in failures must be a non-null failed BookingRequest.");
+            }
+            copy.add(req);
+        }
+
+        return new Failure(copy);
     }
 
     /**
@@ -108,4 +130,72 @@ public abstract class GroupBookingRequest {
      * @throws UnsupportedOperationException If {@code success() == true}.
      */
     public abstract @NotNull List<BookingRequest> getFailedRequests();
+
+    /**
+     * Concrete implementation representing a conflict-free recurring series request.
+     */
+    private static final class Success extends GroupBookingRequest {
+
+        private final Collection<Booking> addedBookings;
+        private final ApplyTask onApply;
+
+        private Success(@NotNull BookingGroup group, @NotNull ApplyTask onApply) {
+            this.addedBookings = Collections.unmodifiableCollection(
+                    new ArrayList<>(group.getBookings().getValues())
+            );
+            this.onApply = onApply;
+        }
+
+        @Override
+        public boolean success() {
+            return true;
+        }
+
+        @Override
+        public void apply() throws IOException {
+            onApply.apply();
+        }
+
+        @Override
+        public @NotNull Collection<Booking> getAddedBookings() {
+            return addedBookings;
+        }
+
+        @Override
+        public @NotNull List<BookingRequest> getFailedRequests() {
+            throw new UnsupportedOperationException("Successful group booking request has no failed requests.");
+        }
+    }
+
+    /**
+     * Concrete implementation representing a rejected recurring series request with all failing occurrences.
+     */
+    private static final class Failure extends GroupBookingRequest {
+
+        private final List<BookingRequest> failedRequests;
+
+        private Failure(@NotNull List<BookingRequest> failedRequests) {
+            this.failedRequests = Collections.unmodifiableList(failedRequests);
+        }
+
+        @Override
+        public boolean success() {
+            return false;
+        }
+
+        @Override
+        public void apply() {
+            throw new UnsupportedOperationException("Cannot apply a failed group booking request.");
+        }
+
+        @Override
+        public @NotNull Collection<Booking> getAddedBookings() {
+            throw new UnsupportedOperationException("Failed group booking request has no added bookings.");
+        }
+
+        @Override
+        public @NotNull List<BookingRequest> getFailedRequests() {
+            return failedRequests;
+        }
+    }
 }

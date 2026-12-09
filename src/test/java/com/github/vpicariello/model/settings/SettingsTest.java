@@ -1,4 +1,5 @@
-import com.github.vpicariello.model.settings.Settings;
+package com.github.vpicariello.model.settings;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

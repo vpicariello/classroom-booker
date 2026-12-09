@@ -53,8 +53,8 @@ public class SingleBooking extends Booking {
      *      {@code start} precedes {@code end} on a weekday.
      * @post A valid immutable {@code SingleBooking} is initialized with the given data.
      *
-     * @throws IllegalArgumentException If any text field is blank or the time
-     *                                  interval is invalid (FI3.6, FI3.9).
+     * @throws IllegalArgumentException If any text field is null or blank, {@code activityType}
+     *                                  is null, or the time interval is invalid (FI3.6, FI3.9).
      */
     public SingleBooking(
             @NotNull String classroomId,
@@ -66,6 +66,19 @@ public class SingleBooking extends Booking {
             @NotNull ActivityType activityType
     ) {
         super(classroomId, date, start, end);
+
+        if (professorEmail == null || professorEmail.trim().isEmpty()) {
+            throw new IllegalArgumentException("professorEmail must not be null or blank.");
+        }
+
+        if (description == null || description.trim().isEmpty()) {
+            throw new IllegalArgumentException("description must not be null or blank.");
+        }
+
+        if (activityType == null) {
+            throw new IllegalArgumentException("activityType must not be null.");
+        }
+
         this.professorEmail = professorEmail;
         this.description = description;
         this.activityType = activityType;

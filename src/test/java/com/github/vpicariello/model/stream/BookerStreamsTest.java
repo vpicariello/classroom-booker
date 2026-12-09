@@ -1,8 +1,6 @@
-package io;
+package com.github.vpicariello.model.stream;
 
 import com.github.vpicariello.model.classroom.Building;
-import com.github.vpicariello.model.stream.BookerInputStream;
-import com.github.vpicariello.model.stream.BookerOutputStream;
 import com.github.vpicariello.model.time.BookingHour;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;

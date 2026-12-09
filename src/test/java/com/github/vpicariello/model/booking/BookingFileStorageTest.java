@@ -1,6 +1,5 @@
-package io;
+package com.github.vpicariello.model.booking;
 
-import com.github.vpicariello.model.booking.*;
 import com.github.vpicariello.model.time.BookingHour;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

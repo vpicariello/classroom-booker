@@ -1,9 +1,5 @@
-package io;
+package com.github.vpicariello.model.classroom;
 
-import com.github.vpicariello.model.classroom.Building;
-import com.github.vpicariello.model.classroom.Classroom;
-import com.github.vpicariello.model.classroom.ClassroomFileStorage;
-import com.github.vpicariello.model.classroom.ClassroomRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

@@ -1,7 +1,5 @@
-package io;
+package com.github.vpicariello.model.settings;
 
-import com.github.vpicariello.model.settings.Settings;
-import com.github.vpicariello.model.settings.SettingsFileStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

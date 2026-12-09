@@ -270,6 +270,15 @@ public class BookingHandler {
     }
 
     /**
+     * Removes all bookings from the handler, both single and grouped.
+     *
+     * @post the collections in this class are empty
+     */
+    public void clearBookings() {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
      * Returns an immutable view of all registered bookings, both single and grouped.
      *
      * @return the bookings
@@ -279,7 +288,7 @@ public class BookingHandler {
     }
 
     /**
-     * Returns an immutable view of all registered booking groups
+     * Returns an immutable view of all registered booking groups.
      *
      * @return the groups
      */

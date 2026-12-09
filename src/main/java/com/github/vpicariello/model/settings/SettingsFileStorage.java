@@ -3,17 +3,21 @@ package com.github.vpicariello.model.settings;
 import com.github.vpicariello.persistence.PersistentFileStorage;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.*;
 
 /**
  * Handles the serialization of the {@link Settings}.
+ * <p>
+ * The serialization happens in plain text through {@link PrintStream} and {@link BufferedReader}.
  *
  * @author Vincenzo
  */
 public class SettingsFileStorage extends PersistentFileStorage {
+
+    /**
+     * The email domain key
+     */
+    public static final String EMAIL_DOMAIN_KEY = "email-domain";
 
     /**
      * The settings to serialize.
@@ -34,11 +38,26 @@ public class SettingsFileStorage extends PersistentFileStorage {
 
     @Override
     protected void loadData(@NotNull InputStream in) throws IOException {
-        throw new UnsupportedOperationException("not yet implemented");
+        BufferedReader reader = new BufferedReader(new InputStreamReader(in));
+        String line;
+
+        settings.setEmailDomain(null);
+
+        while ((line = reader.readLine()) != null) {
+            // When more values are added to settings, this will change to avoid hard coding values
+            if (line.startsWith(EMAIL_DOMAIN_KEY + "=")) {
+                String value = line.substring(line.indexOf("=") + 1).trim(); // the '=' is present because of the if condition
+
+                if (settings.isEmailDomainFormatValid(value)) {
+                    settings.setEmailDomain(value);
+                }
+            }
+        }
     }
 
     @Override
-    protected void saveData(@NotNull OutputStream out) throws IOException {
-        throw new UnsupportedOperationException("not yet implemented");
+    protected void saveData(@NotNull OutputStream out) {
+        PrintStream ps = new PrintStream(out);
+        ps.println(EMAIL_DOMAIN_KEY + "=" + settings.getEmailDomain());
     }
 }

@@ -418,6 +418,19 @@ public class Archive {
     }
 
     /**
+     * Returns {@code true} if the argument is a valid string to use as the email domain.
+     * If this method returns {@code true}, using the same string when calling {@link Archive#setEmailDomain(String)}
+     * will never throw an {@link IllegalArgumentException}.
+     *
+     * @param emailDomain the domain
+     * @return {@code true} if the argument is a valid email domain
+     * @pre {@code emailDomain != null}
+     */
+    public boolean isValidEmailDomain(String emailDomain) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
      * Saves bookings to disk via `BookingFileStorage`.
      * @throws IOException If writing fails.
      */

@@ -1,4 +1,5 @@
-import com.github.vpicariello.model.filter.Filter;
+package com.github.vpicariello.model.filter;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

@@ -3,6 +3,7 @@ package com.github.vpicariello.model.booking;
 import com.github.vpicariello.model.time.BookingTimeInterval;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.EnumMap;
@@ -147,7 +148,29 @@ public class BookingGroupBuilder {
      * @throws IllegalArgumentException If {@code schedule} is empty or contains weekend days (FI3.9).
      */
     public @NotNull BookingGroupBuilder setRecurrence(@NotNull Map<DayOfWeek, BookingTimeInterval> schedule) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (schedule == null || schedule.isEmpty()) {
+            throw new IllegalArgumentException("schedule must not be null or empty.");
+        }
+
+        EnumMap<DayOfWeek, BookingTimeInterval> validated = new EnumMap<>(DayOfWeek.class);
+        for (Map.Entry<DayOfWeek, BookingTimeInterval> entry : schedule.entrySet()) {
+            DayOfWeek day = entry.getKey();
+            BookingTimeInterval interval = entry.getValue();
+
+            if (day == null || interval == null) {
+                throw new IllegalArgumentException("schedule must not contain null keys or values.");
+            }
+
+            if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY) {
+                throw new IllegalArgumentException("Weekend days are not allowed in recurrence schedule: " + day);
+            }
+
+            validated.put(day, interval);
+        }
+
+        this.weeklySchedule.clear();
+        this.weeklySchedule.putAll(validated);
+        return this;
     }
 
     /**
@@ -174,6 +197,85 @@ public class BookingGroupBuilder {
      *                                  minimum-occurrence constraint fails (FI3.6, FI3.9, FI3.10).
      */
     public @NotNull BookingGroup build() {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (classroomId == null
+                || professorEmail == null
+                || activityType == null
+                || description == null
+                || startDate == null
+                || endDate == null
+                || weeklySchedule.isEmpty()) {
+            throw new IllegalStateException("All required BookingGroupBuilder fields must be set before build().");
+        }
+
+        if (classroomId.trim().isEmpty()) {
+            throw new IllegalArgumentException("classroomId must not be blank.");
+        }
+
+        if (professorEmail.trim().isEmpty()) {
+            throw new IllegalArgumentException("professorEmail must not be blank.");
+        }
+
+        if (description.trim().isEmpty()) {
+            throw new IllegalArgumentException("description must not be blank.");
+        }
+
+        if (endDate.isBefore(startDate)) {
+            throw new IllegalArgumentException("endDate must not be before startDate.");
+        }
+
+        Map<DayOfWeek, Integer> occurrenceCounts = new EnumMap<>(DayOfWeek.class);
+        for (DayOfWeek day : weeklySchedule.keySet()) {
+            occurrenceCounts.put(day, 0);
+        }
+
+        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+            DayOfWeek day = date.getDayOfWeek();
+            if (weeklySchedule.containsKey(day)) {
+                occurrenceCounts.put(day, occurrenceCounts.get(day) + 1);
+            }
+        }
+
+        for (Map.Entry<DayOfWeek, Integer> entry : occurrenceCounts.entrySet()) {
+            if (entry.getValue() < 2) {
+                throw new IllegalArgumentException(
+                        "Each scheduled weekday must have at least two occurrences in the period: " + entry.getKey()
+                );
+            }
+        }
+
+        BookingGroup group = new BookingGroup(
+                professorEmail,
+                description,
+                activityType,
+                startDate,
+                endDate,
+                weeklySchedule
+        );
+
+        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+            BookingTimeInterval interval = weeklySchedule.get(date.getDayOfWeek());
+            if (interval == null) {
+                continue;
+            }
+
+            BookingRequest request = group.add(
+                    classroomId,
+                    date,
+                    interval.getStart().getHour(),
+                    interval.getEnd().getHour()
+            );
+
+            if (!request.success()) {
+                throw new IllegalStateException("Unexpected internal overlap while building BookingGroup on " + date);
+            }
+
+            try {
+                request.apply();
+            } catch (IOException e) {
+                throw new IllegalStateException("Unexpected I/O error while populating BookingGroup.", e);
+            }
+        }
+
+        return group;
     }
 }

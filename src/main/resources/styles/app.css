@@ -1,0 +1,119 @@
+/* ===================
+    Global
+   =================== */
+
+.label {
+    -fx-font-family: "Inter", "Regular", sans-serif;
+    -fx-font-weight: normal;
+    -fx-font-style: normal;
+}
+
+.button,
+.toggle-button {
+    -fx-background-insets: 0
+}
+
+
+/* ========================
+    Root Pane, Title, Logo
+   ======================== */
+
+.root-pane {
+    -fx-background-color: #f1f1f1
+}
+
+.root-pane-title .label {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.logo .label {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+
+/* ===================
+    NavBar
+   =================== */
+
+.navbar-button {
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+    -fx-background-radius: 10px;
+    -fx-graphic-text-gap: 10;
+    -fx-focus-traversable: false;
+    -fx-alignment: center-left;
+    -fx-text-fill: #64748b;
+    -fx-font-size: 18px;
+    -fx-font-weight: normal;
+}
+
+.navbar-selected-pill {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10px;
+    -fx-border-color: #d1d5db;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+}
+
+.navbar-button:hover {
+    -fx-background-color: rgba(0, 0, 0, 0.04);
+}
+
+.navbar-button .ikonli-font-icon {
+    -fx-icon-color: #64748b;
+    -fx-icon-size: 24;
+    -fx-stroke-width: 0.1;
+    -fx-stroke: #64748b;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+    -fx-translate-y: -1;
+}
+
+.navbar-button:selected {
+    -fx-text-fill: #0f172a;
+    -fx-font-weight: bold;
+}
+
+.navbar-button:selected .ikonli-font-icon {
+    -fx-icon-color: #0f172a;
+}
+
+
+.navbar-button-bottom {
+    -fx-background-radius: 999px;
+    -fx-background-color: #ffffff;
+    -fx-border-radius: 999px;
+    -fx-border-color: #d1d5db;
+
+    -fx-min-width: 48px;
+    -fx-pref-width: 48px;
+    -fx-max-width: 48px;
+
+    -fx-min-height: 48px;
+    -fx-pref-height: 48px;
+    -fx-max-height: 48px;
+}
+
+.navbar-button-bottom:hover {
+    -fx-background-color: rgba(0, 0, 0, 0.04);
+}
+
+.navbar-button-bottom .ikonli-font-icon {
+    -fx-icon-color: #0f0f0f;
+    -fx-icon-size: 28;
+
+}
+
+/* ===================
+    Content
+   =================== */
+
+.content {
+    -fx-background-color: #fdfdfd;
+    -fx-background-radius: 32px
+}
+

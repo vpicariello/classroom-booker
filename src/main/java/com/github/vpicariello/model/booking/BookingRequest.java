@@ -49,7 +49,15 @@ public abstract class BookingRequest {
      * {@code getAddedBooking() == booking}.
      */
     public static @NotNull BookingRequest success(@NotNull Booking booking, @NotNull ApplyTask onApply) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (booking == null) {
+            throw new IllegalArgumentException("booking must not be null.");
+        }
+
+        if (onApply == null) {
+            throw new IllegalArgumentException("onApply must not be null.");
+        }
+
+        return new Success(booking, onApply);
     }
 
     /**
@@ -73,7 +81,15 @@ public abstract class BookingRequest {
             @Nullable Collision classroomCollision,
             @Nullable Collision professorCollision
     ) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (addedBooking == null) {
+            throw new IllegalArgumentException("addedBooking must not be null.");
+        }
+
+        if (classroomCollision == null && professorCollision == null) {
+            throw new IllegalArgumentException("At least one between classroomCollision and professorCollision must be not null.");
+        }
+
+        return new Failure(addedBooking, classroomCollision, professorCollision);
     }
 
     /**
@@ -120,4 +136,87 @@ public abstract class BookingRequest {
      */
     public abstract @Nullable Collision getProfessorCollision();
 
+    /**
+     * Concrete implementation representing a conflict-free booking request.
+     */
+    private static final class Success extends BookingRequest {
+
+        private final Booking booking;
+        private final ApplyTask onApply;
+
+        private Success(@NotNull Booking booking, @NotNull ApplyTask onApply) {
+            this.booking = booking;
+            this.onApply = onApply;
+        }
+
+        @Override
+        public boolean success() {
+            return true;
+        }
+
+        @Override
+        public void apply() throws IOException {
+            onApply.apply();
+        }
+
+        @Override
+        public @NotNull Booking getAddedBooking() {
+            return booking;
+        }
+
+        @Override
+        public @Nullable Collision getClassroomCollision() {
+            throw new UnsupportedOperationException("Successful booking request has no classroom collision.");
+        }
+
+        @Override
+        public @Nullable Collision getProfessorCollision() {
+            throw new UnsupportedOperationException("Successful booking request has no professor collision.");
+        }
+    }
+
+    /**
+     * Concrete implementation representing a rejected booking request with conflict details.
+     */
+    private static final class Failure extends BookingRequest {
+
+        private final Booking addedBooking;
+        private final Collision classroomCollision;
+        private final Collision professorCollision;
+
+        private Failure(
+                @NotNull Booking addedBooking,
+                @Nullable Collision classroomCollision,
+                @Nullable Collision professorCollision
+        ) {
+            this.addedBooking = addedBooking;
+            this.classroomCollision = classroomCollision;
+            this.professorCollision = professorCollision;
+        }
+
+        @Override
+        public boolean success() {
+            return false;
+        }
+
+        @Override
+        public void apply() {
+            throw new UnsupportedOperationException("Cannot apply a failed booking request.");
+        }
+
+        @Override
+        public @NotNull Booking getAddedBooking() {
+            return addedBooking;
+        }
+
+        @Override
+        public @Nullable Collision getClassroomCollision() {
+            return classroomCollision;
+        }
+
+        @Override
+        public @Nullable Collision getProfessorCollision() {
+            return professorCollision;
+        }
+    }
 }

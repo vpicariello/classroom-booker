@@ -23,7 +23,15 @@ public interface Filter<T> {
      */
     @SafeVarargs
     static <T> Filter<T> and(@NotNull Filter<T> @NotNull ... filters) {
-        throw new UnsupportedOperationException("not yet implemented");
+        return value -> {
+            for (Filter<T> filter : filters) {
+                if (!filter.matches(value)) {
+                    return false;
+                }
+            }
+
+            return true;
+        };
     }
 
     /**
@@ -38,7 +46,15 @@ public interface Filter<T> {
      */
     @SafeVarargs
     static <T> Filter<T> or(@NotNull Filter<T> @NotNull ... filters) {
-        throw new UnsupportedOperationException("not yet implemented");
+        return value -> {
+            for (Filter<T> filter : filters) {
+                if (filter.matches(value)) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
     }
 
     /**
@@ -52,17 +68,16 @@ public interface Filter<T> {
      * @post the filter is the logic NOT of the filter argument
      */
     static <T> Filter<T> not(Filter<T> filter) {
-        throw new UnsupportedOperationException("not yet implemented");
+        return value -> !filter.matches(value);
     }
 
 
     /**
      * Returns {@code true} if the argument matches the filter.
      *
-     * @pre value != null
-     *
      * @param value the value
      * @return {@code true} if matches
+     * @pre value != null
      */
     boolean matches(@NotNull T value);
 

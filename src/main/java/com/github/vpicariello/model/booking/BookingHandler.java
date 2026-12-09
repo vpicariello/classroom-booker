@@ -268,4 +268,22 @@ public class BookingHandler {
     public int removeFutureBookingsByProfessor(@NotNull String professorEmail) {
         throw new UnsupportedOperationException("Not yet implemented");
     }
+
+    /**
+     * Returns an immutable view of all registered bookings, both single and grouped.
+     *
+     * @return the bookings
+     */
+    public Set<Booking> getBookings() {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    /**
+     * Returns an immutable view of all registered booking groups
+     *
+     * @return the groups
+     */
+    public Set<BookingGroup> getBookingGroups() {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
 }

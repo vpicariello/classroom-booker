@@ -40,6 +40,31 @@ public class Classroom implements Comparable<Classroom> {
     private boolean deleted;
 
     /**
+     * Creates a new classroom.
+     *
+     * @param id       Unique classroom code (FI1.3).
+     * @param name     Classroom name.
+     * @param building Campus building.
+     * @param floor    Floor number.
+     * @param capacity Maximum seat capacity (`> 0`, FI1.4).
+     *
+     * @pre `id` and `name` are non-null and non-blank, `id` matches the admitted code format (FI1.3),
+     *      `building != null` and `capacity > 0` (FI1.4).
+     *
+     * @throws IllegalArgumentException If `id` format is invalid (FI1.3), `name` is blank,
+     *                                  `building` is `null` or `capacity <= 0` (FI1.4).
+     */
+    public Classroom(String id, String name, Building building, int floor, int capacity, boolean deleted) {
+        this.id = id;
+        this.name = name;
+        this.building = building;
+        this.floor = floor;
+        this.capacity = capacity;
+        this.deleted = deleted;
+    }
+
+
+    /**
      * Creates a new active classroom.
      *
      * @param id       Unique classroom code (FI1.3).
@@ -55,12 +80,7 @@ public class Classroom implements Comparable<Classroom> {
      *                                  `building` is `null` or `capacity <= 0` (FI1.4).
      */
     public Classroom(String id, String name, Building building, int floor, int capacity) {
-        this.id = id;
-        this.name = name;
-        this.building = building;
-        this.floor = floor;
-        this.capacity = capacity;
-        this.deleted = false;
+        this(id, name, building, floor, capacity, false);
     }
 
     /**

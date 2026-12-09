@@ -3,15 +3,22 @@ package com.github.vpicariello.model.settings;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.regex.Pattern;
+
 /**
- * Stores the settings (E.D. 1.6) for the application that can be changed by the operator.
+ * Stores the settings (ED1.6) for the application that can be changed by the operator.
  * Currently, the only setting available is the email format of a professor's email, of which
- * the domain can be set. (F.I. 5.7)
+ * the domain can be set. (FI5.7)
  */
 public class Settings {
 
     /**
-     * The default domain (F.I. 5.8). Used if no domain has been provided.
+     * The allowed domain pattern. Used to check if the new pattern is valid.
+     */
+    public static final Pattern EMAIL_DOMAIN_PATTERN = Pattern.compile("^(?!.*\\s)(?!.*@)(?!.*\\.\\.)(?!^\\.)(?!.*\\.$).+\\..+$");
+
+    /**
+     * The default domain (FI5.8). Used if no domain has been provided.
      */
     public static final String DEFAULT_DOMAIN = "unisa.it";
 
@@ -44,12 +51,23 @@ public class Settings {
             return;
         }
 
-        String trim = domain.trim();
-        if (trim.isEmpty()) {
-            throw new IllegalArgumentException("Domain cannot be a blank string.");
+        if (!isEmailDomainFormatValid(domain)) {
+            throw new IllegalArgumentException("Invalid domain: " + domain);
         }
 
         this.emailDomain = domain;
+    }
+
+    /**
+     * Returns {@code true} if the email domain format is valid.
+     * An email domain format is valid if it has no spaces or '@', at least a '.',
+     * does not start or end with '.' and has no consecutive '.' (FI5.7)
+     *
+     * @param domain the domain
+     * @return {@code} true if valid
+     */
+    public boolean isEmailDomainFormatValid(@NotNull String domain) {
+        return EMAIL_DOMAIN_PATTERN.matcher(domain).matches();
     }
 
     /**

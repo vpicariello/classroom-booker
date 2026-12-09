@@ -1,6 +1,7 @@
 package com.github.vpicariello;
 
 import com.github.vpicariello.controller.RootController;
+import com.github.vpicariello.model.Archive;
 import com.github.vpicariello.view.RootPane;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -14,11 +15,13 @@ public class BookerApplication extends Application {
 
     private static final String STYLE_SHEET_PATH = "/styles/app.css";
 
+    private Archive archive;
     private RootPane rootPane;
     private RootController rootController;
 
     @Override
     public void start(Stage stage) throws Exception {
+        this.archive = new Archive();
         this.rootPane = new RootPane();
         this.rootController = new RootController(rootPane);
 
@@ -39,4 +42,7 @@ public class BookerApplication extends Application {
         stage.show();
     }
 
+    public Archive getArchive() {
+        return archive;
+    }
 }

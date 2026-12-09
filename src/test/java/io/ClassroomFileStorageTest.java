@@ -17,7 +17,7 @@ import java.util.Iterator;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class TestClassroomFileStorage {
+public class ClassroomFileStorageTest {
 
     @TempDir
     Path dir;

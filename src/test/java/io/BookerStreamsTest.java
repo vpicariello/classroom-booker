@@ -15,7 +15,7 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class TestBookerStreams {
+public class BookerStreamsTest {
 
     BookerInputStream in;
     BookerOutputStream out;

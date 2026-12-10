@@ -2,10 +2,7 @@ package com.github.vpicariello.model.time;
 
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 
 /**
  * @brief Represents an admitted booking hour at which a classroom booking can start or end (FI3.8).
@@ -30,11 +27,24 @@ public class BookingHour implements Comparable<BookingHour> {
     /** @brief Granularity in minutes between consecutive valid booking hours. */
     public static final int MINUTES_INCREMENT = 15;
 
-    /** @brief Unmodifiable list of all valid booking hours in chronological order. */
-    public static final List<BookingHour> HOURS = Collections.unmodifiableList(new ArrayList<>());
-
     /** @brief Auto-incrementing counter assigning chronological indices during static setup. */
     private static int currentIndex = 0;
+
+    /** @brief Unmodifiable list of all valid booking hours in chronological order. */
+    public static final List<BookingHour> HOURS;
+
+    static {
+        List<BookingHour> temp = new ArrayList<>();
+        for (int h = START_HOUR; h < END_HOUR; h++) {
+            for (int m = 0; m < 60; m += MINUTES_INCREMENT) {
+                temp.add(new BookingHour(h, m));
+            }
+        }
+        // 20:00 is the last available slot
+        temp.add(new BookingHour(END_HOUR, 0));
+
+        HOURS = Collections.unmodifiableList(temp);
+    }
 
     /** @brief Position index of this hour inside {@link #HOURS}, used for chronological comparisons. */
     private final int index;
@@ -80,7 +90,22 @@ public class BookingHour implements Comparable<BookingHour> {
      * @post The returned iterator traverses matching elements without altering {@link #HOURS}.
      */
     public static Iterator<BookingHour> allMatching(@NotNull String string) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        Objects.requireNonNull(string, "string cannot be null");
+
+        List<BookingHour> matches = new ArrayList<>();
+
+        for (BookingHour bh : HOURS) {
+            String display = bh.getDisplay();
+            String withoutColon = display.replace(":", "");
+
+            boolean matchesWithColon = display.startsWith(string);
+            boolean matchesWithoutColon = withoutColon.startsWith(string);
+
+            if(matchesWithColon || matchesWithoutColon){
+                matches.add(bh);
+            }
+        }
+        return Collections.unmodifiableList(matches).iterator();
     }
 
     /**
@@ -95,7 +120,15 @@ public class BookingHour implements Comparable<BookingHour> {
      * @throws IllegalArgumentException If {@code string} does not match any valid booking hour.
      */
     public static BookingHour fromString(@NotNull String string) throws IllegalArgumentException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (string == null){
+            throw new IllegalArgumentException("Hour string cannot be null");
+        }
+        for (BookingHour bh : HOURS){
+            if (bh.getDisplay().equals(string)){
+                return bh;
+            }
+        }
+        throw new IllegalArgumentException("Invalid booking hour: " + string);
     }
 
     /**
@@ -113,7 +146,7 @@ public class BookingHour implements Comparable<BookingHour> {
      *                                  or {@code minute} is not a valid multiple of {@link #MINUTES_INCREMENT}.
      */
     public static BookingHour fromTime(int hour, int minute) throws IllegalArgumentException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        return HOURS.get(indexFromTime(hour, minute));
     }
 
     /**
@@ -131,7 +164,22 @@ public class BookingHour implements Comparable<BookingHour> {
      *                                  or {@code minute} is not a valid multiple of {@link #MINUTES_INCREMENT}.
      */
     public static int indexFromTime(int hour, int minute) throws IllegalArgumentException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (hour < START_HOUR || hour > END_HOUR){
+            throw new IllegalArgumentException("Hour out of bounds: " + hour);
+        }
+
+        if (minute < 0 || minute >= 60 || minute % MINUTES_INCREMENT != 0){
+            throw new IllegalArgumentException("Invalid minute: " + minute);
+        }
+
+        if (hour == END_HOUR && minute != 0){
+            throw new IllegalArgumentException("Time cannot exceed " + END_HOUR + ":00");
+        }
+
+        //four slots per hour
+        int slotsPerHour = 60 / MINUTES_INCREMENT;
+        //returns the index (0 to 48) of the time
+        return (hour - START_HOUR) * slotsPerHour + (minute / MINUTES_INCREMENT);
     }
 
     /**
@@ -181,7 +229,7 @@ public class BookingHour implements Comparable<BookingHour> {
      * @pre {@code other != null}.
      */
     public boolean isBefore(@NotNull BookingHour other) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        return compareTo(other) < 0;
     }
 
     /**
@@ -193,7 +241,7 @@ public class BookingHour implements Comparable<BookingHour> {
      * @pre {@code other != null}.
      */
     public boolean isAfter(@NotNull BookingHour other) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        return compareTo(other) > 0;
     }
 
     /**
@@ -206,7 +254,10 @@ public class BookingHour implements Comparable<BookingHour> {
      * @pre {@code before != null} and {@code after != null}.
      */
     public boolean isBetween(@NotNull BookingHour before, @NotNull BookingHour after) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        Objects.requireNonNull(before, "before cannot be null");
+        Objects.requireNonNull(after, "after cannot be null");
+
+        return !isBefore(before) && !isAfter(after);
     }
 
     /**
@@ -220,6 +271,15 @@ public class BookingHour implements Comparable<BookingHour> {
      */
     @Override
     public int compareTo(@NotNull BookingHour o) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        Objects.requireNonNull(o, "other BookingHour cannot be null");
+        return Integer.compare(this.index, o.index);
+    }
+
+    /**
+     * Used during tests.
+     * @return display string
+     */
+    public String toString(){
+        return display;
     }
 }

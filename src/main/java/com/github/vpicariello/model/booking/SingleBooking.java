@@ -4,6 +4,7 @@ import com.github.vpicariello.model.time.BookingHour;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 /**
  * Represents an isolated, non-recurring classroom booking (ED1.3, FI3.3).
@@ -53,8 +54,8 @@ public class SingleBooking extends Booking {
      *      {@code start} precedes {@code end} on a weekday.
      * @post A valid immutable {@code SingleBooking} is initialized with the given data.
      *
-     * @throws IllegalArgumentException If any text field is blank or the time
-     *                                  interval is invalid (FI3.6, FI3.9).
+     * @throws IllegalArgumentException If any text field is null or blank, {@code activityType}
+     *                                  is null, or the time interval is invalid (FI3.6, FI3.9).
      */
     public SingleBooking(
             @NotNull String classroomId,
@@ -66,6 +67,19 @@ public class SingleBooking extends Booking {
             @NotNull ActivityType activityType
     ) {
         super(classroomId, date, start, end);
+
+        if (professorEmail == null || professorEmail.trim().isEmpty()) {
+            throw new IllegalArgumentException("professorEmail must not be null or blank.");
+        }
+
+        if (description == null || description.trim().isEmpty()) {
+            throw new IllegalArgumentException("description must not be null or blank.");
+        }
+
+        if (activityType == null) {
+            throw new IllegalArgumentException("activityType must not be null.");
+        }
+
         this.professorEmail = professorEmail;
         this.description = description;
         this.activityType = activityType;
@@ -99,5 +113,39 @@ public class SingleBooking extends Booking {
     @Override
     public @NotNull String getDescription() {
         return description;
+    }
+
+    /**
+     * Checks value equality between this single booking and another object.
+     *
+     * @param o Object to compare against.
+     * @return {@code true} if {@code o} is a {@code SingleBooking} with identical
+     *         classroom, period, professor email, description, and activity type.
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof SingleBooking)) {
+            return false;
+        }
+
+        SingleBooking that = (SingleBooking) o;
+        return getClassroomId().equals(that.getClassroomId())
+                && getPeriod().equals(that.getPeriod())
+                && professorEmail.equals(that.professorEmail)
+                && description.equals(that.description)
+                && activityType == that.activityType;
+    }
+
+    /**
+     * Returns a hash code consistent with {@code equals(Object)}.
+     *
+     * @return Hash code computed from all immutable booking fields.
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(getClassroomId(), getPeriod(), professorEmail, description, activityType);
     }
 }

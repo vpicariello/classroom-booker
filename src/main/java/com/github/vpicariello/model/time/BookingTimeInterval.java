@@ -1,6 +1,8 @@
 package com.github.vpicariello.model.time;
 
 import org.jetbrains.annotations.NotNull;
+import java.time.DayOfWeek;
+import java.util.Objects;
 
 /**
  * @brief Represents a booking time interval delimited by a start and end {@link BookingTime} (FI3.8, FI3.9).
@@ -33,6 +35,22 @@ public class BookingTimeInterval {
      *                                  and {@code end} belong to different days, or if the date is a weekend (FI3.9).
      */
     public BookingTimeInterval(BookingTime start, BookingTime end) {
+        if (start == null) {
+            throw new NullPointerException("start cannot be null");
+        }
+        if (end == null) {
+            throw new NullPointerException("end cannot be null");
+        }
+        if (!start.getDate().equals(end.getDate())) {
+            throw new IllegalArgumentException("Start and end must be on the same date");
+        }
+        if (!start.isBefore(end)) {
+            throw new IllegalArgumentException("Start must be strictly before end");
+        }
+        DayOfWeek day = start.getDate().getDayOfWeek();
+        if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY) {
+            throw new IllegalArgumentException("Booking interval must be on a weekday (Monday-Friday)");
+        }
         this.start = start;
         this.end = end;
     }
@@ -50,7 +68,10 @@ public class BookingTimeInterval {
      * @pre {@code other != null}.
      */
     public boolean overlaps(@NotNull BookingTimeInterval other) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (other == null){
+            throw new NullPointerException("other BookingTimeInterval cannot be null");
+        }
+        return this.start.isBefore(other.end) && other.start.isBefore(this.end);
     }
 
     /**
@@ -69,5 +90,28 @@ public class BookingTimeInterval {
      */
     public BookingTime getEnd() {
         return end;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+
+        if (!(o instanceof BookingTimeInterval)) {
+            return false;
+        }
+
+        BookingTimeInterval that = (BookingTimeInterval) o;
+
+        return start.equals(that.start) && end.equals(that.end);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(start, end);
+    }
+
+    @Override
+    public String toString() {
+        return start.getDate() + " " + start.getHour() + "-" + end.getHour();
     }
 }

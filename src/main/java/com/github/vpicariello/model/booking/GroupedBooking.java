@@ -4,6 +4,7 @@ import com.github.vpicariello.model.time.BookingHour;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 /**
  * Represents a single booking occurrence belonging to a recurring {@code BookingGroup} (ED1.4, FI3.4-FI3.5).
@@ -97,5 +98,45 @@ public class GroupedBooking extends Booking {
     @Override
     public @NotNull String getDescription() {
         return group.getDescription();
+    }
+
+    /**
+     * Checks value equality between this grouped booking occurrence and another object.
+     *
+     * @param o Object to compare against.
+     * @return {@code true} if {@code o} is a {@code GroupedBooking} with identical
+     *         classroom, period, professor email, description, and activity type.
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof GroupedBooking)) {
+            return false;
+        }
+
+        GroupedBooking that = (GroupedBooking) o;
+        return getClassroomId().equals(that.getClassroomId())
+                && getPeriod().equals(that.getPeriod())
+                && getProfessorEmail().equals(that.getProfessorEmail())
+                && getDescription().equals(that.getDescription())
+                && getActivityType() == that.getActivityType();
+    }
+
+    /**
+     * Returns a hash code consistent with {@code equals(Object)}.
+     *
+     * @return Hash code computed from this occurrence's immutable booking fields.
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(
+                getClassroomId(),
+                getPeriod(),
+                getProfessorEmail(),
+                getDescription(),
+                getActivityType()
+        );
     }
 }

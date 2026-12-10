@@ -4,6 +4,7 @@ import com.github.vpicariello.model.time.BookingHour;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 /**
  * Represents an isolated, non-recurring classroom booking (ED1.3, FI3.3).
@@ -112,5 +113,39 @@ public class SingleBooking extends Booking {
     @Override
     public @NotNull String getDescription() {
         return description;
+    }
+
+    /**
+     * Checks value equality between this single booking and another object.
+     *
+     * @param o Object to compare against.
+     * @return {@code true} if {@code o} is a {@code SingleBooking} with identical
+     *         classroom, period, professor email, description, and activity type.
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof SingleBooking)) {
+            return false;
+        }
+
+        SingleBooking that = (SingleBooking) o;
+        return getClassroomId().equals(that.getClassroomId())
+                && getPeriod().equals(that.getPeriod())
+                && professorEmail.equals(that.professorEmail)
+                && description.equals(that.description)
+                && activityType == that.activityType;
+    }
+
+    /**
+     * Returns a hash code consistent with {@code equals(Object)}.
+     *
+     * @return Hash code computed from all immutable booking fields.
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(getClassroomId(), getPeriod(), professorEmail, description, activityType);
     }
 }

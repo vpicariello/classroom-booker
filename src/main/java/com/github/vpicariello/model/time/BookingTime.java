@@ -3,6 +3,7 @@ package com.github.vpicariello.model.time;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 /**
  * @brief Represents a booking timestamp at which a booking starts or ends.
@@ -32,6 +33,12 @@ public class BookingTime implements Comparable<BookingTime> {
      *
      */
     public BookingTime(LocalDate date, BookingHour hour) {
+        if (date == null) {
+            throw new NullPointerException("date cannot be null");
+        }
+        if (hour == null) {
+            throw new NullPointerException("hour cannot be null");
+        }
         this.date = date;
         this.hour = hour;
     }
@@ -63,7 +70,7 @@ public class BookingTime implements Comparable<BookingTime> {
      * @pre {@code other != null}.
      */
     public boolean isBefore(@NotNull BookingTime other) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        return compareTo(other) < 0;
     }
 
     /**
@@ -75,7 +82,7 @@ public class BookingTime implements Comparable<BookingTime> {
      * @pre {@code other != null}.
      */
     public boolean isAfter(@NotNull BookingTime other) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        return compareTo(other) > 0;
     }
 
     /**
@@ -88,7 +95,13 @@ public class BookingTime implements Comparable<BookingTime> {
      * @pre {@code before != null} and {@code after != null}.
      */
     public boolean isBetween(@NotNull BookingTime before, @NotNull BookingTime after) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (before == null) {
+            throw new NullPointerException("before cannot be null");
+        }
+        if (after == null) {
+            throw new NullPointerException("after cannot be null");
+        }
+        return !isBefore(before) && !isAfter(after);
     }
 
     /**
@@ -105,7 +118,16 @@ public class BookingTime implements Comparable<BookingTime> {
      * @pre {@code date != null}, {@code before != null}, and {@code after != null}.
      */
     public boolean isBetween(@NotNull LocalDate date, @NotNull BookingHour before, @NotNull BookingHour after) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (date == null) {
+            throw new NullPointerException("date cannot be null");
+        }
+        if (before == null) {
+            throw new NullPointerException("before cannot be null");
+        }
+        if (after == null) {
+            throw new NullPointerException("after cannot be null");
+        }
+        return this.date.equals(date) && this.hour.isBetween(before, after);
     }
 
     /**
@@ -122,6 +144,31 @@ public class BookingTime implements Comparable<BookingTime> {
      */
     @Override
     public int compareTo(@NotNull BookingTime other) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (other == null) {
+            throw new NullPointerException("other BookingTime cannot be null");
+        }
+        int dateComparison = this.date.compareTo(other.date);
+        if (dateComparison != 0) {
+            return dateComparison;
+        }
+        return this.hour.compareTo(other.hour);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof BookingTime)) return false;
+        BookingTime that = (BookingTime) o;
+        return date.equals(that.date) && hour.equals(that.hour);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(date, hour);
+    }
+
+    @Override
+    public String toString() {
+        return date + " " + hour;
     }
 }

@@ -373,7 +373,20 @@ public class BookingHandler {
      * @throws IllegalStateException If {@code booking} has already started or ended (FI4.10).
      */
     public boolean removeBooking(@NotNull Booking booking) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (booking == null) {
+            throw new IllegalArgumentException("booking must not be null.");
+        }
+
+        if (!isFuture(booking, LocalDateTime.now(clock))) {
+            throw new IllegalStateException("Cannot remove a booking that has already started or ended.");
+        }
+
+        if (!bookings.contains(booking)) {
+            return false;
+        }
+
+        unregisterBooking(booking);
+        return true;
     }
 
     /**
@@ -387,7 +400,21 @@ public class BookingHandler {
      *       {@code bookings}, and both index lists.
      */
     public boolean removeBookingGroup(@NotNull BookingGroup group) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (group == null) {
+            throw new IllegalArgumentException("group must not be null.");
+        }
+
+        if (!bookingGroups.remove(group)) {
+            return false;
+        }
+
+        for (Booking occurrence : group.getBookings()) {
+            bookings.remove(occurrence);
+            removeFromIndex(classroomBookings, normalizeKey(occurrence.getClassroomId()), occurrence);
+            removeFromIndex(professorBookings, normalizeKey(occurrence.getProfessorEmail()), occurrence);
+        }
+
+        return true;
     }
 
     /**
@@ -401,7 +428,12 @@ public class BookingHandler {
      *       bookings remain intact (FI4.11).
      */
     public int removeFutureBookings(@NotNull String classroomId) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (classroomId == null || classroomId.trim().isEmpty()) {
+            throw new IllegalArgumentException("classroomId must not be null or blank.");
+        }
+
+        BookingList list = classroomBookings.get(normalizeKey(classroomId));
+        return removeFutureFromList(list);
     }
 
     /**
@@ -415,7 +447,12 @@ public class BookingHandler {
      *       bookings remain intact (FI4.11).
      */
     public int removeFutureBookingsByProfessor(@NotNull String professorEmail) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (professorEmail == null || professorEmail.trim().isEmpty()) {
+            throw new IllegalArgumentException("professorEmail must not be null or blank.");
+        }
+
+        BookingList list = professorBookings.get(normalizeKey(professorEmail));
+        return removeFutureFromList(list);
     }
 
     /**
@@ -503,6 +540,53 @@ public class BookingHandler {
         }
 
         bookingGroups.add(group);
+    }
+
+    private int removeFutureFromList(BookingList list) {
+        if (list == null || list.size() == 0) {
+            return 0;
+        }
+
+        LocalDateTime now = LocalDateTime.now(clock);
+        List<Booking> toRemove = new ArrayList<>();
+        for (Booking booking : list) {
+            if (isFuture(booking, now)) {
+                toRemove.add(booking);
+            }
+        }
+
+        for (Booking booking : toRemove) {
+            unregisterBooking(booking);
+        }
+
+        return toRemove.size();
+    }
+
+    private void unregisterBooking(Booking booking) {
+        bookings.remove(booking);
+        removeFromIndex(classroomBookings, normalizeKey(booking.getClassroomId()), booking);
+        removeFromIndex(professorBookings, normalizeKey(booking.getProfessorEmail()), booking);
+
+        if (booking instanceof GroupedBooking) {
+            GroupedBooking grouped = (GroupedBooking) booking;
+            BookingGroup group = grouped.getGroup();
+            group.removeOccurrence(grouped);
+            if (group.getBookings().size() == 0) {
+                bookingGroups.remove(group);
+            }
+        }
+    }
+
+    private static void removeFromIndex(Map<String, BookingList> index, String key, Booking booking) {
+        BookingList list = index.get(key);
+        if (list == null) {
+            return;
+        }
+
+        list.remove(booking);
+        if (list.size() == 0) {
+            index.remove(key);
+        }
     }
 
     private static boolean isFuture(Booking booking, LocalDateTime now) {

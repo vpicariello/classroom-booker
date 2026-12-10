@@ -4,11 +4,15 @@ import com.github.vpicariello.model.time.BookingTimeInterval;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -18,9 +22,10 @@ import java.util.Set;
  * Indexes active and historical bookings by classroom identifier and by
  * professor email (each backed by a {@code BookingList})
  * to verify classroom and professor conflicts in {@code O(log n)} time. Uses an
- * externally provided {@code Clock} for all time-dependent rules (rejecting bookings
- * in the past in FI3.7 and distinguishing past vs. future bookings in FI1.9,
- * FI2.8, FI4.8-FI4.11) so unit tests remain deterministic (V4).
+ * externally provided {@code Clock} for past vs. future checks (FI1.9, FI2.8,
+ * FI4.8-FI4.11) so unit tests remain deterministic (V4). Rejecting new bookings
+ * in the past (FI3.7) is enforced by {@code Archive} so persistence can reload
+ * historical bookings without bypassing conflict checks.
  *
  * Deliberately operates exclusively on {@code String} resource keys ({@code classroomId}
  * and {@code professorEmail}) to avoid coupling {@code model.booking} to {@code model.classroom}
@@ -43,7 +48,7 @@ import java.util.Set;
 public class BookingHandler {
 
     /**
-     * External clock providing the current instant for past/future checks (FI3.7, FI4.10).
+     * External clock providing the current instant for past/future checks (FI1.9, FI2.8, FI4.10).
      */
     private final Clock clock;
 
@@ -74,8 +79,13 @@ public class BookingHandler {
      *
      * @pre {@code clock != null}.
      * @post All internal collections are empty.
+     * @throws IllegalArgumentException If {@code clock} is null.
      */
     public BookingHandler(@NotNull Clock clock) {
+        if (clock == null) {
+            throw new IllegalArgumentException("clock must not be null.");
+        }
+
         this.clock = clock;
         this.classroomBookings = new HashMap<>();
         this.professorBookings = new HashMap<>();
@@ -84,13 +94,13 @@ public class BookingHandler {
     }
 
     /**
-     * Evaluates a single booking for conflicts without modifying state (FI3.7, FI3.11-FI3.13, UC12, UC14).
-     * <p>
-     * Rejects bookings starting before the current instant according to {@code clock}
-     * (FI3.7). If there is either a classroom or professor conflict (or both), they are
-     * reported through a failed {@link BookingRequest}. If conflict-free,
-     * returns a successful {@link BookingRequest} whose {@link BookingRequest#apply()}
-     * registers the booking.
+     * Evaluates a single booking for conflicts without modifying state (FI3.11-FI3.13, UC12, UC14).
+     *
+     * If there is either a classroom or professor conflict (or both), they are
+     * reported through a failed {@code BookingRequest}. If conflict-free,
+     * returns a successful {@code BookingRequest} whose {@code apply()}
+     * registers the booking. Historical bookings are allowed here so persistence
+     * can reload saved data; past-date rejection (FI3.7) is enforced by {@code Archive}.
      *
      * @param booking Candidate booking to validate.
      * @return {@code BookingRequest} representing either a deferred insertion or a
@@ -100,38 +110,70 @@ public class BookingHandler {
      * @post The handler state is unchanged until {@code apply()} is called on a
      *       successful returned request.
      *
-     * @throws IllegalArgumentException If {@code booking} is already registered or
-     *                                  starts before the current instant (FI3.7).
+     * @throws IllegalArgumentException If {@code booking} is null or already registered.
      */
     public @NotNull BookingRequest requestBooking(@NotNull Booking booking) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (booking == null) {
+            throw new IllegalArgumentException("booking must not be null.");
+        }
+
+        if (bookings.contains(booking)) {
+            throw new IllegalArgumentException("booking is already registered.");
+        }
+
+        return evaluateBooking(booking);
     }
 
     /**
-     * Evaluates all occurrences of a recurring {@code BookingGroup} atomically (FI3.7, FI3.11-FI3.14, UC13, UC14).
+     * Evaluates all occurrences of a recurring {@code BookingGroup} atomically (FI3.11-FI3.14, UC13, UC14).
      *
      * Validates every occurrence in {@code group} and collects all conflicting
      * single-occurrence requests instead of stopping at the first conflict
      * (FI3.13). If at least one occurrence conflicts, returns a failed
      * {@code GroupBookingRequest} without registering any occurrence (FI3.14).
      * Otherwise returns a successful {@code GroupBookingRequest} whose {@code apply()}
-     * registers {@code group} and all its occurrences atomically.
+     * registers {@code group} and all its occurrences atomically. Historical
+     * occurrences are allowed here so persistence can reload saved series;
+     * past-date rejection (FI3.7) is enforced by {@code Archive}.
      *
      * @param group Recurring series to validate.
      * @return {@code GroupBookingRequest} with {@code success() == true} if all occurrences
      *         are conflict-free, or {@code success() == false} containing all failed
      *         occurrence requests.
      *
-     * @pre {@code group != null} and {@code group} is not already registered in {@code bookingGroups}.
+     * @pre {@code group != null}, {@code group} is not already registered in {@code bookingGroups},
+     *      and {@code group} contains at least one occurrence.
      * @post The handler state is unchanged until {@code apply()} is called on a
      *       successful returned request.
      *
-     * @throws IllegalArgumentException If {@code group} is already registered, has no
-     *                                  occurrences, or contains an occurrence
-     *                                  starting in the past (FI3.7).
+     * @throws IllegalArgumentException If {@code group} is null, already registered, or has no occurrences.
      */
     public @NotNull GroupBookingRequest requestBooking(@NotNull BookingGroup group) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (group == null) {
+            throw new IllegalArgumentException("group must not be null.");
+        }
+
+        if (bookingGroups.contains(group)) {
+            throw new IllegalArgumentException("group is already registered.");
+        }
+
+        if (group.getBookings().size() == 0) {
+            throw new IllegalArgumentException("group must contain at least one occurrence.");
+        }
+
+        List<BookingRequest> failedRequests = new ArrayList<>();
+        for (Booking occurrence : group.getBookings()) {
+            BookingRequest request = evaluateBooking(occurrence);
+            if (!request.success()) {
+                failedRequests.add(request);
+            }
+        }
+
+        if (!failedRequests.isEmpty()) {
+            return GroupBookingRequest.failure(failedRequests);
+        }
+
+        return GroupBookingRequest.success(group, () -> registerGroup(group));
     }
 
     /**
@@ -272,27 +314,91 @@ public class BookingHandler {
     /**
      * Removes all bookings from the handler, both single and grouped.
      *
-     * @post the collections in this class are empty
+     * @post All internal collections in this handler are empty.
      */
     public void clearBookings() {
-        throw new UnsupportedOperationException("Not yet implemented");
+        classroomBookings.clear();
+        professorBookings.clear();
+        bookings.clear();
+        bookingGroups.clear();
     }
 
     /**
      * Returns an immutable view of all registered bookings, both single and grouped.
      *
-     * @return the bookings
+     * @return Non-null unmodifiable set of registered bookings.
      */
-    public Set<Booking> getBookings() {
-        throw new UnsupportedOperationException("Not yet implemented");
+    public @NotNull Set<Booking> getBookings() {
+        return Collections.unmodifiableSet(bookings);
     }
 
     /**
      * Returns an immutable view of all registered booking groups.
      *
-     * @return the groups
+     * @return Non-null unmodifiable set of registered booking groups.
      */
-    public Set<BookingGroup> getBookingGroups() {
-        throw new UnsupportedOperationException("Not yet implemented");
+    public @NotNull Set<BookingGroup> getBookingGroups() {
+        return Collections.unmodifiableSet(bookingGroups);
+    }
+
+    private BookingRequest evaluateBooking(Booking booking) {
+        String classroomKey = normalizeKey(booking.getClassroomId());
+        String professorKey = normalizeKey(booking.getProfessorEmail());
+
+        BookingList classroomList = classroomBookings.get(classroomKey);
+        BookingList professorList = professorBookings.get(professorKey);
+
+        BookingRequest classroomRequest = (classroomList == null) ? null : classroomList.requestBooking(booking);
+        BookingRequest professorRequest = (professorList == null) ? null : professorList.requestBooking(booking);
+
+        Collision classroomCollision = (classroomRequest != null && !classroomRequest.success())
+                ? classroomRequest.getClassroomCollision()
+                : null;
+        Collision professorCollision = (professorRequest != null && !professorRequest.success())
+                ? professorRequest.getProfessorCollision()
+                : null;
+
+        if (classroomCollision != null || professorCollision != null) {
+            return BookingRequest.failure(booking, classroomCollision, professorCollision);
+        }
+
+        return BookingRequest.success(booking, () -> registerBooking(booking));
+    }
+
+    private void registerBooking(Booking booking) throws IOException {
+        String classroomKey = normalizeKey(booking.getClassroomId());
+        String professorKey = normalizeKey(booking.getProfessorEmail());
+
+        BookingList classroomList = classroomBookings.computeIfAbsent(classroomKey, k -> new BookingList(false));
+        BookingList professorList = professorBookings.computeIfAbsent(professorKey, k -> new BookingList(true));
+
+        BookingRequest classroomRequest = classroomList.requestBooking(booking);
+        BookingRequest professorRequest = professorList.requestBooking(booking);
+
+        if (!classroomRequest.success() || !professorRequest.success()) {
+            throw new IllegalStateException("Cannot apply stale BookingRequest due to a newly introduced conflict.");
+        }
+
+        classroomRequest.apply();
+        professorRequest.apply();
+        bookings.add(booking);
+    }
+
+    private void registerGroup(BookingGroup group) throws IOException {
+        for (Booking occurrence : group.getBookings()) {
+            if (!evaluateBooking(occurrence).success()) {
+                throw new IllegalStateException("Cannot apply stale GroupBookingRequest due to a newly introduced conflict.");
+            }
+        }
+
+        for (Booking occurrence : group.getBookings()) {
+            registerBooking(occurrence);
+        }
+
+        bookingGroups.add(group);
+    }
+
+    private static String normalizeKey(String key) {
+        return key.trim().toLowerCase(Locale.ROOT);
     }
 }

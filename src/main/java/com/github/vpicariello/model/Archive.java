@@ -25,6 +25,11 @@ import java.util.List;
 import java.io.IOException;
 import java.util.Iterator;
 import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Optional;
 
 /**
  * Facade for the model layer.
@@ -89,6 +94,12 @@ public class Archive {
      * @pre `clock != null` and `alternativeFinder != null`.
      */
     public Archive(Clock clock, AlternativeFinder alternativeFinder) {
+        if (clock == null) {
+            throw new NullPointerException("clock cannot be null");
+        }
+        if (alternativeFinder == null) {
+            throw new NullPointerException("alternativeFinder cannot be null");
+        }
         this.clock = clock;
         this.alternativeFinder = alternativeFinder;
         this.classroomRegistry = new ClassroomRegistry();
@@ -113,7 +124,7 @@ public class Archive {
      * @pre `classroomId != null`.
      */
     public Classroom getClassroom(String classroomId) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        return getClassroom(classroomId, false);
     }
 
     /**
@@ -125,7 +136,10 @@ public class Archive {
      * @pre `classroomId != null`.
      */
     public Classroom getClassroom(String classroomId, boolean allowDeleted) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (classroomId == null) {
+            throw new NullPointerException("classroomId cannot be null");
+        }
+        return classroomRegistry.getClassroom(classroomId, allowDeleted);
     }
 
     /**
@@ -178,7 +192,10 @@ public class Archive {
      * @pre `input != null`.
      */
     public Iterator<Classroom> findClassroom(String input, Filter<Classroom> filter) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (input == null) {
+            throw new NullPointerException("input cannot be null");
+        }
+        return classroomRegistry.allMatching(input, filter);
     }
 
     /**
@@ -189,7 +206,7 @@ public class Archive {
      * @pre `email != null`.
      */
     public Professor getProfessor(String email) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        return getProfessor(email, false);
     }
 
     /**
@@ -201,7 +218,10 @@ public class Archive {
      * @pre `email != null`.
      */
     public Professor getProfessor(String email, boolean allowDeleted) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (email == null) {
+            throw new NullPointerException("email cannot be null");
+        }
+        return professorRegistry.getProfessor(email, allowDeleted);
     }
 
     /**
@@ -253,7 +273,7 @@ public class Archive {
      * @pre `input != null`.
      */
     public Iterator<Professor> findProfessor(String input) {
-        throw new UnsupportedOperationException("Not yet implemented");
+            return findProfessor(input, null);
     }
 
     /**
@@ -265,7 +285,10 @@ public class Archive {
      * @pre `input != null`.
      */
     public Iterator<Professor> findProfessor(String input, Filter<Professor> filter) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (input == null) {
+            throw new NullPointerException("input cannot be null");
+        }
+        return professorRegistry.allMatching(input, filter);
     }
 
     /**
@@ -304,7 +327,18 @@ public class Archive {
      * @pre `failedRequest != null && !failedRequest.success()`.
      */
     public List<Alternative> findAlternatives(BookingRequest failedRequest) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (failedRequest == null) {
+            throw new NullPointerException("failedRequest cannot be null");
+        }
+        if (failedRequest.success()) {
+            throw new IllegalArgumentException("Cannot find alternatives for a successful request");
+        }
+
+        Optional<Alternative> alternative = alternativeFinder.findAlternative(failedRequest);
+        if (alternative.isPresent()) {
+            return Collections.singletonList(alternative.get());
+        }
+        return Collections.emptyList();
     }
 
     /**
@@ -314,7 +348,17 @@ public class Archive {
      * @return Iterator over matching bookings.
      */
     public Iterator<Booking> findBookings(Filter<Booking> filter) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        List<Booking> all = bookingHandler.findBookings(null, null, null, null);
+        if (filter == null) {
+            return all.iterator();
+        }
+        List<Booking> filtered = new ArrayList<>();
+        for (Booking booking : all) {
+            if (filter.matches(booking)) {
+                filtered.add(booking);
+            }
+        }
+        return Collections.unmodifiableList(filtered).iterator();
     }
 
     /**
@@ -327,7 +371,23 @@ public class Archive {
      * @throws IllegalArgumentException If `minCapacity` is non-positive.
      */
     public List<Classroom> findAvailableClassrooms(BookingTimeInterval interval, Integer minCapacity) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (interval == null) {
+            throw new NullPointerException("interval cannot be null");
+        }
+        if (minCapacity != null && minCapacity <= 0) {
+            throw new IllegalArgumentException("minCapacity must be greater than zero: " + minCapacity);
+        }
+
+        List<Classroom> available = new ArrayList<>();
+        for (Classroom classroom : classroomRegistry.getActiveClassrooms()) {
+            if (minCapacity != null && classroom.getCapacity() < minCapacity) {
+                continue;
+            }
+            if (bookingHandler.isClassroomAvailable(classroom.getId(), interval)) {
+                available.add(classroom);
+            }
+        }
+        return Collections.unmodifiableList(available);
     }
 
     /**
@@ -338,7 +398,10 @@ public class Archive {
      * @pre `classroomId != null`.
      */
     public int countFutureBookingsForClassroom(String classroomId) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (classroomId == null) {
+            throw new NullPointerException("classroomId cannot be null");
+        }
+        return bookingHandler.countFutureBookings(classroomId);
     }
 
     /**
@@ -349,7 +412,17 @@ public class Archive {
      * @pre `professorEmail != null`.
      */
     public int countFutureBookingsForProfessor(String professorEmail) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (professorEmail == null) {
+            throw new NullPointerException("professorEmail cannot be null");
+        }
+        LocalDateTime now = LocalDateTime.now(clock);
+        int count = 0;
+        for (Booking booking : bookingHandler.findBookings(null, professorEmail, null, null)) {
+            if (isFuture(booking, now)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /**
@@ -401,7 +474,7 @@ public class Archive {
      * @return Current email domain.
      */
     public String getEmailDomain() {
-        throw new UnsupportedOperationException("Not yet implemented");
+        return settings.getEmailDomain();
     }
 
     /**
@@ -427,7 +500,10 @@ public class Archive {
      * @pre {@code emailDomain != null}
      */
     public boolean isValidEmailDomain(String emailDomain) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (emailDomain == null) {
+            throw new NullPointerException("emailDomain cannot be null");
+        }
+        return settings.isEmailDomainFormatValid(emailDomain);
     }
 
     /**
@@ -494,4 +570,11 @@ public class Archive {
         throw new UnsupportedOperationException("Not yet implemented");
     }
 
+    private boolean isFuture(Booking booking, LocalDateTime now) {
+        LocalDateTime bookingStart = LocalDateTime.of(
+                booking.getDate(),
+                LocalTime.of(booking.getStart().getHour().getHour(), booking.getStart().getHour().getMinute())
+        );
+        return bookingStart.isAfter(now);
+    }
 }

@@ -1,5 +1,7 @@
 package com.github.vpicariello.model.booking;
 
+import com.github.vpicariello.model.time.BookingHour;
+import com.github.vpicariello.model.time.BookingTime;
 import com.github.vpicariello.model.time.BookingTimeInterval;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -7,6 +9,8 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -299,7 +303,24 @@ public class BookingHandler {
      * @post The handler state is unchanged.
      */
     public int countFutureBookings(@NotNull String classroomId) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (classroomId == null || classroomId.trim().isEmpty()) {
+            throw new IllegalArgumentException("classroomId must not be null or blank.");
+        }
+
+        BookingList list = classroomBookings.get(normalizeKey(classroomId));
+        if (list == null) {
+            return 0;
+        }
+
+        LocalDateTime now = LocalDateTime.now(clock);
+        int count = 0;
+        for (Booking booking : list) {
+            if (isFuture(booking, now)) {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     /**
@@ -315,7 +336,23 @@ public class BookingHandler {
      * @post The handler state is unchanged.
      */
     public boolean hasPastBookings(@NotNull String classroomId) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (classroomId == null || classroomId.trim().isEmpty()) {
+            throw new IllegalArgumentException("classroomId must not be null or blank.");
+        }
+
+        BookingList list = classroomBookings.get(normalizeKey(classroomId));
+        if (list == null) {
+            return false;
+        }
+
+        LocalDateTime now = LocalDateTime.now(clock);
+        for (Booking booking : list) {
+            if (!isFuture(booking, now)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -466,6 +503,16 @@ public class BookingHandler {
         }
 
         bookingGroups.add(group);
+    }
+
+    private static boolean isFuture(Booking booking, LocalDateTime now) {
+        BookingTime start = booking.getStart();
+        BookingHour hour = start.getHour();
+        LocalDateTime startDateTime = LocalDateTime.of(
+                start.getDate(),
+                LocalTime.of(hour.getHour(), hour.getMinute())
+        );
+        return startDateTime.isAfter(now);
     }
 
     private static String normalizeKey(String key) {

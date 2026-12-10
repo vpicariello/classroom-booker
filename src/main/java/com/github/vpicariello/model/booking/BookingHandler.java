@@ -9,6 +9,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -201,7 +202,53 @@ public class BookingHandler {
             @Nullable LocalDate from,
             @Nullable LocalDate to
     ) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (from != null && to != null && to.isBefore(from)) {
+            throw new IllegalArgumentException("to date must not precede from date.");
+        }
+
+        String classroomKey = (classroomId == null) ? null : normalizeKey(classroomId);
+        String professorKey = (professorEmail == null) ? null : normalizeKey(professorEmail);
+
+        Iterable<Booking> candidates;
+        if (classroomKey != null) {
+            BookingList list = classroomBookings.get(classroomKey);
+            if (list == null) {
+                return Collections.emptyList();
+            }
+            candidates = list;
+        } else if (professorKey != null) {
+            BookingList list = professorBookings.get(professorKey);
+            if (list == null) {
+                return Collections.emptyList();
+            }
+            candidates = list;
+        } else {
+            candidates = bookings;
+        }
+
+        List<Booking> result = new ArrayList<>();
+        for (Booking booking : candidates) {
+            if (classroomKey != null && !normalizeKey(booking.getClassroomId()).equals(classroomKey)) {
+                continue;
+            }
+            if (professorKey != null && !normalizeKey(booking.getProfessorEmail()).equals(professorKey)) {
+                continue;
+            }
+            if (from != null && booking.getDate().isBefore(from)) {
+                continue;
+            }
+            if (to != null && booking.getDate().isAfter(to)) {
+                continue;
+            }
+            result.add(booking);
+        }
+
+        result.sort(Comparator.comparing((Booking b) -> b.getStart())
+                .thenComparing(b -> b.getEnd())
+                .thenComparing(b -> normalizeKey(b.getClassroomId()))
+                .thenComparing(b -> normalizeKey(b.getProfessorEmail())));
+
+        return Collections.unmodifiableList(result);
     }
 
     /**
@@ -216,7 +263,30 @@ public class BookingHandler {
      * @post The handler state is unchanged.
      */
     public boolean isClassroomAvailable(@NotNull String classroomId, @NotNull BookingTimeInterval interval) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (classroomId == null || classroomId.trim().isEmpty()) {
+            throw new IllegalArgumentException("classroomId must not be null or blank.");
+        }
+
+        if (interval == null) {
+            throw new IllegalArgumentException("interval must not be null.");
+        }
+
+        BookingList list = classroomBookings.get(normalizeKey(classroomId));
+        if (list == null || list.size() == 0) {
+            return true;
+        }
+
+        Booking probe = new SingleBooking(
+                classroomId,
+                "availability-probe",
+                interval.getStart().getDate(),
+                interval.getStart().getHour(),
+                interval.getEnd().getHour(),
+                "availability-probe",
+                ActivityType.OTHER
+        );
+
+        return list.requestBooking(probe).success();
     }
 
     /**

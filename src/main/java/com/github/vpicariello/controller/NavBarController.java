@@ -2,6 +2,7 @@ package com.github.vpicariello.controller;
 
 import com.github.vpicariello.model.Archive;
 import com.github.vpicariello.view.RootPane;
+import com.github.vpicariello.view.nav.InfoDialog;
 import com.github.vpicariello.view.nav.NavBar;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.collections.ObservableList;
@@ -15,6 +16,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Region;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -72,7 +74,7 @@ public class NavBarController {
 
         // Bottom buttons callback
         navBar.getInfoButton().setOnAction(event -> {
-            throw new UnsupportedOperationException("info not implemented");
+            openInfo();
         });
 
         navBar.getSettingsButton().setOnAction(event -> {
@@ -119,5 +121,13 @@ public class NavBarController {
      */
     private void openSettings() {
         settingsController.openSettings();
+    }
+
+    /**
+     * Opens the info dialog
+     */
+    private void openInfo() {
+        LocalDate date = LocalDate.now(archive.getClock());
+        new InfoDialog("ClassroomBooker", "1.0.0", date.getYear()).show();
     }
 }

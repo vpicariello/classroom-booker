@@ -4,6 +4,8 @@
  */
 package com.github.vpicariello.model.classroom;
 
+import java.util.Locale;
+
 /**
  * Represents a classroom of the university department (ED1.1).
  * <p>
@@ -55,11 +57,14 @@ public class Classroom implements Comparable<Classroom> {
      *                                  `building` is `null` or `capacity <= 0` (FI1.4).
      */
     public Classroom(String id, String name, Building building, int floor, int capacity, boolean deleted) {
+        if (id == null || !id.matches("[A-Za-z0-9-]{1,20}")) {
+            throw new IllegalArgumentException("Invalid classroom id: " + id);
+        }
         this.id = id;
-        this.name = name;
-        this.building = building;
-        this.floor = floor;
-        this.capacity = capacity;
+        setName(name);
+        setBuilding(building);
+        setFloor(floor);
+        setCapacity(capacity);
         this.deleted = deleted;
     }
 
@@ -140,6 +145,9 @@ public class Classroom implements Comparable<Classroom> {
      * @throws IllegalArgumentException If `name` is `null` or blank.
      */
     public void setName(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Classroom name cannot be null or blank");
+        }
         this.name = name;
     }
 
@@ -152,6 +160,9 @@ public class Classroom implements Comparable<Classroom> {
      * @throws IllegalArgumentException If `building` is `null`.
      */
     public void setBuilding(Building building) {
+        if (building == null) {
+            throw new IllegalArgumentException("Building cannot be null");
+        }
         this.building = building;
     }
 
@@ -174,6 +185,9 @@ public class Classroom implements Comparable<Classroom> {
      * @throws IllegalArgumentException If `capacity <= 0`.
      */
     public void setCapacity(int capacity) {
+        if (capacity <= 0) {
+            throw new IllegalArgumentException("Capacity must be greater than zero: " + capacity);
+        }
         this.capacity = capacity;
     }
 
@@ -185,7 +199,7 @@ public class Classroom implements Comparable<Classroom> {
      * @see ClassroomRegistry
      */
     void markDeleted() {
-        throw new UnsupportedOperationException("Not yet implemented");
+        this.deleted = true;
     }
 
     /**
@@ -196,7 +210,7 @@ public class Classroom implements Comparable<Classroom> {
      * @see ClassroomRegistry
      */
     void unmarkDeleted() {
-        throw new UnsupportedOperationException("Not yet implemented");
+        this.deleted = false;
     }
 
     /**
@@ -208,7 +222,10 @@ public class Classroom implements Comparable<Classroom> {
      */
     @Override
     public int compareTo(Classroom o) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (o == null) {
+            throw new NullPointerException("other Classroom cannot be null");
+        }
+        return this.id.compareToIgnoreCase(o.id);
     }
 
     /**
@@ -219,8 +236,12 @@ public class Classroom implements Comparable<Classroom> {
      */
     @Override
     public boolean equals(Object o) {
-        throw new UnsupportedOperationException("Not yet implemented");
-    }
+        if (this == o) return true;
+
+        if (!(o instanceof Classroom))
+            return false;
+        Classroom other = (Classroom) o;
+        return this.id.equalsIgnoreCase(other.id);    }
 
     /**
      * Computes a hash code from `id` (case-insensitive), consistent with `equals(Object)`.
@@ -228,6 +249,6 @@ public class Classroom implements Comparable<Classroom> {
      */
     @Override
     public int hashCode() {
-        throw new UnsupportedOperationException("Not yet implemented");
+        return this.id.toLowerCase(Locale.ROOT).hashCode();
     }
 }

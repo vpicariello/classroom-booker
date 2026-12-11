@@ -6,7 +6,8 @@ package com.github.vpicariello.model;
 
 import com.github.vpicariello.model.alternative.AlternativeFinder;
 import com.github.vpicariello.model.alternative.NoOpAlternativeFinder;
-import com.github.vpicariello.model.booking.BookingHandler;
+import com.github.vpicariello.model.booking.*;
+import com.github.vpicariello.model.classroom.Building;
 import com.github.vpicariello.model.classroom.ClassroomRegistry;
 import com.github.vpicariello.model.professor.ProfessorRegistry;
 import com.github.vpicariello.model.professor.InvalidEmailFormatException;
@@ -14,10 +15,6 @@ import com.github.vpicariello.model.professor.Professor;
 import com.github.vpicariello.model.classroom.Classroom;
 import com.github.vpicariello.model.filter.Filter;
 import com.github.vpicariello.model.alternative.Alternative;
-import com.github.vpicariello.model.booking.Booking;
-import com.github.vpicariello.model.booking.BookingGroup;
-import com.github.vpicariello.model.booking.BookingRequest;
-import com.github.vpicariello.model.booking.GroupBookingRequest;
 import com.github.vpicariello.model.settings.Settings;
 import com.github.vpicariello.model.time.BookingTimeInterval;
 
@@ -95,10 +92,10 @@ public class Archive {
      */
     public Archive(Clock clock, AlternativeFinder alternativeFinder) {
         if (clock == null) {
-            throw new NullPointerException("clock cannot be null");
+            throw new IllegalArgumentException("clock cannot be null");
         }
         if (alternativeFinder == null) {
-            throw new NullPointerException("alternativeFinder cannot be null");
+            throw new IllegalArgumentException("alternativeFinder cannot be null");
         }
         this.clock = clock;
         this.alternativeFinder = alternativeFinder;
@@ -137,7 +134,7 @@ public class Archive {
      */
     public Classroom getClassroom(String classroomId, boolean allowDeleted) {
         if (classroomId == null) {
-            throw new NullPointerException("classroomId cannot be null");
+            throw new IllegalArgumentException("classroomId cannot be null");
         }
         return classroomRegistry.getClassroom(classroomId, allowDeleted);
     }
@@ -152,7 +149,16 @@ public class Archive {
      * @throws IOException           If saving fails.
      */
     public void addClassroom(Classroom classroom) throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (classroom == null) {
+            throw new IllegalArgumentException("classroom cannot be null");
+        }
+        classroomRegistry.addClassroom(classroom);
+        try {
+            saveClassrooms();
+        } catch (IOException e) {
+            classroomRegistry.removeClassroom(classroom.getId(), true);
+            throw e;
+        }
     }
 
     /**
@@ -165,8 +171,32 @@ public class Archive {
      * @throws IOException              If saving fails.
      */
     public void updateClassroom(Classroom classroom) throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
-    }
+        if (classroom == null) {
+            throw new IllegalArgumentException("classroom cannot be null");
+        }
+        Classroom existing = classroomRegistry.getClassroom(classroom.getId(), false);
+        if (existing == null) {
+            throw new IllegalArgumentException("Active classroom not found: " + classroom.getId());
+        }
+        String oldName = existing.getName();
+        Building oldBuilding = existing.getBuilding();
+        int oldFloor = existing.getFloor();
+        int oldCapacity = existing.getCapacity();
+
+        existing.setName(classroom.getName());
+        existing.setBuilding(classroom.getBuilding());
+        existing.setFloor(classroom.getFloor());
+        existing.setCapacity(classroom.getCapacity());
+
+        try {
+            saveClassrooms();
+        } catch (IOException e) {
+            existing.setName(oldName);
+            existing.setBuilding(oldBuilding);
+            existing.setFloor(oldFloor);
+            existing.setCapacity(oldCapacity);
+            throw e;
+        }    }
 
     /**
      * Deletes a classroom and its future bookings (UC3).
@@ -180,7 +210,41 @@ public class Archive {
      * @throws IOException If saving fails.
      */
     public boolean deleteClassroom(String classroomId) throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (classroomId == null) {
+            throw new IllegalArgumentException("classroomId cannot be null");
+        }
+        Classroom existing = classroomRegistry.getClassroom(classroomId, false);
+        if (existing == null) {
+            return false;
+        }
+
+        LocalDateTime now = LocalDateTime.now(clock);
+        List<Booking> futureBookings = new ArrayList<>();
+        for (Booking b : bookingHandler.findBookings(classroomId, null, null, null)) {
+            if (isFuture(b, now)) {
+                futureBookings.add(b);
+            }
+        }
+
+        bookingHandler.removeFutureBookings(classroomId);
+        boolean hasPast = bookingHandler.hasPastBookings(classroomId);
+        classroomRegistry.removeClassroom(classroomId, !hasPast);
+
+        try {
+            saveClassrooms();
+            saveBookings();
+        } catch (IOException e) {
+            if (hasPast) {
+                classroomRegistry.restoreClassroom(classroomId);
+            } else {
+                classroomRegistry.addClassroom(existing);
+            }
+            for (Booking b : futureBookings) {
+                restoreBooking(b);
+            }
+            throw e;
+        }
+        return true;
     }
 
     /**
@@ -193,7 +257,7 @@ public class Archive {
      */
     public Iterator<Classroom> findClassroom(String input, Filter<Classroom> filter) {
         if (input == null) {
-            throw new NullPointerException("input cannot be null");
+            throw new IllegalArgumentException("input cannot be null");
         }
         return classroomRegistry.allMatching(input, filter);
     }
@@ -219,7 +283,7 @@ public class Archive {
      */
     public Professor getProfessor(String email, boolean allowDeleted) {
         if (email == null) {
-            throw new NullPointerException("email cannot be null");
+            throw new IllegalArgumentException("email cannot be null");
         }
         return professorRegistry.getProfessor(email, allowDeleted);
     }
@@ -234,7 +298,17 @@ public class Archive {
      * @throws IOException           If saving fails.
      */
     public void addProfessor(Professor professor) throws IOException, InvalidEmailFormatException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (professor == null) {
+            throw new IllegalArgumentException("professor cannot be null");
+        }
+        validateEmail(professor.getEmail());
+        professorRegistry.addProfessor(professor);
+        try {
+            saveProfessors();
+        } catch (IOException e) {
+            professorRegistry.removeProfessor(professor.getEmail(), true);
+            throw e;
+        }
     }
 
     /**
@@ -247,7 +321,23 @@ public class Archive {
      * @throws IOException              If saving fails.
      */
     public void updateProfessor(Professor professor) throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (professor == null) {
+            throw new IllegalArgumentException("professor cannot be null");
+        }
+        Professor existing = professorRegistry.getProfessor(professor.getEmail(), false);
+        if (existing == null) {
+            throw new IllegalArgumentException("Active professor not found: " + professor.getEmail());
+        }
+        String oldName = existing.getName();
+        String oldSurname = existing.getSurname();
+
+        professorRegistry.updateProfessor(professor.getEmail(), professor.getName(), professor.getSurname());
+        try {
+            saveProfessors();
+        } catch (IOException e) {
+            professorRegistry.updateProfessor(professor.getEmail(), oldName, oldSurname);
+            throw e;
+        }
     }
 
     /**
@@ -262,7 +352,43 @@ public class Archive {
      * @throws IOException If saving fails.
      */
     public boolean deleteProfessor(String email) throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (email == null) {
+            throw new IllegalArgumentException("email cannot be null");
+        }
+        Professor existing = professorRegistry.getProfessor(email, false);
+        if (existing == null) {
+            return false;
+        }
+
+        LocalDateTime now = LocalDateTime.now(clock);
+        List<Booking> futureBookings = new ArrayList<>();
+        boolean hasPast = false;
+        for (Booking b : bookingHandler.findBookings(null, email, null, null)) {
+            if (isFuture(b, now)) {
+                futureBookings.add(b);
+            } else {
+                hasPast = true;
+            }
+        }
+
+        bookingHandler.removeFutureBookingsByProfessor(email);
+        professorRegistry.removeProfessor(email, !hasPast);
+
+        try {
+            saveProfessors();
+            saveBookings();
+        } catch (IOException e) {
+            if (hasPast) {
+                professorRegistry.restoreProfessor(email);
+            } else {
+                professorRegistry.addProfessor(existing);
+            }
+            for (Booking b : futureBookings) {
+                restoreBooking(b);
+            }
+            throw e;
+        }
+        return true;
     }
 
     /**
@@ -286,7 +412,7 @@ public class Archive {
      */
     public Iterator<Professor> findProfessor(String input, Filter<Professor> filter) {
         if (input == null) {
-            throw new NullPointerException("input cannot be null");
+            throw new IllegalArgumentException("input cannot be null");
         }
         return professorRegistry.allMatching(input, filter);
     }
@@ -302,7 +428,22 @@ public class Archive {
      * @post State is not modified until `apply()` is called.
      */
     public BookingRequest requestBooking(Booking booking) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (booking == null) {
+            throw new IllegalArgumentException("booking cannot be null");
+        }
+        BookingRequest handlerRequest = bookingHandler.requestBooking(booking);
+        if (!handlerRequest.success()) {
+            return handlerRequest;
+        }
+        return BookingRequest.success(booking, () -> {
+            handlerRequest.apply();
+            try {
+                saveBookings();
+            } catch (IOException e) {
+                bookingHandler.removeBooking(booking);
+                throw e;
+            }
+        });
     }
 
     /**
@@ -316,7 +457,22 @@ public class Archive {
      * @post No occurrence is inserted until `apply()` is called.
      */
     public GroupBookingRequest requestBooking(BookingGroup group) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (group == null) {
+            throw new IllegalArgumentException("group cannot be null");
+        }
+        GroupBookingRequest handlerRequest = bookingHandler.requestBooking(group);
+        if (!handlerRequest.success()) {
+            return handlerRequest;
+        }
+        return GroupBookingRequest.success(group, () -> {
+            handlerRequest.apply();
+            try {
+                saveBookings();
+            } catch (IOException e) {
+                bookingHandler.removeBookingGroup(group);
+                throw e;
+            }
+        });
     }
 
     /**
@@ -328,7 +484,7 @@ public class Archive {
      */
     public List<Alternative> findAlternatives(BookingRequest failedRequest) {
         if (failedRequest == null) {
-            throw new NullPointerException("failedRequest cannot be null");
+            throw new IllegalArgumentException("failedRequest cannot be null");
         }
         if (failedRequest.success()) {
             throw new IllegalArgumentException("Cannot find alternatives for a successful request");
@@ -372,7 +528,7 @@ public class Archive {
      */
     public List<Classroom> findAvailableClassrooms(BookingTimeInterval interval, Integer minCapacity) {
         if (interval == null) {
-            throw new NullPointerException("interval cannot be null");
+            throw new IllegalArgumentException("interval cannot be null");
         }
         if (minCapacity != null && minCapacity <= 0) {
             throw new IllegalArgumentException("minCapacity must be greater than zero: " + minCapacity);
@@ -399,7 +555,7 @@ public class Archive {
      */
     public int countFutureBookingsForClassroom(String classroomId) {
         if (classroomId == null) {
-            throw new NullPointerException("classroomId cannot be null");
+            throw new IllegalArgumentException("classroomId cannot be null");
         }
         return bookingHandler.countFutureBookings(classroomId);
     }
@@ -413,7 +569,7 @@ public class Archive {
      */
     public int countFutureBookingsForProfessor(String professorEmail) {
         if (professorEmail == null) {
-            throw new NullPointerException("professorEmail cannot be null");
+            throw new IllegalArgumentException("professorEmail cannot be null");
         }
         LocalDateTime now = LocalDateTime.now(clock);
         int count = 0;
@@ -434,7 +590,19 @@ public class Archive {
      * @throws IOException If saving fails.
      */
     public void removeBooking(Booking booking) throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (booking == null) {
+            throw new IllegalArgumentException("booking cannot be null");
+        }
+        boolean removed = bookingHandler.removeBooking(booking);
+        if (!removed) {
+            return;
+        }
+        try {
+            saveBookings();
+        } catch (IOException e) {
+            restoreBooking(booking);
+            throw e;
+        }
     }
 
     /**
@@ -446,7 +614,22 @@ public class Archive {
      * @throws IOException If saving fails.
      */
     public void removeBookingGroup(BookingGroup group) throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (group == null) {
+            throw new IllegalArgumentException("group cannot be null");
+        }
+        boolean removed = bookingHandler.removeBookingGroup(group);
+        if (!removed) {
+            return;
+        }
+        try {
+            saveBookings();
+        } catch (IOException e) {
+            GroupBookingRequest restoreReq = bookingHandler.requestBooking(group);
+            if (restoreReq.success()) {
+                restoreReq.apply();
+            }
+            throw e;
+        }
     }
 
     /**
@@ -458,7 +641,33 @@ public class Archive {
      * @throws IOException If saving fails.
      */
     public void removeFutureBookings(BookingGroup group) throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (group == null) {
+            throw new IllegalArgumentException("group cannot be null");
+        }
+        LocalDateTime now = LocalDateTime.now(clock);
+        List<Booking> removedOccurrences = new ArrayList<>();
+        List<Booking> occurrences = new ArrayList<>();
+        for (Booking b : group.getBookings()) {
+            occurrences.add(b);
+        }
+        for (Booking occurrence : occurrences) {
+            if (isFuture(occurrence, now)) {
+                if (bookingHandler.removeBooking(occurrence)) {
+                    removedOccurrences.add(occurrence);
+                }
+            }
+        }
+        if (removedOccurrences.isEmpty()) {
+            return;
+        }
+        try {
+            saveBookings();
+        } catch (IOException e) {
+            for (Booking occurrence : removedOccurrences) {
+                restoreBooking(occurrence);
+            }
+            throw e;
+        }
     }
 
     /**
@@ -487,7 +696,17 @@ public class Archive {
      * @throws IOException              If saving fails.
      */
     public void setEmailDomain(String emailDomain) throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (emailDomain == null || !settings.isEmailDomainFormatValid(emailDomain)) {
+            throw new IllegalArgumentException("Invalid email domain: " + emailDomain);
+        }
+        String previousDomain = settings.getEmailDomain();
+        settings.setEmailDomain(emailDomain);
+        try {
+            saveSettings();
+        } catch (IOException e) {
+            settings.setEmailDomain(previousDomain);
+            throw e;
+        }
     }
 
     /**
@@ -501,7 +720,7 @@ public class Archive {
      */
     public boolean isValidEmailDomain(String emailDomain) {
         if (emailDomain == null) {
-            throw new NullPointerException("emailDomain cannot be null");
+            throw new IllegalArgumentException("emailDomain cannot be null");
         }
         return settings.isEmailDomainFormatValid(emailDomain);
     }
@@ -577,4 +796,59 @@ public class Archive {
         );
         return bookingStart.isAfter(now);
     }
+
+    private void validateEmail(String email) throws InvalidEmailFormatException {
+        if (email == null || email.isEmpty() || email.matches(".*\\s.*")) {
+            throw new InvalidEmailFormatException(email, InvalidEmailFormatException.Reason.INVALID_SYNTAX);
+        }
+        int atIndex = email.indexOf('@');
+        if (atIndex <= 0 || atIndex != email.lastIndexOf('@') || atIndex == email.length() - 1) {
+            throw new InvalidEmailFormatException(email, InvalidEmailFormatException.Reason.INVALID_SYNTAX);
+        }
+        String domain = email.substring(atIndex + 1);
+        if (!settings.isEmailDomainFormatValid(domain)) {
+            throw new InvalidEmailFormatException(email, InvalidEmailFormatException.Reason.INVALID_SYNTAX);
+        }
+        if (!domain.equalsIgnoreCase(settings.getEmailDomain())) {
+            throw new InvalidEmailFormatException(email, InvalidEmailFormatException.Reason.INVALID_DOMAIN);
+        }
+    }
+
+    private void restoreBooking(Booking booking) {
+        try {
+            if (booking instanceof GroupedBooking) {
+                GroupedBooking grouped = (GroupedBooking) booking;
+                BookingGroup group = grouped.getGroup();
+                boolean groupWasRemoved = !bookingHandler.getBookingGroups().contains(group);
+                BookingRequest addToGroup = group.add(
+                        grouped.getClassroomId(),
+                        grouped.getDate(),
+                        grouped.getStart().getHour(),
+                        grouped.getEnd().getHour()
+                );
+                if (addToGroup.success()) {
+                    addToGroup.apply();
+                    if (groupWasRemoved) {
+                        GroupBookingRequest restoreGroup = bookingHandler.requestBooking(group);
+                        if (restoreGroup.success()) {
+                            restoreGroup.apply();
+                        }
+                    } else {
+                        BookingRequest restoreOccurrence = bookingHandler.requestBooking(addToGroup.getAddedBooking());
+                        if (restoreOccurrence.success()) {
+                            restoreOccurrence.apply();
+                        }
+                    }
+                }
+            } else {
+                BookingRequest restoreSingle = bookingHandler.requestBooking(booking);
+                if (restoreSingle.success()) {
+                    restoreSingle.apply();
+                }
+            }
+        } catch (IOException ignored) {
+            // Solo operazioni in memoria su BookingHandler/BookingGroup
+        }
+    }
+
 }

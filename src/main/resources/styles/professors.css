@@ -1,0 +1,55 @@
+.professor-pane {
+    -fx-background-color: #fdfdfd;
+    -fx-background-radius: 16px;
+    -fx-border-color: #dcdee3;
+    -fx-border-radius: 16px;
+    -fx-border-width: 1px;
+    -fx-padding: 16px;
+}
+
+.professor-search-field {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #c5cbd5;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 8 12;
+    -fx-font-size: 14px;
+}
+
+.professor-add-button {
+    -fx-background-color: #2b5b84;
+    -fx-background-radius: 8px;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 16;
+}
+
+.professor-secondary-button {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 6px;
+    -fx-border-color: #c5cbd5;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 13px;
+    -fx-padding: 5 12;
+}
+
+.professor-delete-button {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 6px;
+    -fx-border-color: #bf1c1c;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #bf1c1c;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12;
+}
+
+.professor-empty-label {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 14px;
+}

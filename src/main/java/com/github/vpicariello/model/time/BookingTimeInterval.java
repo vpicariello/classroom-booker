@@ -64,12 +64,13 @@ public class BookingTimeInterval {
      *
      * @param other Other {@link BookingTimeInterval} to test for overlap.
      * @return {@code true} if the two intervals share a non-empty time span, {@code false} otherwise.
+     * @throws IllegalArgumentException if {@code other} is {@code null}.
      *
      * @pre {@code other != null}.
      */
     public boolean overlaps(@NotNull BookingTimeInterval other) {
         if (other == null){
-            throw new NullPointerException("other BookingTimeInterval cannot be null");
+            throw new IllegalArgumentException("other BookingTimeInterval cannot be null");
         }
         return this.start.isBefore(other.end) && other.start.isBefore(this.end);
     }

@@ -96,10 +96,10 @@ public class BookingTime implements Comparable<BookingTime> {
      */
     public boolean isBetween(@NotNull BookingTime before, @NotNull BookingTime after) {
         if (before == null) {
-            throw new NullPointerException("before cannot be null");
+            throw new IllegalArgumentException("before cannot be null");
         }
         if (after == null) {
-            throw new NullPointerException("after cannot be null");
+            throw new IllegalArgumentException("after cannot be null");
         }
         return !isBefore(before) && !isAfter(after);
     }
@@ -119,13 +119,13 @@ public class BookingTime implements Comparable<BookingTime> {
      */
     public boolean isBetween(@NotNull LocalDate date, @NotNull BookingHour before, @NotNull BookingHour after) {
         if (date == null) {
-            throw new NullPointerException("date cannot be null");
+            throw new IllegalArgumentException("date cannot be null");
         }
         if (before == null) {
-            throw new NullPointerException("before cannot be null");
+            throw new IllegalArgumentException("before cannot be null");
         }
         if (after == null) {
-            throw new NullPointerException("after cannot be null");
+            throw new IllegalArgumentException("after cannot be null");
         }
         return this.date.equals(date) && this.hour.isBetween(before, after);
     }
@@ -145,7 +145,7 @@ public class BookingTime implements Comparable<BookingTime> {
     @Override
     public int compareTo(@NotNull BookingTime other) {
         if (other == null) {
-            throw new NullPointerException("other BookingTime cannot be null");
+            throw new IllegalArgumentException("other BookingTime cannot be null");
         }
         int dateComparison = this.date.compareTo(other.date);
         if (dateComparison != 0) {

@@ -47,9 +47,9 @@ class BookingTimeTest {
         assertFalse(dec10Morning.isAfter(same));
 
         // Null
-        assertThrows(NullPointerException.class, () -> dec10Morning.compareTo(null));
-        assertThrows(NullPointerException.class, () -> dec10Morning.isBefore(null));
-        assertThrows(NullPointerException.class, () -> dec10Morning.isAfter(null));
+        assertThrows(IllegalArgumentException.class, () -> dec10Morning.compareTo(null));
+        assertThrows(IllegalArgumentException.class, () -> dec10Morning.isBefore(null));
+        assertThrows(IllegalArgumentException.class, () -> dec10Morning.isAfter(null));
     }
 
     // 3. Entrambi gli overload di isBetween (estremi inclusi, fuori, data diversa, null)
@@ -71,8 +71,8 @@ class BookingTimeTest {
         assertTrue(tMid.isBetween(tStart, tEnd));
         assertTrue(tEnd.isBetween(tStart, tEnd));
         assertFalse(tStart.isBetween(tMid, tEnd));
-        assertThrows(NullPointerException.class, () -> tMid.isBetween(null, tEnd));
-        assertThrows(NullPointerException.class, () -> tMid.isBetween(tStart, null));
+        assertThrows(IllegalArgumentException.class, () -> tMid.isBetween(null, tEnd));
+        assertThrows(IllegalArgumentException.class, () -> tMid.isBetween(tStart, null));
 
         // Secondo overload: isBetween(LocalDate, BookingHour, BookingHour)
         assertTrue(tMid.isBetween(dec10, h800, h1200));
@@ -80,9 +80,9 @@ class BookingTimeTest {
         assertFalse(tStart.isBetween(dec10, h1000, h1200));
         assertFalse(tMid.isBetween(dec11, h800, h1200)); // data diversa!
 
-        assertThrows(NullPointerException.class, () -> tMid.isBetween(null, h800, h1200));
-        assertThrows(NullPointerException.class, () -> tMid.isBetween(dec10, null, h1200));
-        assertThrows(NullPointerException.class, () -> tMid.isBetween(dec10, h800, null));
+        assertThrows(IllegalArgumentException.class, () -> tMid.isBetween(null, h800, h1200));
+        assertThrows(IllegalArgumentException.class, () -> tMid.isBetween(dec10, null, h1200));
+        assertThrows(IllegalArgumentException.class, () -> tMid.isBetween(dec10, h800, null));
     }
 
     // 4. equals, hashCode e toString

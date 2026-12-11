@@ -59,6 +59,10 @@ public abstract class Booking {
             @NotNull BookingHour start,
             @NotNull BookingHour end
     ) {
+        if (classroomId == null || classroomId.trim().isEmpty()) {
+            throw new IllegalArgumentException("classroomId must not be null or blank.");
+        }
+
         this.classroomId = classroomId;
         this.period = new BookingTimeInterval(new BookingTime(date, start), new BookingTime(date, end));
     }
@@ -75,7 +79,11 @@ public abstract class Booking {
      * @post The booking state is unchanged.
      */
     public boolean overlaps(@NotNull BookingTimeInterval interval) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (interval == null) {
+            throw new IllegalArgumentException("interval must not be null.");
+        }
+
+        return period.overlaps(interval);
     }
 
     /**
@@ -93,7 +101,16 @@ public abstract class Booking {
      * @post The booking state is unchanged.
      */
     public boolean overlaps(@NotNull Booking booking) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (booking == null) {
+            throw new IllegalArgumentException("booking must not be null.");
+        }
+
+        if (!overlaps(booking.getPeriod())) {
+            return false;
+        }
+
+        return classroomId.equalsIgnoreCase(booking.getClassroomId())
+                || getProfessorEmail().equalsIgnoreCase(booking.getProfessorEmail());
     }
 
     /**

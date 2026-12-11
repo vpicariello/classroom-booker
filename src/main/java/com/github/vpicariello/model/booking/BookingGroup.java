@@ -7,8 +7,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -77,19 +79,69 @@ public class BookingGroup {
      * @pre {@code professorEmail} and {@code description} are non-null and non-blank;
      *      {@code activityType != null}.
      * @post The group is initialized with an empty {@code bookings} list.
+     * @throws IllegalArgumentException If {@code professorEmail} or {@code description} is null
+     *                                  or blank, or {@code activityType} is null.
      */
     public BookingGroup(
             @NotNull String professorEmail,
             @NotNull String description,
             @NotNull ActivityType activityType
     ) {
+        this(professorEmail, description, activityType, null, null, Collections.emptyMap());
+    }
+
+    /**
+     * Creates a recurring booking group with full recurrence metadata.
+     *
+     * @param professorEmail Institutional email of the responsible professor.
+     * @param description    Descriptive title of the activity.
+     * @param activityType   Type of activity (ED1.5).
+     * @param startDate      Inclusive start date of the recurrence range, or {@code null}.
+     * @param endDate        Inclusive end date of the recurrence range, or {@code null}.
+     * @param weeklySchedule Weekly weekday schedule mapping weekdays to intervals.
+     *
+     * @pre {@code professorEmail} and {@code description} are non-null and non-blank;
+     *      {@code activityType != null} and {@code weeklySchedule != null}.
+     * @post The group is initialized with an empty {@code bookings} list and an independent
+     *       unmodifiable copy of {@code weeklySchedule}.
+     *
+     * @throws IllegalArgumentException If {@code professorEmail} or {@code description} is null
+     *                                  or blank, or {@code activityType} or {@code weeklySchedule} is null.
+     */
+    BookingGroup(
+            @NotNull String professorEmail,
+            @NotNull String description,
+            @NotNull ActivityType activityType,
+            LocalDate startDate,
+            LocalDate endDate,
+            @NotNull Map<DayOfWeek, BookingTimeInterval> weeklySchedule
+    ) {
+        if (professorEmail == null || professorEmail.trim().isEmpty()) {
+            throw new IllegalArgumentException("professorEmail must not be null or blank.");
+        }
+
+        if (description == null || description.trim().isEmpty()) {
+            throw new IllegalArgumentException("description must not be null or blank.");
+        }
+
+        if (activityType == null) {
+            throw new IllegalArgumentException("activityType must not be null.");
+        }
+
+        if (weeklySchedule == null) {
+            throw new IllegalArgumentException("weeklySchedule must not be null.");
+        }
+
+        EnumMap<DayOfWeek, BookingTimeInterval> scheduleCopy = new EnumMap<>(DayOfWeek.class);
+        scheduleCopy.putAll(weeklySchedule);
+
         this.bookings = new BookingList();
         this.professorEmail = professorEmail;
         this.description = description;
         this.activityType = activityType;
-        this.startDate = null;
-        this.endDate = null;
-        this.weeklySchedule = Collections.unmodifiableMap(new EnumMap<>(DayOfWeek.class));
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.weeklySchedule = Collections.unmodifiableMap(scheduleCopy);
     }
 
     /**
@@ -116,7 +168,8 @@ public class BookingGroup {
             @NotNull BookingHour start,
             @NotNull BookingHour end
     ) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        GroupedBooking occurrence = new GroupedBooking(this, classroomId, date, start, end);
+        return bookings.requestBooking(occurrence);
     }
 
     /**
@@ -131,7 +184,15 @@ public class BookingGroup {
      *       remain unchanged (FI4.6).
      */
     public boolean removeOccurrence(@NotNull GroupedBooking booking) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (booking == null) {
+            throw new IllegalArgumentException("booking must not be null.");
+        }
+
+        if (booking.getGroup() != this) {
+            return false;
+        }
+
+        return bookings.remove(booking);
     }
 
     /**
@@ -145,7 +206,25 @@ public class BookingGroup {
      *       occurrences at or before {@code from} are preserved (FI4.10).
      */
     public int removeFutureOccurrences(@NotNull BookingTime from) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (from == null) {
+            throw new IllegalArgumentException("from must not be null.");
+        }
+
+        List<Booking> toRemove = new ArrayList<>();
+        for (Booking booking : bookings) {
+            if (booking.getStart().isAfter(from)) {
+                toRemove.add(booking);
+            }
+        }
+
+        int removed = 0;
+        for (Booking booking : toRemove) {
+            if (bookings.remove(booking)) {
+                removed++;
+            }
+        }
+
+        return removed;
     }
 
     /**

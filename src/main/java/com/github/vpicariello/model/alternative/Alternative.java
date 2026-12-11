@@ -8,7 +8,7 @@ import com.github.vpicariello.model.booking.BookingRequest;
  * booking occurrence (FI3.15, FI3.16, FI3.18).
  *
  * Immutable value object pairing the original conflicting booking and the valid
- * replacement `BookingRequest`
+ * replacement `BookingRequest`.
  *
  * @par Invariant 
  * `original != null`, `proposal != null` and `proposal.success()
@@ -42,6 +42,10 @@ public class Alternative {
      * @post `getOriginal()` and `getProposal()` return the given arguments.
      */
     public Alternative(Booking original, BookingRequest proposal) {
+        //Defensive fail-fast checks for the @pre contract.
+        if (original == null || proposal == null || !proposal.success()) {
+            throw new IllegalArgumentException();
+        }
         this.original = original;
         this.proposal = proposal;
     }

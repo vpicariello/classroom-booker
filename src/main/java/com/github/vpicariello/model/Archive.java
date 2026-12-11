@@ -8,7 +8,9 @@ import com.github.vpicariello.model.alternative.AlternativeFinder;
 import com.github.vpicariello.model.alternative.NoOpAlternativeFinder;
 import com.github.vpicariello.model.booking.*;
 import com.github.vpicariello.model.classroom.Building;
+import com.github.vpicariello.model.classroom.ClassroomFileStorage;
 import com.github.vpicariello.model.classroom.ClassroomRegistry;
+import com.github.vpicariello.model.professor.ProfessorFileStorage;
 import com.github.vpicariello.model.professor.ProfessorRegistry;
 import com.github.vpicariello.model.professor.InvalidEmailFormatException;
 import com.github.vpicariello.model.professor.Professor;
@@ -16,17 +18,16 @@ import com.github.vpicariello.model.classroom.Classroom;
 import com.github.vpicariello.model.filter.Filter;
 import com.github.vpicariello.model.alternative.Alternative;
 import com.github.vpicariello.model.settings.Settings;
+import com.github.vpicariello.model.settings.SettingsFileStorage;
 import com.github.vpicariello.model.time.BookingTimeInterval;
+import com.github.vpicariello.persistence.PersistentFileStorage;
 
-import java.util.List;
+import java.io.File;
+import java.util.*;
 import java.io.IOException;
-import java.util.Iterator;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Optional;
 
 /**
  * Facade for the model layer.
@@ -66,6 +67,12 @@ public class Archive {
     /** Application settings (email domain). */
     private final Settings settings;
 
+    // Storages
+    private final ClassroomFileStorage classroomStorage;
+    private final ProfessorFileStorage professorStorage;
+    private final BookingFileStorage bookingStorage;
+    private final SettingsFileStorage settingsStorage;
+
     /**
      * Creates an archive with the system clock and `NoOpAlternativeFinder`.
      */
@@ -103,6 +110,11 @@ public class Archive {
         this.professorRegistry = new ProfessorRegistry();
         this.bookingHandler = new BookingHandler(clock);
         this.settings = new Settings();
+
+        this.classroomStorage = new ClassroomFileStorage(classroomRegistry, new File(ARCHIVE_FOLDER + "/classrooms.bin"));
+        this.professorStorage = new ProfessorFileStorage(professorRegistry, new File(ARCHIVE_FOLDER + "/professors.bin"));
+        this.bookingStorage = new BookingFileStorage(bookingHandler, new File(ARCHIVE_FOLDER + "/bookings.bin"));
+        this.settingsStorage = new SettingsFileStorage(settings, new File(ARCHIVE_FOLDER + "/settings.txt"));
     }
 
     /**
@@ -196,7 +208,8 @@ public class Archive {
             existing.setFloor(oldFloor);
             existing.setCapacity(oldCapacity);
             throw e;
-        }    }
+        }
+    }
 
     /**
      * Deletes a classroom and its future bookings (UC3).
@@ -231,8 +244,7 @@ public class Archive {
         classroomRegistry.removeClassroom(classroomId, !hasPast);
 
         try {
-            saveClassrooms();
-            saveBookings();
+            PersistentFileStorage.bulkSave(Arrays.asList(classroomStorage, bookingStorage));
         } catch (IOException e) {
             if (hasPast) {
                 classroomRegistry.restoreClassroom(classroomId);
@@ -375,8 +387,7 @@ public class Archive {
         professorRegistry.removeProfessor(email, !hasPast);
 
         try {
-            saveProfessors();
-            saveBookings();
+            PersistentFileStorage.bulkSave(Arrays.asList(professorStorage, bookingStorage));
         } catch (IOException e) {
             if (hasPast) {
                 professorRegistry.restoreProfessor(email);
@@ -399,7 +410,7 @@ public class Archive {
      * @pre `input != null`.
      */
     public Iterator<Professor> findProfessor(String input) {
-            return findProfessor(input, null);
+        return findProfessor(input, null);
     }
 
     /**
@@ -725,12 +736,13 @@ public class Archive {
         return settings.isEmailDomainFormatValid(emailDomain);
     }
 
+
     /**
      * Saves bookings to disk via `BookingFileStorage`.
      * @throws IOException If writing fails.
      */
     public void saveBookings() throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        bookingStorage.save();
     }
 
     /**
@@ -738,7 +750,7 @@ public class Archive {
      * @throws IOException If the file cannot be read or is corrupted.
      */
     public void loadBookings() throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        bookingStorage.load();
     }
 
     /**
@@ -746,7 +758,7 @@ public class Archive {
      * @throws IOException If writing fails.
      */
     public void saveClassrooms() throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        classroomStorage.save();
     }
 
     /**
@@ -754,7 +766,7 @@ public class Archive {
      * @throws IOException If the file cannot be read or is corrupted.
      */
     public void loadClassrooms() throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        classroomStorage.load();
     }
 
     /**
@@ -762,7 +774,7 @@ public class Archive {
      * @throws IOException If writing fails.
      */
     public void saveProfessors() throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        professorStorage.save();
     }
 
     /**
@@ -770,7 +782,7 @@ public class Archive {
      * @throws IOException If the file cannot be read or is corrupted.
      */
     public void loadProfessors() throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        professorStorage.load();
     }
 
     /**
@@ -778,7 +790,7 @@ public class Archive {
      * @throws IOException If writing fails.
      */
     public void saveSettings() throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        settingsStorage.save();
     }
 
     /**
@@ -786,8 +798,9 @@ public class Archive {
      * @throws IOException If the file cannot be read or contains invalid data.
      */
     public void loadSettings() throws IOException {
-        throw new UnsupportedOperationException("Not yet implemented");
+        settingsStorage.load();
     }
+
 
     private boolean isFuture(Booking booking, LocalDateTime now) {
         LocalDateTime bookingStart = LocalDateTime.of(

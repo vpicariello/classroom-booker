@@ -94,7 +94,7 @@ class BookingTimeIntervalTest {
         assertFalse(i8to10.overlaps(fri8to10));
 
         // Null
-        assertThrows(NullPointerException.class, () -> i8to10.overlaps(null));
+        assertThrows(IllegalArgumentException.class, () -> i8to10.overlaps(null));
     }
 
     // 4. equals, hashCode e toString

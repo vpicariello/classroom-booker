@@ -37,8 +37,14 @@ public class ProfessorToolbar extends HBox {
         getChildren().addAll(searchField, clearSearchButton, spacer, addButton);
     }
 
-    public TextField getSearchField() { return searchField; }
-    public Button getClearSearchButton() { return clearSearchButton; }
-    public Button getAddButton() { return addButton; }
+    public TextField getSearchField() {
+        return searchField;
+    }
+    public Button getClearSearchButton() {
+        return clearSearchButton;
+    }
+    public Button getAddButton() {
+        return addButton;
+    }
 }
 

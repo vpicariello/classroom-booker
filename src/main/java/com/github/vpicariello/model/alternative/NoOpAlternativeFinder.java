@@ -33,6 +33,10 @@ public class NoOpAlternativeFinder implements AlternativeFinder {
      */
     @Override
     public Optional<Alternative> findAlternative(BookingRequest failedRequest) {
+        //Defensive fail-fast checks for the @pre contract.
+        if (failedRequest == null || failedRequest.success()) {
+            throw new IllegalArgumentException();
+        }
         return Optional.empty();
     }
 }

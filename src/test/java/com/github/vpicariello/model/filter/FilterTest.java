@@ -65,7 +65,7 @@ public class FilterTest {
 
         assertFalse(lessEqZero.matches(4));
         assertFalse(lessEqZero.matches(1));
-        assertTrue(greaterZero.matches(0));
-        assertTrue(greaterZero.matches(-3));
+        assertTrue(lessEqZero.matches(0));
+        assertTrue(lessEqZero.matches(-3));
     }
 }

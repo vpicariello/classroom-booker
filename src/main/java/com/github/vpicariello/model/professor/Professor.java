@@ -1,14 +1,19 @@
 package com.github.vpicariello.model.professor;
 
+import java.util.Locale;
+
 /**
- * @author Flavia
  * @brief Represents a university professor (ED1.2).
- * <p>
+ *
  * Identified by an immutable institutional email; supports logical deletion
  * (FI4.11) and ordering by surname and name (with email as tie-breaker, FI2.9).
+ *
  * @par Invariant
  * `email`, `name`, and `surname` are non-null and non-blank;
  * `email` is immutable (FI2.6).
+ *
+ * @author Flavia
+ *
  * @see ProfessorRegistry
  */
 public class Professor implements Comparable<Professor> {
@@ -34,90 +39,94 @@ public class Professor implements Comparable<Professor> {
     private boolean deleted;
 
     /**
-     * Creates a new professor.
-     * This constructor is meant to be used to deserialize a professor.
-     *
-     * @param email   Institutional email address.
-     * @param name    First name.
+     * @brief Creates a new professor with the specified deletion state (used
+     * when deserializing from file, FI4.11).
+     * @param email Institutional email address.
+     * @param name First name.
      * @param surname Last name.
-     * @param deleted whether the professor has been logically deleted
+     * @param deleted `true` if logically deleted, `false` if active.
      * @pre `email`, `name`, and `surname` are non-null and non-blank (FI2.1).
-     * @post The professor is initialized and {@code isDeleted() == deleted}.
+     * @post The professor is initialized with `isDeleted() == deleted`.
+     * @throws IllegalArgumentException If `email`, `name`, or `surname` is
+     * `null` or blank.
      */
     public Professor(String email, String name, String surname, boolean deleted) {
-        this.email = email;
-        this.name = name;
-        this.surname = surname;
+        this.email = requireNonBlank(email);
+        this.name = requireNonBlank(name);
+        this.surname = requireNonBlank(surname);
         this.deleted = deleted;
     }
 
     /**
-     * Creates a new active professor.
-     *
-     * @param email   Institutional email address.
-     * @param name    First name.
+     * @brief Creates a new active professor.
+     * @param email Institutional email address.
+     * @param name First name.
      * @param surname Last name.
      * @pre `email`, `name`, and `surname` are non-null and non-blank (FI2.1).
      * @post The professor is initialized as active (`isDeleted() == false`).
+     * @throws IllegalArgumentException If `email`, `name`, or `surname` is
+     * `null` or blank.
      */
     public Professor(String email, String name, String surname) {
         this(email, name, surname, false);
     }
 
     /**
-     * @return Institutional email address.
      * @brief Returns the professor's email.
+     * @return Institutional email address.
      */
     public String getEmail() {
         return email;
     }
 
     /**
-     * @return First name.
      * @brief Returns the professor's first name.
+     * @return First name.
      */
     public String getName() {
         return name;
     }
 
     /**
-     * @return Last name.
      * @brief Returns the professor's last name.
+     * @return Last name.
      */
     public String getSurname() {
         return surname;
     }
 
     /**
-     * @return `true` if deleted, `false` if active.
      * @brief Returns whether the professor is logically deleted.
+     * @return `true` if deleted, `false` if active.
      */
     public boolean isDeleted() {
         return deleted;
     }
 
     /**
-     * @param name New first name.
      * @brief Updates the professor's first name (FI2.5).
+     * @param name New first name.
      * @pre `name` is non-null and non-blank (UC7).
      * @post `getName()` reflects the updated first name.
+     * @throws IllegalArgumentException If `name` is `null` or blank.
      * @warning Do not call directly on a professor stored in ProfessorRegistry;
      * use ProfessorRegistry.updateProfessor instead.
      */
     public void setName(String name) {
-        this.name = name;
+        this.name = requireNonBlank(name);
     }
 
     /**
-     * @param surname New last name.
      * @brief Updates the professor's last name (FI2.5).
+     * @param surname New last name.
      * @pre `surname` is non-null and non-blank (UC7).
      * @post `getSurname()` reflects the updated last name.
+     * @throws IllegalArgumentException If `surname` is `null` or blank.
      * @warning Do not call directly on a professor stored in ProfessorRegistry;
      * use ProfessorRegistry.updateProfessor instead.
      */
     public void setSurname(String surname) {
-        this.surname = surname;
+        this.surname = requireNonBlank(surname);
     }
 
     /**
@@ -126,7 +135,7 @@ public class Professor implements Comparable<Professor> {
      * @post `isDeleted() == true`.
      */
     void markDeleted() {
-        throw new UnsupportedOperationException("Not yet implemented");
+        this.deleted = true;
     }
 
     /**
@@ -135,40 +144,67 @@ public class Professor implements Comparable<Professor> {
      * @post `isDeleted() == false`.
      */
     void unmarkDeleted() {
-        throw new UnsupportedOperationException("Not yet implemented");
+        this.deleted = false;
     }
 
     /**
+     * @brief Compares this professor with another by surname and name, using
+     * email as tie-breaker (FI2.9).
      * @param o Professor to compare with.
      * @return Negative, zero, or positive integer as this professor is less
      * than, equal to, or greater than `o`.
      * @throws NullPointerException If `o` is `null`.
-     * @brief Compares this professor with another by surname and name, using
-     * email as tie-breaker (FI2.9).
      */
     @Override
     public int compareTo(Professor o) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (o == null) {
+            throw new NullPointerException();
+        }
+        int cmp = this.surname.compareToIgnoreCase(o.surname);
+        if (cmp != 0) {
+            return cmp;
+        }
+        cmp = this.name.compareToIgnoreCase(o.name);
+        if (cmp != 0) {
+            return cmp;
+        }
+        return this.email.compareToIgnoreCase(o.email);
     }
 
     /**
+     * @brief Checks equality based on case-insensitive email (FI2.2).
      * @param o Object to compare with.
      * @return `true` if `o` is a `Professor` with the same email, `false`
      * otherwise.
-     * @brief Checks equality based on case-insensitive email (FI2.2).
      */
     @Override
     public boolean equals(Object o) {
-        throw new UnsupportedOperationException("Not yet implemented");
+        if (this == o) {
+            return true;
+        }
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof Professor)) {
+            return false;
+        }
+        Professor other = (Professor) o;
+        return this.email.equalsIgnoreCase(other.email);
     }
 
     /**
-     * @return Hash code consistent with `equals(Object)`.
      * @brief Returns a hash code derived from the case-insensitive email.
+     * @return Hash code consistent with `equals(Object)`.
      */
     @Override
     public int hashCode() {
-        throw new UnsupportedOperationException("Not yet implemented");
+        return 31 * email.toLowerCase(Locale.ROOT).hashCode();
     }
 
+    private static String requireNonBlank(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException();
+        }
+        return value.trim();
+    }
 }

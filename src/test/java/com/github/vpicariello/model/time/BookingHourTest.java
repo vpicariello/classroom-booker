@@ -68,7 +68,7 @@ class BookingHourTest {
         assertSame(BookingHour.fromTime(8, 15), noColon.get(0));
 
         assertTrue(collect(BookingHour.allMatching("99")).isEmpty());
-        assertThrows(NullPointerException.class, () -> BookingHour.allMatching(null));
+        assertThrows(IllegalArgumentException.class, () -> BookingHour.allMatching(null));
     }
 
     @Test
@@ -93,8 +93,8 @@ class BookingHourTest {
         assertEquals(0, h930.compareTo(BookingHour.fromTime(9, 30)));
         assertTrue(h1200.compareTo(h930) > 0);
 
-        assertThrows(NullPointerException.class, () -> h800.compareTo(null));
-        assertThrows(NullPointerException.class, () -> h800.isBetween(h800, null));
+        assertThrows(IllegalArgumentException.class, () -> h800.compareTo(null));
+        assertThrows(IllegalArgumentException.class, () -> h800.isBetween(h800, null));
 
         assertEquals("9:30", h930.toString());
     }

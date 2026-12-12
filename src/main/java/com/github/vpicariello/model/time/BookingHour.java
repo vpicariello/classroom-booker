@@ -90,7 +90,9 @@ public class BookingHour implements Comparable<BookingHour> {
      * @post The returned iterator traverses matching elements without altering {@link #HOURS}.
      */
     public static Iterator<BookingHour> allMatching(@NotNull String string) {
-        Objects.requireNonNull(string, "string cannot be null");
+        if (string == null) {
+            throw new IllegalArgumentException("string cannot be null");
+        }
 
         List<BookingHour> matches = new ArrayList<>();
 
@@ -101,7 +103,7 @@ public class BookingHour implements Comparable<BookingHour> {
             boolean matchesWithColon = display.startsWith(string);
             boolean matchesWithoutColon = withoutColon.startsWith(string);
 
-            if(matchesWithColon || matchesWithoutColon){
+            if (matchesWithColon || matchesWithoutColon) {
                 matches.add(bh);
             }
         }
@@ -120,11 +122,11 @@ public class BookingHour implements Comparable<BookingHour> {
      * @throws IllegalArgumentException If {@code string} does not match any valid booking hour.
      */
     public static BookingHour fromString(@NotNull String string) throws IllegalArgumentException {
-        if (string == null){
+        if (string == null) {
             throw new IllegalArgumentException("Hour string cannot be null");
         }
-        for (BookingHour bh : HOURS){
-            if (bh.getDisplay().equals(string)){
+        for (BookingHour bh : HOURS) {
+            if (bh.getDisplay().equals(string)) {
                 return bh;
             }
         }
@@ -164,15 +166,15 @@ public class BookingHour implements Comparable<BookingHour> {
      *                                  or {@code minute} is not a valid multiple of {@link #MINUTES_INCREMENT}.
      */
     public static int indexFromTime(int hour, int minute) throws IllegalArgumentException {
-        if (hour < START_HOUR || hour > END_HOUR){
+        if (hour < START_HOUR || hour > END_HOUR) {
             throw new IllegalArgumentException("Hour out of bounds: " + hour);
         }
 
-        if (minute < 0 || minute >= 60 || minute % MINUTES_INCREMENT != 0){
+        if (minute < 0 || minute >= 60 || minute % MINUTES_INCREMENT != 0) {
             throw new IllegalArgumentException("Invalid minute: " + minute);
         }
 
-        if (hour == END_HOUR && minute != 0){
+        if (hour == END_HOUR && minute != 0) {
             throw new IllegalArgumentException("Time cannot exceed " + END_HOUR + ":00");
         }
 
@@ -254,8 +256,13 @@ public class BookingHour implements Comparable<BookingHour> {
      * @pre {@code before != null} and {@code after != null}.
      */
     public boolean isBetween(@NotNull BookingHour before, @NotNull BookingHour after) {
-        Objects.requireNonNull(before, "before cannot be null");
-        Objects.requireNonNull(after, "after cannot be null");
+        if (before == null) {
+            throw new IllegalArgumentException("before cannot be null");
+        }
+
+        if (after == null) {
+            throw new IllegalArgumentException("after cannot be null");
+        }
 
         return !isBefore(before) && !isAfter(after);
     }
@@ -267,11 +274,14 @@ public class BookingHour implements Comparable<BookingHour> {
      * @return A negative integer, zero, or positive integer if this hour precedes, matches,
      *         or follows {@code o} chronologically.
      *
-     * @throws NullPointerException If {@code o} is {@code null}.
+     * @throws IllegalArgumentException If {@code o} is {@code null}.
      */
     @Override
     public int compareTo(@NotNull BookingHour o) {
-        Objects.requireNonNull(o, "other BookingHour cannot be null");
+        if (o == null) {
+            throw new IllegalArgumentException("other BookingHour cannot be null");
+        }
+
         return Integer.compare(this.index, o.index);
     }
 
@@ -279,7 +289,7 @@ public class BookingHour implements Comparable<BookingHour> {
      * Used during tests.
      * @return display string
      */
-    public String toString(){
+    public String toString() {
         return display;
     }
 }

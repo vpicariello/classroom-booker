@@ -8,6 +8,8 @@ import com.github.vpicariello.model.professor.Professor;
 import com.github.vpicariello.model.time.BookingHour;
 import com.github.vpicariello.model.time.BookingTime;
 import com.github.vpicariello.model.time.BookingTimeInterval;
+import com.github.vpicariello.persistence.PersistentFileStorage;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,9 +35,20 @@ class ArchiveTest {
             this.instant = newTime.atZone(zone).toInstant();
         }
 
-        @Override public ZoneId getZone() { return zone; }
-        @Override public Clock withZone(ZoneId zone) { return this; }
-        @Override public Instant instant() { return instant; }
+        @Override
+        public ZoneId getZone() {
+            return zone;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return instant;
+        }
     }
 
     // Sottoclasse di test per isolare Archive dal disco e simulare errori I/O (FI5.5)
@@ -46,17 +59,29 @@ class ArchiveTest {
             super(clock);
         }
 
-        @Override public void saveClassrooms() throws IOException {
+        @Override
+        public void saveClassrooms() throws IOException {
             if (failOnSave) throw new IOException("Simulated classroom save error");
         }
-        @Override public void saveProfessors() throws IOException {
+
+        @Override
+        public void saveProfessors() throws IOException {
             if (failOnSave) throw new IOException("Simulated professor save error");
         }
-        @Override public void saveBookings() throws IOException {
+
+        @Override
+        public void saveBookings() throws IOException {
             if (failOnSave) throw new IOException("Simulated booking save error");
         }
-        @Override public void saveSettings() throws IOException {
+
+        @Override
+        public void saveSettings() throws IOException {
             if (failOnSave) throw new IOException("Simulated settings save error");
+        }
+
+        @Override
+        protected void bulkSave(@NotNull List<PersistentFileStorage> storages) throws IOException {
+            if (failOnSave) throw new IOException("Simulated bulk save error");
         }
     }
 

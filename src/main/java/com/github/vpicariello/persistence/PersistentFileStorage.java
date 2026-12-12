@@ -3,6 +3,8 @@ package com.github.vpicariello.persistence;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.*;
+import java.util.Collection;
+import java.util.Collections;
 
 /**
  * Implementation of {@link PersistentStorage} that serializes binary data to a file.
@@ -10,6 +12,31 @@ import java.io.*;
  * @author Vincenzo
  */
 public abstract class PersistentFileStorage implements PersistentStorage {
+
+    /**
+     * Executes a bulk write using all storages passed as arguments.
+     * <p>
+     * The bulk write executes a best-effort atomic write, i.e. either all writes happen or,
+     * if an {@link IOException} is raised, no write happens and the storage state is unchanged;
+     * however, if a rollback fails the files may not be restored correctly, but {@code .bak} files
+     * are kept on the disk in case of a failure to restore the data manually.
+     *
+     * @pre {@code storages != null}
+     * @post either all storages are saved or none are modified
+     *
+     * @param storages the storages to save atomically
+     * @throws IOException if an I/O error occurred.
+     * @see BulkWrite
+     */
+    public static void bulkSave(@NotNull Collection<PersistentFileStorage> storages) throws IOException {
+        if (storages.isEmpty()) {
+            return;
+        }
+
+        BulkWrite write = new BulkWrite(storages);
+        write.execute();
+    }
+
 
     /**
      * @brief the file where data is serialized
@@ -28,10 +55,7 @@ public abstract class PersistentFileStorage implements PersistentStorage {
 
     @Override
     public void save() throws IOException {
-        //noinspection IOStreamConstructor
-        try (OutputStream out = new BufferedOutputStream(new FileOutputStream(file))) {
-            saveData(out);
-        }
+        new BulkWrite(Collections.singletonList(this)).execute();
     }
 
 

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,15 +24,22 @@ public class BookerStreamsTest {
         // Setup so 'out' writes to the memory area where 'in' reads.
         // This allows to write a value to 'out' and read it from 'in' and then check if they match.
 
-        ByteArrayOutputStream out = new ByteArrayOutputStream() {
+        ByteArrayOutputStream byteOut = new ByteArrayOutputStream() {
             @Override
             public synchronized byte @NotNull [] toByteArray() {
                 return buf; // Return the underlying buffer instead of a copy
             }
         };
 
-        this.out = new BookerOutputStream(out);
-        this.in = new BookerInputStream(new ByteArrayInputStream(out.toByteArray()));
+        this.out = new BookerOutputStream(byteOut);
+        this.in = new BookerInputStream(new InputStream() {
+            int index = 0;
+
+            @Override
+            public int read() throws IOException {
+                return byteOut.toByteArray()[index++] & 0xFF;
+            }
+        });
     }
 
     @Test

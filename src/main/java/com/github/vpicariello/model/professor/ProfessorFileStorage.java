@@ -1,6 +1,7 @@
 package com.github.vpicariello.model.professor;
 
 import com.github.vpicariello.model.stream.BookerInputStream;
+import com.github.vpicariello.model.stream.BookerOutputStream;
 import com.github.vpicariello.persistence.PersistentFileStorage;
 import org.jetbrains.annotations.NotNull;
 
@@ -8,6 +9,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -51,7 +53,12 @@ public class ProfessorFileStorage extends PersistentFileStorage {
             String surname = in.readUTF();
             boolean deleted = in.readBoolean();
 
-            Professor professor = new Professor(email, name, surname, deleted);
+            Professor professor;
+            try {
+                professor = new Professor(email, name, surname, deleted);
+            } catch (IllegalArgumentException e) {
+                throw new IOException("Invalid professor data.", e);
+            }
 
             if (!professors.add(professor)) {
                 throw new IOException("Duplicate professor email: " + professor.getEmail());
@@ -66,7 +73,18 @@ public class ProfessorFileStorage extends PersistentFileStorage {
     }
 
     @Override
-    protected void saveData(@NotNull OutputStream out) throws IOException {
-        throw new UnsupportedOperationException("not yet implemented");
+    protected void saveData(@NotNull OutputStream stream) throws IOException {
+        BookerOutputStream out = new BookerOutputStream(stream);
+
+        Collection<Professor> professors = registry.getAllProfessors();
+        int amount = professors.size();
+        out.writeInt(amount);
+
+        for (Professor value : professors) {
+            out.writeUTF(value.getEmail());
+            out.writeUTF(value.getName());
+            out.writeUTF(value.getSurname());
+            out.writeBoolean(value.isDeleted());
+        }
     }
 }

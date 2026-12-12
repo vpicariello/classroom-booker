@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashSet;
@@ -61,11 +62,15 @@ public class BookingFileStorage extends PersistentFileStorage {
             BookingHour start = in.readBookingHour();
             BookingHour end = in.readBookingHour();
 
-            bookings.add(new SingleBooking(
-                    classroomId, professorEmail,
-                    date, start, end,
-                    description, activityType
-            ));
+            try {
+                bookings.add(new SingleBooking(
+                        classroomId, professorEmail,
+                        date, start, end,
+                        description, activityType
+                ));
+            } catch (IllegalArgumentException e) {
+                throw new IOException("Invalid booking data.", e);
+            }
         }
 
         // Group
@@ -73,7 +78,7 @@ public class BookingFileStorage extends PersistentFileStorage {
         int groupAmount = in.readInt();
 
         if (groupAmount < 0) {
-            throw new IOException("Invalid bookings amount: " + singleAmount + ".");
+            throw new IOException("Invalid booking groups amount: " + groupAmount + ".");
         }
 
         for (int i = 0; i < groupAmount; i++) {
@@ -81,16 +86,30 @@ public class BookingFileStorage extends PersistentFileStorage {
             String description = in.readUTF();
             ActivityType activityType = in.readEnum(ActivityType.class);
 
-            BookingGroup group = new BookingGroup(professorEmail, description, activityType);
+            BookingGroup group;
+            try {
+                group = new BookingGroup(professorEmail, description, activityType);
+            } catch (IllegalArgumentException e) {
+                throw new IOException("Invalid booking group data.", e);
+            }
 
             int entryAmount = in.readInt();
+            if (entryAmount <= 0) {
+                throw new IOException("Invalid booking group entries amount: " + entryAmount + ".");
+            }
+
             for (int j = 0; j < entryAmount; j++) {
                 String classroomId = in.readUTF();
                 LocalDate date = in.readLocalDate();
                 BookingHour start = in.readBookingHour();
                 BookingHour end = in.readBookingHour();
 
-                BookingRequest request = group.add(classroomId, date, start, end);
+                BookingRequest request;
+                try {
+                    request = group.add(classroomId, date, start, end);
+                } catch (IllegalArgumentException e) {
+                    throw new IOException("Invalid booking group entry data.", e);
+                }
 
                 if (!request.success()) {
                     throw new IOException("Found overlap in deserialized booking group entry.");
@@ -102,27 +121,33 @@ public class BookingFileStorage extends PersistentFileStorage {
             groups.add(group);
         }
 
-        // Apply
-        handler.clearBookings();
-
+        // Validate all deserialized bookings before mutating the target handler
+        BookingHandler staged = new BookingHandler(Clock.systemUTC());
         for (SingleBooking booking : bookings) {
-            BookingRequest request = handler.requestBooking(booking);
-
+            BookingRequest request = staged.requestBooking(booking);
             if (!request.success()) {
                 throw new IOException("Found overlap in deserialized booking.");
             }
-
             request.apply();
         }
 
         for (BookingGroup group : groups) {
-            GroupBookingRequest request = handler.requestBooking(group);
-
+            GroupBookingRequest request = staged.requestBooking(group);
             if (!request.success()) {
                 throw new IOException("Found overlap in deserialized booking group.");
             }
-
             request.apply();
+        }
+
+        // Apply cleanly once validated
+        handler.clearBookings();
+
+        for (SingleBooking booking : bookings) {
+            handler.requestBooking(booking).apply();
+        }
+
+        for (BookingGroup group : groups) {
+            handler.requestBooking(group).apply();
         }
     }
 

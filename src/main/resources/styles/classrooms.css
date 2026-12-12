@@ -1,0 +1,198 @@
+/* ===================
+    Classroom Pane
+   =================== */
+
+.classroom-pane {
+    -fx-background-color: #fdfdfd;
+    -fx-background-radius: 16px;
+    -fx-border-color: #dcdee3;
+    -fx-border-radius: 16px;
+    -fx-border-width: 1px;
+    -fx-padding: 16px;
+}
+
+/* ===================
+    Toolbar & Filters
+   =================== */
+
+.classroom-search-box {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 999px;
+    -fx-border-color: #c5cbd5;
+    -fx-border-radius: 999px;
+    -fx-border-width: 1px;
+    -fx-padding: 4 12;
+}
+
+.classroom-search-icon {
+    -fx-icon-color: #64748b;
+    -fx-icon-size: 16;
+}
+
+.classroom-search-input {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 4 0;
+    -fx-font-size: 14px;
+    -fx-text-fill: #0f172a;
+}
+
+.classroom-filter-combo,
+.classroom-filter-field {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #c5cbd5;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-font-size: 14px;
+    -fx-text-fill: #0f172a;
+}
+
+.classroom-filter-field {
+    -fx-padding: 7 12;
+}
+
+.classroom-filter-combo {
+    -fx-padding: 2 6;
+}
+
+/* ===================
+    Buttons
+   =================== */
+
+.classroom-add-button {
+    -fx-background-color: #2b5b84;
+    -fx-background-radius: 8px;
+    -fx-background-insets: 0;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 16;
+    -fx-graphic-text-gap: 8;
+}
+
+.classroom-add-button .ikonli-font-icon {
+    -fx-icon-color: #ffffff;
+    -fx-icon-size: 16;
+}
+
+.classroom-secondary-button {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-background-insets: 0;
+    -fx-border-color: #c5cbd5;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 13px;
+    -fx-padding: 7 14;
+    -fx-graphic-text-gap: 6;
+}
+
+.classroom-secondary-button .ikonli-font-icon {
+    -fx-icon-color: #374151;
+    -fx-icon-size: 14;
+}
+
+.classroom-row-button {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 999px;
+    -fx-background-insets: 0;
+    -fx-border-color: #c5cbd5;
+    -fx-border-radius: 999px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 13px;
+    -fx-padding: 5 12;
+    -fx-graphic-text-gap: 6;
+}
+
+.classroom-row-button .ikonli-font-icon {
+    -fx-icon-color: #374151;
+    -fx-icon-size: 14;
+}
+
+.classroom-delete-button {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 999px;
+    -fx-background-insets: 0;
+    -fx-border-color: #bf1c1c;
+    -fx-border-radius: 999px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #bf1c1c;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12;
+    -fx-graphic-text-gap: 6;
+}
+
+.classroom-delete-button .ikonli-font-icon {
+    -fx-icon-color: #bf1c1c;
+    -fx-icon-size: 14;
+}
+
+.classroom-add-button:hover,
+.classroom-secondary-button:hover,
+.classroom-row-button:hover,
+.classroom-delete-button:hover {
+    /*noinspection CssInvalidFunction*/
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.08), 99999, 0.5, 0, 0);
+}
+
+/* ===================
+    Table
+   =================== */
+
+.classroom-table {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #dcdee3;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+}
+
+.classroom-table .column-header-background {
+    -fx-background-color: #f3f4f6;
+    -fx-background-radius: 10px 10px 0 0;
+}
+
+.classroom-table .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #dcdee3 transparent;
+    -fx-padding: 10 8;
+}
+
+.classroom-table .column-header .label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}
+
+.classroom-table .table-row-cell {
+    -fx-cell-size: 46px;
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #eef0f4 transparent;
+}
+
+.classroom-table .table-row-cell:odd {
+    -fx-background-color: #f9fafb;
+}
+
+.classroom-table .table-row-cell:selected {
+    -fx-background-color: #eef4fa;
+    -fx-text-fill: #0f172a;
+}
+
+.classroom-table .table-cell {
+    -fx-alignment: CENTER-LEFT;
+    -fx-font-size: 14px;
+    -fx-text-fill: #0f172a;
+}
+
+.classroom-table .table-cell.classroom-cell-center {
+    -fx-alignment: CENTER;
+}
+
+.classroom-empty-label {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 14px;
+}

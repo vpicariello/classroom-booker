@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 
 /**
@@ -33,7 +34,11 @@ public class BookerInputStream extends DataInputStream {
      */
     @NotNull
     public LocalDate readLocalDate() throws IOException {
-        return LocalDate.of(readInt(), readByte(), readByte());
+        try {
+            return LocalDate.of(readInt(), readByte(), readByte());
+        } catch (DateTimeException e) {
+            throw new IOException("Invalid date in stream.", e);
+        }
     }
 
     /**
@@ -45,12 +50,16 @@ public class BookerInputStream extends DataInputStream {
      */
     @NotNull
     public BookingHour readBookingHour() throws IOException {
-        return BookingHour.fromTime(readByte(), readByte());
+        try {
+            return BookingHour.fromTime(readByte(), readByte());
+        } catch (IllegalArgumentException e) {
+            throw new IOException("Invalid booking hour in stream.", e);
+        }
     }
 
 
     /**
-     * Reads a {@link LocalDate} from the stream.
+     * Reads an {@link Enum} constant from the stream.
      *
      * @param enumType the enum class
      * @param <T> the type of the enum

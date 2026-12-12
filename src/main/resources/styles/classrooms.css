@@ -188,6 +188,10 @@
     -fx-text-fill: #0f172a;
 }
 
+.classroom-table .table-cell.classroom-cell-center {
+    -fx-alignment: CENTER;
+}
+
 .classroom-empty-label {
     -fx-text-fill: #64748b;
     -fx-font-size: 14px;

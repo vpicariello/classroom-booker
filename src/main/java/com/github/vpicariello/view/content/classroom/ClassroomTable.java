@@ -187,6 +187,10 @@ public class ClassroomTable extends TableView<ClassroomTable.ClassroomRow> {
     ) {
         TableColumn<ClassroomRow, String> col = createTextColumn(title, extractor, minWidth, prefWidth);
         col.setCellFactory(c -> new TableCell<ClassroomRow, String>() {
+            {
+                getStyleClass().add("classroom-cell-center");
+            }
+
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
@@ -206,6 +210,7 @@ public class ClassroomTable extends TableView<ClassroomTable.ClassroomRow> {
             private final Button showButton = new Button("Mostra", new FontIcon(Feather.FTH_EXTERNAL_LINK));
 
             {
+                getStyleClass().add("classroom-cell-center");
                 showButton.getStyleClass().add("classroom-row-button");
                 showButton.setOnAction(event -> {
                     ClassroomRow row = getTableView().getItems().get(getIndex());
@@ -236,6 +241,7 @@ public class ClassroomTable extends TableView<ClassroomTable.ClassroomRow> {
             private final HBox box = new HBox(8, editButton, deleteButton);
 
             {
+                getStyleClass().add("classroom-cell-center");
                 editButton.getStyleClass().add("classroom-row-button");
                 deleteButton.getStyleClass().add("classroom-delete-button");
                 box.setAlignment(Pos.CENTER);

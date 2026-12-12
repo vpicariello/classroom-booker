@@ -4,11 +4,12 @@ import com.github.vpicariello.persistence.PersistentFileStorage;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Handles the serialization of the {@link Settings}.
  * <p>
- * The serialization happens in plain text through {@link PrintStream} and {@link BufferedReader}.
+ * The serialization happens in plain text through {@link BufferedWriter} and {@link BufferedReader}.
  *
  * @author Vincenzo
  */
@@ -38,10 +39,9 @@ public class SettingsFileStorage extends PersistentFileStorage {
 
     @Override
     protected void loadData(@NotNull InputStream in) throws IOException {
-        BufferedReader reader = new BufferedReader(new InputStreamReader(in));
+        BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
         String line;
-
-        settings.setEmailDomain(null);
+        String loadedDomain = null;
 
         while ((line = reader.readLine()) != null) {
             // When more values are added to settings, this will change to avoid hard coding values
@@ -49,15 +49,19 @@ public class SettingsFileStorage extends PersistentFileStorage {
                 String value = line.substring(line.indexOf("=") + 1).trim(); // the '=' is present because of the if condition
 
                 if (settings.isEmailDomainFormatValid(value)) {
-                    settings.setEmailDomain(value);
+                    loadedDomain = value;
                 }
             }
         }
+
+        settings.setEmailDomain(loadedDomain);
     }
 
     @Override
-    protected void saveData(@NotNull OutputStream out) {
-        PrintStream ps = new PrintStream(out);
-        ps.println(EMAIL_DOMAIN_KEY + "=" + settings.getEmailDomain());
+    protected void saveData(@NotNull OutputStream out) throws IOException {
+        BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8));
+        writer.write(EMAIL_DOMAIN_KEY + "=" + settings.getEmailDomain());
+        writer.newLine();
+        writer.flush();
     }
 }

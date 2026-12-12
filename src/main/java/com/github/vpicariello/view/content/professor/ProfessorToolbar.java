@@ -7,7 +7,11 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 
+import org.kordamp.ikonli.feather.Feather;
+import org.kordamp.ikonli.javafx.FontIcon;
+
 /**
+ * @author Michele
  * Top search and action bar of the Professors section.
  */
 public class ProfessorToolbar extends HBox {
@@ -24,14 +28,13 @@ public class ProfessorToolbar extends HBox {
         searchField.setPrefWidth(320);
         searchField.getStyleClass().add("professor-search-field");
 
-        this.clearSearchButton = new Button("Pulisci");
+        this.clearSearchButton = new Button("Pulisci", new FontIcon(Feather.FTH_X));
         clearSearchButton.getStyleClass().add("professor-secondary-button");
 
-        // Spinge "+ Nuovo docente" completamente a destra
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        this.addButton = new Button("+ Nuovo docente");
+        this.addButton = new Button("Nuovo docente", new FontIcon(Feather.FTH_PLUS));
         addButton.getStyleClass().add("professor-add-button");
 
         getChildren().addAll(searchField, clearSearchButton, spacer, addButton);

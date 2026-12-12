@@ -127,3 +127,26 @@
 .button:hover {
     -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.08), 99999, 0.5, 0, 0);
 }
+
+.summary-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.conflicts-table {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d4d8e0;
+    -fx-border-radius: 8px;
+    -fx-font-size: 13px;
+}
+
+.conflicts-table .column-header-background {
+    -fx-background-color: #f8fafc;
+}
+
+.conflicts-table .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}

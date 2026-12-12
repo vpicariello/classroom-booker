@@ -1,0 +1,24 @@
+.bookings-table {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d4d8e0;
+    -fx-border-radius: 8px;
+    -fx-font-size: 13px;
+}
+
+.bookings-table .column-header-background {
+    -fx-background-color: #f3f4f6;
+}
+
+.bookings-table .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}
+
+.bookings-table .table-row-cell:selected {
+    -fx-background-color: #dbeafe;
+}
+
+.bookings-table .table-row-cell:selected .label {
+    -fx-text-fill: #0f172a;
+}

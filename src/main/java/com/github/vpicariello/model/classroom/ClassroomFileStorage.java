@@ -54,7 +54,12 @@ public class ClassroomFileStorage extends PersistentFileStorage {
             int capacity = in.readInt();
             boolean deleted = in.readBoolean();
 
-            Classroom classroom = new Classroom(id, name, building, floor, capacity, deleted);
+            Classroom classroom;
+            try {
+                classroom = new Classroom(id, name, building, floor, capacity, deleted);
+            } catch (IllegalArgumentException e) {
+                throw new IOException("Invalid classroom data.", e);
+            }
 
             if (!classrooms.add(classroom)) {
                 throw new IOException("Duplicate classroom id found: " + classroom.getId());

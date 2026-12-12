@@ -53,7 +53,12 @@ public class ProfessorFileStorage extends PersistentFileStorage {
             String surname = in.readUTF();
             boolean deleted = in.readBoolean();
 
-            Professor professor = new Professor(email, name, surname, deleted);
+            Professor professor;
+            try {
+                professor = new Professor(email, name, surname, deleted);
+            } catch (IllegalArgumentException e) {
+                throw new IOException("Invalid professor data.", e);
+            }
 
             if (!professors.add(professor)) {
                 throw new IOException("Duplicate professor email: " + professor.getEmail());

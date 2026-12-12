@@ -73,7 +73,7 @@ public class SettingsFileStorageTest {
         createFileEntryAndLoadAndCompare(Settings.DEFAULT_DOMAIN, "");
         createFileEntryAndLoadAndCompare(Settings.DEFAULT_DOMAIN, "   ");
         createFileEntryAndLoadAndCompare(Settings.DEFAULT_DOMAIN, "unisa..it");
-        createFileEntryAndLoadAndCompare(Settings.DEFAULT_DOMAIN, "unisa..it");
+        createFileEntryAndLoadAndCompare(Settings.DEFAULT_DOMAIN, "unisa .it");
 
         // Key present and valid domain
         createFileEntryAndLoadAndCompare("unibo.it", "unibo.it");

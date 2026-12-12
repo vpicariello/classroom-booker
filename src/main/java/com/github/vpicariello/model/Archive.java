@@ -21,6 +21,7 @@ import com.github.vpicariello.model.settings.Settings;
 import com.github.vpicariello.model.settings.SettingsFileStorage;
 import com.github.vpicariello.model.time.BookingTimeInterval;
 import com.github.vpicariello.persistence.PersistentFileStorage;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.*;
@@ -244,7 +245,7 @@ public class Archive {
         classroomRegistry.removeClassroom(classroomId, !hasPast);
 
         try {
-            PersistentFileStorage.bulkSave(Arrays.asList(classroomStorage, bookingStorage));
+            bulkSave(Arrays.asList(classroomStorage, bookingStorage));
         } catch (IOException e) {
             if (hasPast) {
                 classroomRegistry.restoreClassroom(classroomId);
@@ -387,7 +388,7 @@ public class Archive {
         professorRegistry.removeProfessor(email, !hasPast);
 
         try {
-            PersistentFileStorage.bulkSave(Arrays.asList(professorStorage, bookingStorage));
+            bulkSave(Arrays.asList(professorStorage, bookingStorage));
         } catch (IOException e) {
             if (hasPast) {
                 professorRegistry.restoreProfessor(email);
@@ -799,6 +800,15 @@ public class Archive {
      */
     public void loadSettings() throws IOException {
         settingsStorage.load();
+    }
+
+    /**
+     * Executes a bulk save using {@link PersistentFileStorage#bulkSave(Collection)}.
+     *
+     * @param storages the storages to save
+     */
+    protected void bulkSave(@NotNull List<PersistentFileStorage> storages) throws IOException {
+        PersistentFileStorage.bulkSave(storages);
     }
 
 

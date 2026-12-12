@@ -2,6 +2,7 @@ package com.github.vpicariello.persistence;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
@@ -14,7 +15,7 @@ import java.util.*;
  * <p>
  * Allows to save multiple data types handled by different {@link PersistentFileStorage},
  * ensuring that either every write happens or none happen in case of an {@link java.io.IOException}.
- * This is done through the creation of temp files that are then removed once
+ * This is done through the creation of temporary files that are atomically moved into place and cleaned up once done.
  */
 class BulkWrite {
 
@@ -37,7 +38,7 @@ class BulkWrite {
                 Path tempFile = Files.createTempFile(parentDir, "bulk-write-", ".tmp");
                 tempFiles.put(storage, tempFile);
 
-                try (OutputStream out = Files.newOutputStream(tempFile)) {
+                try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(tempFile))) {
                     storage.saveData(out);
                 }
             }
@@ -64,8 +65,8 @@ class BulkWrite {
                     Files.move(target, backupFile, StandardCopyOption.REPLACE_EXISTING);
                 }
 
-                Files.move(tempFile, target, StandardCopyOption.REPLACE_EXISTING);
                 committed.add(new CommittedEntry(target, backupFile));
+                Files.move(tempFile, target, StandardCopyOption.REPLACE_EXISTING);
             }
 
             // Clean up backups once all targets are updated.

@@ -102,7 +102,7 @@ public class ProfessorController {
     }
 
     private void configureDialogActions() {
-        // Impedisce la chiusura automatica del Dialog su errore (IU3: campi mantenuti compilati)
+        // Prevent automatic dialog close on validation/save error
         professorDialog.getSaveButton().addEventFilter(ActionEvent.ACTION, event -> {
             event.consume();
             handleSave();

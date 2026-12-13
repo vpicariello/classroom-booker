@@ -4,26 +4,41 @@ import com.github.vpicariello.model.Archive;
 import com.github.vpicariello.model.booking.ActivityType;
 import com.github.vpicariello.model.booking.Booking;
 import com.github.vpicariello.model.booking.BookingGroup;
+import com.github.vpicariello.model.booking.BookingGroupBuilder;
+import com.github.vpicariello.model.booking.BookingRequest;
+import com.github.vpicariello.model.booking.Collision;
+import com.github.vpicariello.model.booking.GroupBookingRequest;
 import com.github.vpicariello.model.booking.GroupedBooking;
+import com.github.vpicariello.model.booking.SingleBooking;
 import com.github.vpicariello.model.classroom.Classroom;
 import com.github.vpicariello.model.filter.Filter;
 import com.github.vpicariello.model.professor.Professor;
 import com.github.vpicariello.model.time.BookingHour;
+import com.github.vpicariello.model.time.BookingTime;
+import com.github.vpicariello.model.time.BookingTimeInterval;
 import com.github.vpicariello.view.booking.BookingsTable;
+import com.github.vpicariello.view.booking.ConflictsDialog;
+import com.github.vpicariello.view.booking.NewBookingDialog;
 import com.github.vpicariello.view.calendar.CalendarCell;
 import com.github.vpicariello.view.content.BookingsPane;
+import java.io.IOException;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
@@ -31,24 +46,8 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
-import javafx.scene.control.Alert;
-import javafx.util.Callback;
-import com.github.vpicariello.model.booking.BookingGroupBuilder;
-import com.github.vpicariello.model.booking.BookingRequest;
-import com.github.vpicariello.model.booking.Collision;
-import com.github.vpicariello.model.booking.GroupBookingRequest;
-import com.github.vpicariello.model.booking.SingleBooking;
-import com.github.vpicariello.model.time.BookingTime;
-import com.github.vpicariello.model.time.BookingTimeInterval;
-import com.github.vpicariello.view.booking.ConflictsDialog;
-import com.github.vpicariello.view.booking.NewBookingDialog;
-import java.io.IOException;
-import java.time.DayOfWeek;
-import java.util.Collections;
-import java.util.EnumMap;
-import java.time.format.DateTimeParseException;
-import java.util.Optional;
 import javafx.geometry.Insets;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -56,6 +55,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
+import javafx.util.Callback;
 import javafx.util.StringConverter;
 
 /**
@@ -91,6 +91,8 @@ public class BookingPaneController {
     //Guard flags avoiding recursive listener triggers while updating controls programmatically.
     private boolean updatingFilters = false;
     private boolean updatingSelection = false;
+    //Optional callback invoked when the operator clicks "Cerca aule libere" (UC11).
+    private Runnable onOpenAvailableSearch;
 
     /**
      * @brief Creates and wires the controller for the Bookings section.
@@ -622,8 +624,16 @@ public class BookingPaneController {
         }
     }
 
-    //Wires the top-bar "+ Nuova prenotazione" button and the 3 footer deletion buttons (UC12, UC13, UC17, UC18).
+    //Wires the top-bar "Cerca aule libere" and "+ Nuova prenotazione" buttons and the 3 footer deletion buttons (UC11-UC13, UC17, UC18).
     private void bindActionButtons() {
+        bookingsPane.getFindAvailableButton().setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                if (onOpenAvailableSearch != null) {
+                    onOpenAvailableSearch.run();
+                }
+            }
+        });
         bookingsPane.getCreateNewButton().setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent event) {
@@ -654,10 +664,90 @@ public class BookingPaneController {
     }
 
     /**
+     * @brief Registers a callback invoked when the operator clicks "Cerca aule
+     * libere" (UC11).
+     * @param callback Action opening the availability search dialog, or `null`
+     * to clear.
+     */
+    public void setOnOpenAvailableSearch(Runnable callback) {
+        this.onOpenAvailableSearch = callback;
+    }
+
+    /**
+     * @brief Switches to Calendar view and filters bookings for the given
+     * classroom (called by the "Mostra" action in the Classrooms section,
+     * FI4.2).
+     * @param classroom Classroom whose bookings should be displayed (ignored if
+     * `null`).
+     */
+    public void filterByClassroom(Classroom classroom) {
+        if (classroom == null) {
+            return;
+        }
+        refreshFilterDropdowns();
+        String targetLabel = findLabelByValueIgnoreCase(labelToClassroomId, classroom.getId());
+
+        //Reset other filters and select only this classroom without triggering intermediate refreshes.
+        updatingFilters = true;
+        bookingsPane.resetFilterControls();
+        if (targetLabel != null) {
+            bookingsPane.getClassroomDropdown().setValue(targetLabel);
+        }
+        updatingFilters = false;
+
+        bookingsPane.showCalendarView();
+        applyFiltersAndRefreshViews();
+    }
+
+    /**
+     * @brief Switches to Calendar view and filters bookings for the given
+     * professor (called by the "Mostra" action in the Professors section,
+     * FI4.3).
+     * @param professor Professor whose bookings should be displayed (ignored if
+     * `null`).
+     */
+    public void filterByProfessor(Professor professor) {
+        if (professor == null) {
+            return;
+        }
+        refreshFilterDropdowns();
+        String targetLabel = findLabelByValueIgnoreCase(labelToProfessorEmail, professor.getEmail());
+
+        //Reset other filters and select only this professor without triggering intermediate refreshes.
+        updatingFilters = true;
+        bookingsPane.resetFilterControls();
+        if (targetLabel != null) {
+            bookingsPane.getProfessorDropdown().setValue(targetLabel);
+        }
+        updatingFilters = false;
+
+        bookingsPane.showCalendarView();
+        applyFiltersAndRefreshViews();
+    }
+
+    /**
      * @brief Opens the modal dialog to create a new single booking or recurring
      * series (UC12, UC13).
      */
     public void openNewBookingDialog() {
+        showNewBookingDialog(null, null, null, null);
+    }
+
+    /**
+     * @brief Opens `NewBookingDialog` in single-booking mode prefilled with an
+     * available classroom, date, and time slot (UC11 -> UC12).
+     * @param classroom Classroom chosen from availability search (may be
+     * `null`).
+     * @param date Booking date to prefill (may be `null`).
+     * @param startHour Start hour to prefill (may be `null`).
+     * @param endHour End hour to prefill (may be `null`).
+     */
+    public void openNewBookingPrefilled(Classroom classroom, LocalDate date, BookingHour startHour, BookingHour endHour) {
+        showNewBookingDialog(classroom, date, startHour, endHour);
+    }
+
+    //Opens NewBookingDialog populated with active classrooms/professors and optionally prefills single-booking fields.
+    private void showNewBookingDialog(Classroom prefillClassroom, LocalDate prefillDate, BookingHour prefillStart, BookingHour prefillEnd) {
         //Collect only active classrooms and active professors (IU4, FI3.3, FI3.4).
         final Map<String, String> activeClassrooms = new HashMap<>();
         List<String> classroomLabels = collectActiveClassroomLabels(activeClassrooms);
@@ -679,6 +769,16 @@ public class BookingPaneController {
         dialog.setClassrooms(classroomLabels);
         dialog.setProfessors(professorLabels);
 
+        //Prefill single-booking fields when launched from UC11 ("Cerca aule libere" -> "Prenota").
+        if (prefillClassroom != null || prefillDate != null || prefillStart != null || prefillEnd != null) {
+            String prefillRoomLabel = (prefillClassroom == null)
+                    ? null
+                    : findLabelByValueIgnoreCase(activeClassrooms, prefillClassroom.getId());
+            String prefillStartText = (prefillStart == null) ? null : formatHour(prefillStart);
+            String prefillEndText = (prefillEnd == null) ? null : formatHour(prefillEnd);
+            dialog.prefillSingleBooking(prefillRoomLabel, prefillDate, prefillStartText, prefillEndText);
+        }
+
         //Intercept Save with an event filter so the dialog stays open if validation, conflicts, or I/O save fail (IU3).
         dialog.getSaveButton().addEventFilter(ActionEvent.ACTION, new EventHandler<ActionEvent>() {
             @Override
@@ -689,6 +789,19 @@ public class BookingPaneController {
         });
 
         dialog.showAndWait();
+    }
+
+    //Finds the dropdown label whose mapped key (classroom code or professor email) matches targetValue case-insensitively.
+    private static String findLabelByValueIgnoreCase(Map<String, String> labelToKey, String targetValue) {
+        if (targetValue == null) {
+            return null;
+        }
+        for (Map.Entry<String, String> entry : labelToKey.entrySet()) {
+            if (targetValue.equalsIgnoreCase(entry.getValue())) {
+                return entry.getKey();
+            }
+        }
+        return null;
     }
 
     //Validates common fields from NewBookingDialog and dispatches to single-booking (UC12) or series (UC13) saving.
@@ -1321,7 +1434,7 @@ public class BookingPaneController {
         });
 
         Optional<LocalDate> result = dialog.showAndWait();
-        //Return true only if the dialog produced a result (not closed externally/empty) and the user clicked "Conferma".
+        //Return the validated LocalDate if the user clicked "Continua", or null if cancelled or closed.
         return result.isPresent() ? result.get() : null;
     }
 
@@ -1337,6 +1450,7 @@ public class BookingPaneController {
         alert.getButtonTypes().setAll(cancelType, confirmType);
 
         Optional<ButtonType> result = alert.showAndWait();
+        //Return true only if the dialog produced a result (not closed externally/empty) and the user clicked "Conferma".
         return result.isPresent() && result.get() == confirmType;
     }
 

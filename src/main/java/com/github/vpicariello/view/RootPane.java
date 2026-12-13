@@ -103,7 +103,7 @@ public class RootPane extends GridPane {
 
         getChildren().remove(currentContent);
         add(content, 2, 1);
-        GridPane.setMargin(content, new Insets(12));
+        GridPane.setMargin(content, new Insets(0, 16, 16, 16));
 
         currentContent = content;
     }

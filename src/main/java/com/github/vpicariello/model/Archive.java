@@ -870,7 +870,7 @@ public class Archive {
                 }
             }
         } catch (IOException ignored) {
-            // Solo operazioni in memoria su BookingHandler/BookingGroup
+            // In-memory operations only
         }
     }
 

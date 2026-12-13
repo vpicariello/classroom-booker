@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ArchiveTest {
 
-    // Clock controllabile per simulare prenotazioni passate e future (V4, FI4.11)
+    // Controllable clock to test past and future bookings
     private static class MutableClock extends Clock {
         private Instant instant;
         private final ZoneId zone;
@@ -51,7 +51,7 @@ class ArchiveTest {
         }
     }
 
-    // Sottoclasse di test per isolare Archive dal disco e simulare errori I/O (FI5.5)
+    // Test subclass to avoid touching disk and simulate save errors
     private static class TestableArchive extends Archive {
         boolean failOnSave = false;
 
@@ -94,12 +94,12 @@ class ArchiveTest {
 
     @BeforeEach
     void setUp() {
-        // Partiamo da lunedì 7 dicembre 2026 alle 08:00
+        // Start on Monday 2026-12-07 at 08:00
         clock = new MutableClock(LocalDateTime.of(MONDAY, LocalTime.of(8, 0)));
         archive = new TestableArchive(clock);
     }
 
-    // 1. CRUD aule + rollback FI5.5 + cancellazione definitiva senza storico
+    // Classroom CRUD, rollback on save error, and permanent delete
     @Test
     void testClassroomCrudAndRollback() throws IOException {
         Classroom f01 = new Classroom("F-01", "Aula Magna", Building.F, 0, 200);
@@ -108,13 +108,13 @@ class ArchiveTest {
         assertEquals(f01, archive.getClassroom("F-01"));
         assertEquals(1, collect(archive.findClassroom("magna", null)).size());
 
-        // Rollback su addClassroom
+        // Rollback on addClassroom
         archive.failOnSave = true;
         Classroom e14 = new Classroom("E-14", "Lab SW", Building.E, 1, 60);
         assertThrows(IOException.class, () -> archive.addClassroom(e14));
         assertNull(archive.getClassroom("E-14", true));
 
-        // Rollback su updateClassroom
+        // Rollback on updateClassroom
         Classroom updated = new Classroom("F-01", "Nuovo Nome", Building.A, 3, 50);
         assertThrows(IOException.class, () -> archive.updateClassroom(updated));
         assertEquals("Aula Magna", archive.getClassroom("F-01").getName());
@@ -122,39 +122,39 @@ class ArchiveTest {
         assertEquals(0, archive.getClassroom("F-01").getFloor());
         assertEquals(200, archive.getClassroom("F-01").getCapacity());
 
-        // Update riuscito
+        // Successful update
         archive.failOnSave = false;
         archive.updateClassroom(updated);
         assertEquals("Nuovo Nome", archive.getClassroom("F-01").getName());
         assertEquals(50, archive.getClassroom("F-01").getCapacity());
 
-        // Cancellazione definitiva (nessuna prenotazione passata)
+        // Permanent delete when there are no past bookings
         assertTrue(archive.deleteClassroom("F-01"));
         assertNull(archive.getClassroom("F-01", true));
         assertFalse(archive.deleteClassroom("INESISTENTE"));
     }
 
-    // 2. Validazione email FI2.3 / FI2.4 + CRUD docenti + rollback FI5.5
+    // Professor email validation, CRUD, and rollback
     @Test
     void testProfessorEmailValidationAndRollback() throws Exception {
-        // FI2.3: sintassi errata -> INVALID_SYNTAX
+        // Invalid email syntax
         assertEmailError("senzaChiocciola", InvalidEmailFormatException.Reason.INVALID_SYNTAX);
         assertEmailError("a@b@unisa.it", InvalidEmailFormatException.Reason.INVALID_SYNTAX);
         assertEmailError("mario rossi@unisa.it", InvalidEmailFormatException.Reason.INVALID_SYNTAX);
         assertEmailError("@unisa.it", InvalidEmailFormatException.Reason.INVALID_SYNTAX);
         assertEmailError("mario@unisa", InvalidEmailFormatException.Reason.INVALID_SYNTAX);
 
-        // FI2.4: dominio diverso o sottodominio -> INVALID_DOMAIN
+        // Wrong domain or subdomain
         assertEmailError("mario@gmail.com", InvalidEmailFormatException.Reason.INVALID_DOMAIN);
         assertEmailError("mario@studenti.unisa.it", InvalidEmailFormatException.Reason.INVALID_DOMAIN);
 
-        // Dominio valido (case-insensitive)
+        // Valid domain (case-insensitive)
         Professor rossi = new Professor("m.rossi@UNISA.IT", "Mario", "Rossi");
         archive.addProfessor(rossi);
         assertNotNull(archive.getProfessor("m.rossi@unisa.it"));
         assertEquals(1, collect(archive.findProfessor("rossi")).size());
 
-        // Rollback addProfessor e updateProfessor
+        // Rollback on addProfessor and updateProfessor
         archive.failOnSave = true;
         Professor bianchi = new Professor("l.bianchi@unisa.it", "Luca", "Bianchi");
         assertThrows(IOException.class, () -> archive.addProfessor(bianchi));
@@ -165,14 +165,14 @@ class ArchiveTest {
         assertEquals("Mario", archive.getProfessor("m.rossi@unisa.it").getName());
         assertEquals("Rossi", archive.getProfessor("m.rossi@unisa.it").getSurname());
 
-        // Update riuscito
+        // Successful update
         archive.failOnSave = false;
         archive.updateProfessor(rossiUpdated);
         assertEquals("Marco", archive.getProfessor("m.rossi@unisa.it").getName());
         assertEquals("Verdi", archive.getProfessor("m.rossi@unisa.it").getSurname());
     }
 
-    // 3. Configurazione dominio email (UC20, FI5.7) + rollback FI5.5
+    // Email domain settings and rollback
     @Test
     void testEmailDomainSettingsAndRollback() throws Exception {
         assertEquals("unisa.it", archive.getEmailDomain());
@@ -181,12 +181,12 @@ class ArchiveTest {
         assertThrows(IllegalArgumentException.class, () -> archive.setEmailDomain(null));
         assertThrows(IllegalArgumentException.class, () -> archive.setEmailDomain("invalido"));
 
-        // Rollback cambio dominio
+        // Rollback on domain change
         archive.failOnSave = true;
         assertThrows(IOException.class, () -> archive.setEmailDomain("unibo.it"));
         assertEquals("unisa.it", archive.getEmailDomain());
 
-        // Cambio dominio riuscito: vale solo per nuovi docenti
+        // Domain change applies only to new professors
         archive.failOnSave = false;
         archive.addProfessor(new Professor("old@unisa.it", "Vecchio", "Docente"));
         archive.setEmailDomain("unibo.it");
@@ -198,7 +198,7 @@ class ArchiveTest {
         assertNotNull(archive.getProfessor("new@unibo.it"));
     }
 
-    // 4. Prenotazioni singole, serie ricorrenti, conflitti, alternative e rollback
+    // Single and recurring bookings, conflicts, alternatives, and rollback
     @Test
     void testSingleAndGroupBookingsAndRollback() throws Exception {
         archive.addClassroom(new Classroom("F-01", "Aula Magna", Building.F, 0, 200));
@@ -210,14 +210,14 @@ class ArchiveTest {
                 "Lezione IDS", ActivityType.LESSON
         );
 
-        // Rollback su apply() di prenotazione singola
+        // Rollback on single booking apply
         archive.failOnSave = true;
         BookingRequest reqFail = archive.requestBooking(b1);
         assertTrue(reqFail.success());
         assertThrows(IOException.class, reqFail::apply);
         assertEquals(0, collect(archive.findBookings(null)).size());
 
-        // Inserimento riuscito + conflitto + findAlternatives
+        // Successful booking, conflict, and alternatives
         archive.failOnSave = false;
         BookingRequest reqOk = archive.requestBooking(b1);
         assertTrue(reqOk.success());
@@ -235,7 +235,7 @@ class ArchiveTest {
         assertFalse(conflict.success());
         assertTrue(archive.findAlternatives(conflict).isEmpty());
 
-        // Rollback su removeBooking, poi rimozione riuscita
+        // Rollback on removeBooking, then successful removal
         archive.failOnSave = true;
         assertThrows(IOException.class, () -> archive.removeBooking(b1));
         assertEquals(1, collect(archive.findBookings(null)).size());
@@ -244,7 +244,7 @@ class ArchiveTest {
         archive.removeBooking(b1);
         assertEquals(0, collect(archive.findBookings(null)).size());
 
-        // Serie ricorrente (2 occorrenze: lunedì e giovedì 14:00-16:00)
+        // Recurring series (2 Mondays, 14:00-16:00)
         Map<DayOfWeek, BookingTimeInterval> schedule = new EnumMap<>(DayOfWeek.class);
         BookingTimeInterval slot = new BookingTimeInterval(
                 new BookingTime(MONDAY, BookingHour.fromTime(14, 0)),
@@ -265,7 +265,7 @@ class ArchiveTest {
         groupReq.apply();
         assertEquals(2, collect(archive.findBookings(null)).size());
 
-        // Avanziamo a martedì: solo giovedì è futura -> removeFutureBookings lascia lunedì!
+        // Move to Tuesday: only the second Monday is in the future
         clock.setTime(LocalDateTime.of(TUESDAY, LocalTime.of(12, 0)));
         archive.removeFutureBookings(group);
         assertEquals(1, collect(archive.findBookings(null)).size());
@@ -274,7 +274,7 @@ class ArchiveTest {
         assertEquals(0, collect(archive.findBookings(null)).size());
     }
 
-    // 5. Ricerca aule disponibili (UC11, FI3.1, FI3.2)
+    // Finding available classrooms
     @Test
     void testFindAvailableClassrooms() throws Exception {
         archive.addClassroom(new Classroom("F-01", "Aula F", Building.F, 0, 200));
@@ -282,7 +282,7 @@ class ArchiveTest {
         archive.addClassroom(new Classroom("A-01", "Aula A", Building.A, 0, 20));
         archive.addProfessor(new Professor("m.rossi@unisa.it", "Mario", "Rossi"));
 
-        // Occupiamo F-01 giovedì 9:00-11:00
+        // Book F-01 on Thursday 9:00-11:00
         Booking b = new SingleBooking(
                 "F-01", "m.rossi@unisa.it", THURSDAY,
                 BookingHour.fromTime(9, 0), BookingHour.fromTime(11, 0),
@@ -295,29 +295,29 @@ class ArchiveTest {
                 new BookingTime(THURSDAY, BookingHour.fromTime(10, 30))
         );
 
-        // Senza capienza minima: A-01 e E-14 in ordine di codice (F-01 è occupata)
+        // No minimum capacity: A-01 and E-14 sorted by code
         List<Classroom> free = archive.findAvailableClassrooms(query, null);
         assertEquals(2, free.size());
         assertEquals("A-01", free.get(0).getId());
         assertEquals("E-14", free.get(1).getId());
 
-        // Con capienza minima 50: solo E-14
+        // Minimum capacity 50: only E-14
         List<Classroom> freeBig = archive.findAvailableClassrooms(query, 50);
         assertEquals(1, freeBig.size());
         assertEquals("E-14", freeBig.get(0).getId());
 
-        // Capienza non valida
+        // Invalid capacity
         assertThrows(IllegalArgumentException.class, () -> archive.findAvailableClassrooms(query, 0));
         assertThrows(IllegalArgumentException.class, () -> archive.findAvailableClassrooms(query, -10));
     }
 
-    // 6. Cancellazione aula con storico (FI4.11) + rollback multi-file (FI5.5)
+    // Delete classroom with past/future bookings and rollback
     @Test
     void testDeleteClassroomWithPastAndFutureBookingsAndRollback() throws Exception {
         archive.addClassroom(new Classroom("F-01", "Aula Magna", Building.F, 0, 200));
         archive.addProfessor(new Professor("m.rossi@unisa.it", "Mario", "Rossi"));
 
-        // Alle 08:00 di lunedì inseriamo una prenotazione lunedì 09:00-11:00 e una giovedì 09:00-11:00
+        // Add a Monday booking and a Thursday booking
         archive.requestBooking(new SingleBooking(
                 "F-01", "m.rossi@unisa.it", MONDAY,
                 BookingHour.fromTime(9, 0), BookingHour.fromTime(11, 0),
@@ -329,17 +329,17 @@ class ArchiveTest {
                 "Futura", ActivityType.LESSON
         )).apply();
 
-        // Avanziamo a martedì: ora lunedì è PASSATA, giovedì è FUTURA
+        // Move to Tuesday: Monday is now past, Thursday is future
         clock.setTime(LocalDateTime.of(TUESDAY, LocalTime.of(12, 0)));
         assertEquals(1, archive.countFutureBookingsForClassroom("F-01"));
 
-        // Rollback su errore salvataggio: aula resta attiva e prenotazione futura ripristinata!
+        // Rollback on save error keeps classroom active and restores future booking
         archive.failOnSave = true;
         assertThrows(IOException.class, () -> archive.deleteClassroom("F-01"));
         assertNotNull(archive.getClassroom("F-01"));
         assertEquals(1, archive.countFutureBookingsForClassroom("F-01"));
 
-        // Cancellazione riuscita: logica (FI4.11), futura eliminata, passata conservata
+        // Logical delete removes future booking and keeps past one
         archive.failOnSave = false;
         assertTrue(archive.deleteClassroom("F-01"));
         assertNull(archive.getClassroom("F-01"));
@@ -349,7 +349,7 @@ class ArchiveTest {
         assertEquals(1, collect(archive.findBookings(null)).size());
     }
 
-    // 7. Cancellazione docente con storico (FI4.11) + rollback multi-file (FI5.5)
+    // Delete professor with past/future bookings and rollback
     @Test
     void testDeleteProfessorWithPastAndFutureBookingsAndRollback() throws Exception {
         archive.addClassroom(new Classroom("F-01", "Aula Magna", Building.F, 0, 200));
@@ -375,7 +375,7 @@ class ArchiveTest {
         assertNotNull(archive.getProfessor("m.rossi@unisa.it"));
         assertEquals(1, archive.countFutureBookingsForProfessor("m.rossi@unisa.it"));
 
-        // Cancellazione logica riuscita
+        // Logical delete
         archive.failOnSave = false;
         assertTrue(archive.deleteProfessor("m.rossi@unisa.it"));
         assertNull(archive.getProfessor("m.rossi@unisa.it"));
@@ -385,7 +385,7 @@ class ArchiveTest {
         assertEquals(1, collect(archive.findBookings(null)).size());
     }
 
-    // 8. Argomenti null -> IllegalArgumentException (convenzione di team)
+    // Null arguments throw IllegalArgumentException
     @Test
     void testNullArgumentsThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> new Archive(null));

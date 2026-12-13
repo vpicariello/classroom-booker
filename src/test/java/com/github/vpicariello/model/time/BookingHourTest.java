@@ -83,7 +83,7 @@ class BookingHourTest {
         assertTrue(h1200.isAfter(h930));
         assertFalse(h930.isAfter(h930));
 
-        // isBetween include gli estremi
+        // Bounds are inclusive
         assertTrue(h800.isBetween(h800, h1200));
         assertTrue(h930.isBetween(h800, h1200));
         assertTrue(h1200.isBetween(h800, h1200));

@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BookingTimeTest {
 
-    // 1. Costruttore e getter (valido + null)
+    // Constructor and getters
     @Test
     void testConstructorAndGetters() {
         LocalDate date = LocalDate.of(2026, 12, 10);
@@ -21,7 +21,7 @@ class BookingTimeTest {
         assertThrows(NullPointerException.class, () -> new BookingTime(date, null));
     }
 
-    // 2. Ordinamento: prima conta la data, poi l'ora (anche se l'ora del giorno prima è più tarda!)
+    // Date takes priority over hour when comparing
     @Test
     void testCompareToIsBeforeIsAfter() {
         LocalDate dec10 = LocalDate.of(2026, 12, 10);
@@ -31,16 +31,16 @@ class BookingTimeTest {
         BookingTime dec10Evening = new BookingTime(dec10, BookingHour.fromTime(18, 0));
         BookingTime dec11Morning = new BookingTime(dec11, BookingHour.fromTime(8, 0));
 
-        // Stessa data, ore diverse
+        // Same date, different hours
         assertTrue(dec10Morning.isBefore(dec10Evening));
         assertTrue(dec10Evening.isAfter(dec10Morning));
 
-        // Date diverse: 10 dic alle 18:00 viene PRIMA dell'11 dic alle 8:00
+        // Different dates
         assertTrue(dec10Evening.isBefore(dec11Morning));
         assertTrue(dec11Morning.isAfter(dec10Evening));
         assertTrue(dec10Evening.compareTo(dec11Morning) < 0);
 
-        // Uguali
+        // Equal times
         BookingTime same = new BookingTime(dec10, BookingHour.fromTime(9, 0));
         assertEquals(0, dec10Morning.compareTo(same));
         assertFalse(dec10Morning.isBefore(same));
@@ -52,7 +52,7 @@ class BookingTimeTest {
         assertThrows(IllegalArgumentException.class, () -> dec10Morning.isAfter(null));
     }
 
-    // 3. Entrambi gli overload di isBetween (estremi inclusi, fuori, data diversa, null)
+    // Both isBetween overloads
     @Test
     void testIsBetween() {
         LocalDate dec10 = LocalDate.of(2026, 12, 10);
@@ -66,7 +66,7 @@ class BookingTimeTest {
         BookingTime tMid = new BookingTime(dec10, h1000);
         BookingTime tEnd = new BookingTime(dec10, h1200);
 
-        // Primo overload: isBetween(BookingTime, BookingTime)
+        // isBetween(BookingTime, BookingTime)
         assertTrue(tStart.isBetween(tStart, tEnd));
         assertTrue(tMid.isBetween(tStart, tEnd));
         assertTrue(tEnd.isBetween(tStart, tEnd));
@@ -74,18 +74,18 @@ class BookingTimeTest {
         assertThrows(IllegalArgumentException.class, () -> tMid.isBetween(null, tEnd));
         assertThrows(IllegalArgumentException.class, () -> tMid.isBetween(tStart, null));
 
-        // Secondo overload: isBetween(LocalDate, BookingHour, BookingHour)
+        // isBetween(LocalDate, BookingHour, BookingHour)
         assertTrue(tMid.isBetween(dec10, h800, h1200));
         assertTrue(tStart.isBetween(dec10, h800, h1200));
         assertFalse(tStart.isBetween(dec10, h1000, h1200));
-        assertFalse(tMid.isBetween(dec11, h800, h1200)); // data diversa!
+        assertFalse(tMid.isBetween(dec11, h800, h1200)); // different date
 
         assertThrows(IllegalArgumentException.class, () -> tMid.isBetween(null, h800, h1200));
         assertThrows(IllegalArgumentException.class, () -> tMid.isBetween(dec10, null, h1200));
         assertThrows(IllegalArgumentException.class, () -> tMid.isBetween(dec10, h800, null));
     }
 
-    // 4. equals, hashCode e toString
+    // equals, hashCode and toString
     @Test
     void testEqualsHashCodeToString() {
         LocalDate dec10 = LocalDate.of(2026, 12, 10);

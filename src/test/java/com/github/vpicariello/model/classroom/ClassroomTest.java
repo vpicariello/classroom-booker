@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ClassroomTest {
 
-    // 1. Costruttori validi (5 e 6 parametri), lunghezze limite id (1 e 20) e piano negativo (FI1.5)
+    // Valid constructors and getters
     @Test
     void testValidConstructorsAndGetters() {
         Classroom c = new Classroom("F-01", "Aula Magna", Building.F, 0, 220);
@@ -17,39 +17,39 @@ class ClassroomTest {
         assertEquals(220, c.getCapacity());
         assertFalse(c.isDeleted());
 
-        // Costruttore deserializzazione con deleted = true e piano negativo
+        // Constructor with deleted flag and negative floor
         Classroom deleted = new Classroom("A", "Seminterrato", Building.A, -1, 1, true);
         assertEquals(-1, deleted.getFloor());
         assertTrue(deleted.isDeleted());
 
-        // Codice esatto di 20 caratteri (estremo superiore FI1.3)
+        // Max allowed id length (20 chars)
         Classroom maxId = new Classroom("LAB-INF-012345678901", "Lab", Building.E, 2, 40);
         assertEquals("LAB-INF-012345678901", maxId.getId());
     }
 
-    // 2. Validazione formato codice aula (FI1.3)
+    // Invalid classroom id format
     @Test
     void testInvalidIdValidation() {
         assertThrows(IllegalArgumentException.class, () -> new Classroom(null, "Aula", Building.A, 1, 30));
         assertThrows(IllegalArgumentException.class, () -> new Classroom("", "Aula", Building.A, 1, 30));
         assertThrows(IllegalArgumentException.class, () -> new Classroom("   ", "Aula", Building.A, 1, 30));
-        assertThrows(IllegalArgumentException.class, () -> new Classroom("F 01", "Aula", Building.A, 1, 30));   // spazio
+        assertThrows(IllegalArgumentException.class, () -> new Classroom("F 01", "Aula", Building.A, 1, 30));   // space
         assertThrows(IllegalArgumentException.class, () -> new Classroom("F_01", "Aula", Building.A, 1, 30));   // underscore
-        assertThrows(IllegalArgumentException.class, () -> new Classroom("F.01", "Aula", Building.A, 1, 30));   // punto
-        assertThrows(IllegalArgumentException.class, () -> new Classroom("123456789012345678901", "Aula", Building.A, 1, 30)); // 21 caratteri
+        assertThrows(IllegalArgumentException.class, () -> new Classroom("F.01", "Aula", Building.A, 1, 30));   // dot
+        assertThrows(IllegalArgumentException.class, () -> new Classroom("123456789012345678901", "Aula", Building.A, 1, 30)); // 21 chars
     }
 
-    // 3. Validazione nome, edificio, capienza (FI1.4) e setter (FI1.5)
+    // Invalid fields and setters
     @Test
     void testInvalidFieldsAndSetters() {
-        // Errori nel costruttore
+        // Invalid constructor arguments
         assertThrows(IllegalArgumentException.class, () -> new Classroom("F-01", null, Building.F, 0, 50));
         assertThrows(IllegalArgumentException.class, () -> new Classroom("F-01", "   ", Building.F, 0, 50));
         assertThrows(IllegalArgumentException.class, () -> new Classroom("F-01", "Aula", null, 0, 50));
         assertThrows(IllegalArgumentException.class, () -> new Classroom("F-01", "Aula", Building.F, 0, 0));
         assertThrows(IllegalArgumentException.class, () -> new Classroom("F-01", "Aula", Building.F, 0, -10));
 
-        // Setter validi e invalidi
+        // Valid and invalid setters
         Classroom c = new Classroom("F-01", "Aula 1", Building.F, 1, 50);
 
         c.setName("Aula 2");
@@ -69,7 +69,7 @@ class ClassroomTest {
         assertThrows(IllegalArgumentException.class, () -> c.setCapacity(-5));
     }
 
-    // 4. Cancellazione logica e ripristino (FI4.11)
+    // Logical deletion and restore
     @Test
     void testLogicalDeletion() {
         Classroom c = new Classroom("E-14", "Lab SW", Building.E, 1, 60);
@@ -82,7 +82,7 @@ class ClassroomTest {
         assertFalse(c.isDeleted());
     }
 
-    // 5. Ordinamento e uguaglianza case-insensitive su id (FI1.2, FI1.10)
+    // Case-insensitive ordering and equality by id
     @Test
     void testCompareToEqualsHashCode() {
         Classroom a = new Classroom("a-01", "Aula A", Building.A, 0, 30);
@@ -90,13 +90,13 @@ class ClassroomTest {
         Classroom fUpper = new Classroom("F-01", "Aula F1", Building.F, 0, 100);
         Classroom fLower = new Classroom("f-01", "Altro nome", Building.C, 2, 50);
 
-        // compareTo case-insensitive
+        // Case-insensitive compareTo
         assertTrue(a.compareTo(b) < 0);
         assertTrue(b.compareTo(a) > 0);
         assertEquals(0, fUpper.compareTo(fLower));
         assertThrows(NullPointerException.class, () -> a.compareTo(null));
 
-        // equals e hashCode case-insensitive su id
+        // Case-insensitive equals and hashCode
         assertEquals(fUpper, fLower);
         assertEquals(fUpper.hashCode(), fLower.hashCode());
         assertNotEquals(a, b);

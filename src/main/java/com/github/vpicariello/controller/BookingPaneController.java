@@ -33,6 +33,19 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.control.Alert;
 import javafx.util.Callback;
+import com.github.vpicariello.model.booking.BookingGroupBuilder;
+import com.github.vpicariello.model.booking.BookingRequest;
+import com.github.vpicariello.model.booking.Collision;
+import com.github.vpicariello.model.booking.GroupBookingRequest;
+import com.github.vpicariello.model.booking.SingleBooking;
+import com.github.vpicariello.model.time.BookingTime;
+import com.github.vpicariello.model.time.BookingTimeInterval;
+import com.github.vpicariello.view.booking.ConflictsDialog;
+import com.github.vpicariello.view.booking.NewBookingDialog;
+import java.io.IOException;
+import java.time.DayOfWeek;
+import java.util.Collections;
+import java.util.EnumMap;
 
 /**
  * @brief Controller for the Bookings section (UC11-UC18, FI3.3-FI3.20,
@@ -100,6 +113,7 @@ public class BookingPaneController {
         bindCalendarCallbacks();
         bindTableSelection();
         bindFilterControls();
+        bindActionButtons();
 
         refresh();
     }
@@ -595,6 +609,395 @@ public class BookingPaneController {
             default:
                 return null;
         }
+    }
+
+    //Wires action buttons ("+ Nuova prenotazione", "Cerca aule libere", and footer delete buttons).
+    private void bindActionButtons() {
+        bookingsPane.getCreateNewButton().setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                openNewBookingDialog();
+            }
+        });
+    }
+
+    /**
+     * @brief Opens the modal dialog to create a new single booking or recurring
+     * series (UC12, UC13).
+     */
+    public void openNewBookingDialog() {
+        //Collect only active classrooms and active professors (IU4, FI3.3, FI3.4).
+        final Map<String, String> activeClassrooms = new HashMap<>();
+        List<String> classroomLabels = collectActiveClassroomLabels(activeClassrooms);
+
+        final Map<String, String> activeProfessors = new HashMap<>();
+        List<String> professorLabels = collectActiveProfessorLabels(activeProfessors);
+
+        //Enforce UC12/UC13 precondition: at least one active classroom and one active professor must exist.
+        if (classroomLabels.isEmpty() || professorLabels.isEmpty()) {
+            showErrorAlert(
+                    "Impossibile creare una prenotazione",
+                    "Dati mancanti in archivio.",
+                    "Per inserire una prenotazione devono esistere almeno un'aula attiva e un docente attivo."
+            );
+            return;
+        }
+
+        final NewBookingDialog dialog = new NewBookingDialog();
+        dialog.setClassrooms(classroomLabels);
+        dialog.setProfessors(professorLabels);
+
+        //Intercept Save with an event filter so the dialog stays open if validation, conflicts, or I/O save fail (IU3).
+        dialog.getSaveButton().addEventFilter(ActionEvent.ACTION, new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                event.consume();
+                handleSaveBooking(dialog, activeClassrooms, activeProfessors);
+            }
+        });
+
+        dialog.showAndWait();
+    }
+
+    //Validates common fields from NewBookingDialog and dispatches to single-booking (UC12) or series (UC13) saving.
+    private void handleSaveBooking(NewBookingDialog dialog, Map<String, String> activeClassrooms, Map<String, String> activeProfessors) {
+        dialog.clearError();
+
+        //Validate required common fields (ED1.3, ED1.5, IU3, IU4).
+        String classroomLabel = dialog.getSelectedClassroom();
+        String classroomId = (classroomLabel == null) ? null : activeClassrooms.get(classroomLabel);
+        if (classroomId == null) {
+            dialog.showError("Seleziona un'aula attiva.");
+            return;
+        }
+
+        String professorLabel = dialog.getSelectedProfessor();
+        String professorEmail = (professorLabel == null) ? null : activeProfessors.get(professorLabel);
+        if (professorEmail == null) {
+            dialog.showError("Seleziona un docente attivo.");
+            return;
+        }
+
+        ActivityType activityType = parseActivityType(dialog.getSelectedActivityType());
+        if (activityType == null) {
+            dialog.showError("Seleziona un tipo di attività valido.");
+            return;
+        }
+
+        String description = dialog.getDescription();
+        if (description.isEmpty()) {
+            dialog.showError("Inserisci la denominazione dell'attività.");
+            return;
+        }
+
+        if (dialog.isRecurringMode()) {
+            handleSaveSeriesBooking(dialog, classroomId, professorEmail, activityType, description);
+        } else {
+            handleSaveSingleBooking(dialog, classroomId, professorEmail, activityType, description);
+        }
+    }
+
+    //Validates, checks conflicts, and saves a single booking (UC12, UC14, FI3.3, FI3.6-FI3.9, FI3.11-FI3.13, FI5.2, FI5.5).
+    private void handleSaveSingleBooking(NewBookingDialog dialog, String classroomId, String professorEmail, ActivityType activityType, String description) {
+        LocalDate date = dialog.getSingleDate();
+        if (date == null) {
+            dialog.showError("Inserisci una data valida nel formato gg/mm/aaaa.");
+            return;
+        }
+        //Enforce weekday constraint Monday-Friday (FI3.9).
+        if (date.getDayOfWeek() == DayOfWeek.SATURDAY || date.getDayOfWeek() == DayOfWeek.SUNDAY) {
+            dialog.showError("Le prenotazioni sono consentite solo dal lunedì al venerdì.");
+            return;
+        }
+
+        BookingHour startHour = parseBookingHour(dialog.getSingleStartHour());
+        BookingHour endHour = parseBookingHour(dialog.getSingleEndHour());
+        if (startHour == null || endHour == null) {
+            dialog.showError("Seleziona orari validi tra le 08:00 e le 20:00 (multipli di 15 minuti).");
+            return;
+        }
+        //End time must be strictly after start time (FI3.6).
+        if (!startHour.isBefore(endHour)) {
+            dialog.showError("L'ora di fine deve essere successiva all'ora di inizio.");
+            return;
+        }
+
+        SingleBooking booking = new SingleBooking(classroomId, professorEmail, date, startHour, endHour, description, activityType);
+
+        //Reject bookings starting at or before the current instant (FI3.7).
+        if (!isFuture(booking)) {
+            dialog.showError("Non è possibile inserire una prenotazione in una data o fascia oraria già iniziata o passata.");
+            return;
+        }
+
+        //Check classroom and professor overlaps without modifying Archive yet (UC14).
+        BookingRequest request = archive.requestBooking(booking);
+        if (!request.success()) {
+            showConflictsDialog(Collections.singletonList(request), false);
+            return;
+        }
+
+        //Apply and persist automatically; Archive rolls back in memory on IOException (FI5.2, FI5.5).
+        try {
+            request.apply();
+            dialog.closeDialog();
+            selectedBooking = booking;
+            refresh();
+            YearMonth targetMonth = YearMonth.from(date);
+            if (!targetMonth.equals(bookingsPane.getCalendar().currentMonthProperty().get())) {
+                bookingsPane.getCalendar().currentMonthProperty().set(targetMonth);
+            }
+        } catch (IOException ex) {
+            dialog.showError("Errore di salvataggio su file: la prenotazione è stata annullata (" + safeErrorMessage(ex) + ").");
+        }
+    }
+
+    //Validates, builds via BookingGroupBuilder, checks all occurrences for conflicts, and saves a recurring series (UC13, UC14, FI3.4-FI3.14, FI5.2, FI5.5).
+    private void handleSaveSeriesBooking(NewBookingDialog dialog, String classroomId, String professorEmail, ActivityType activityType, String description) {
+        LocalDate startDate = dialog.getSeriesStartDate();
+        LocalDate endDate = dialog.getSeriesEndDate();
+        if (startDate == null || endDate == null) {
+            dialog.showError("Inserisci sia la data di inizio che la data di fine serie (gg/mm/aaaa).");
+            return;
+        }
+        if (endDate.isBefore(startDate)) {
+            dialog.showError("La data di fine serie non può precedere la data di inizio.");
+            return;
+        }
+
+        Set<DayOfWeek> weekdays = dialog.getSelectedWeekdays();
+        if (weekdays.isEmpty()) {
+            dialog.showError("Seleziona almeno un giorno della settimana (Lun-Ven).");
+            return;
+        }
+
+        //BookingTimeInterval requires a weekday date, so we use a fixed placeholder week starting on Monday 2026-01-05 (Mon-Fri);
+        //these placeholder dates are ignored by BookingGroupBuilder.build(), which only reads the start/end hours and uses [startDate, endDate] for real occurrences.
+        Map<DayOfWeek, BookingTimeInterval> schedule = new EnumMap<>(DayOfWeek.class);
+        LocalDate referenceMonday = LocalDate.of(2026, 1, 5);
+        for (DayOfWeek day : weekdays) {
+            BookingHour startHour = parseBookingHour(dialog.getStartHourFor(day));
+            BookingHour endHour = parseBookingHour(dialog.getEndHourFor(day));
+            if (startHour == null || endHour == null) {
+                dialog.showError("Seleziona orari validi (08:00-20:00, passi di 15 min) per " + formatWeekdayItalian(day) + ".");
+                return;
+            }
+            if (!startHour.isBefore(endHour)) {
+                dialog.showError("Per " + formatWeekdayItalian(day) + " l'ora di fine deve essere successiva all'ora di inizio.");
+                return;
+            }
+            LocalDate refDay = referenceMonday.with(day);
+            schedule.put(day, new BookingTimeInterval(new BookingTime(refDay, startHour), new BookingTime(refDay, endHour)));
+        }
+
+        //Delegate occurrence generation and minimum-2-occurrences check (FI3.5, FI3.10) to BookingGroupBuilder.
+        BookingGroup group;
+        try {
+            group = new BookingGroupBuilder().setClassroom(classroomId).setProfessor(professorEmail).setActivity(activityType, description).setPeriod(startDate, endDate).setRecurrence(schedule).build();
+        } catch (IllegalArgumentException ex) {
+            //Triggered mainly by FI3.10 when a selected weekday occurs fewer than twice in [startDate, endDate].
+            dialog.showError("Ogni giorno selezionato deve ripetersi almeno due volte nel periodo indicato. Per una prenotazione isolata usa la modalità Singola.");
+            return;
+        }
+
+        //Verify that every generated occurrence starts strictly after the current instant (FI3.7).
+        Booking firstOccurrence = null;
+        for (Booking occurrence : group.getBookings()) {
+            if (firstOccurrence == null) {
+                firstOccurrence = occurrence;
+            }
+            if (!isFuture(occurrence)) {
+                dialog.showError("Almeno un'occorrenza della serie ("
+                        + DATE_FORMATTER.format(occurrence.getDate()) + " " + formatHour(occurrence.getStart().getHour())
+                        + ") inizia prima dell'istante corrente.");
+                return;
+            }
+        }
+
+        //Validate all occurrences atomically without mutating Archive (UC14, FI3.14).
+        GroupBookingRequest groupRequest = archive.requestBooking(group);
+        if (!groupRequest.success()) {
+            showConflictsDialog(groupRequest.getFailedRequests(), true);
+            return;
+        }
+
+        //Apply and persist the entire series atomically; Archive rolls back on IOException (FI5.2, FI5.5).
+        try {
+            groupRequest.apply();
+            dialog.closeDialog();
+            selectedBooking = firstOccurrence;
+            refresh();
+            if (firstOccurrence != null) {
+                YearMonth targetMonth = YearMonth.from(firstOccurrence.getDate());
+                if (!targetMonth.equals(bookingsPane.getCalendar().currentMonthProperty().get())) {
+                    bookingsPane.getCalendar().currentMonthProperty().set(targetMonth);
+                }
+            }
+        } catch (IOException ex) {
+            dialog.showError("Errore di salvataggio su file: la serie è stata annullata (" + safeErrorMessage(ex) + ").");
+        }
+    }
+
+    //Displays ConflictsDialog listing every conflicting occurrence, its classroom/professor overlap details (FI3.13), and alternative status.
+    private void showConflictsDialog(List<BookingRequest> failedRequests, boolean isSeries) {
+        ConflictsDialog conflictsDialog = new ConflictsDialog();
+        if (isSeries) {
+            conflictsDialog.setSummary("Impossibile registrare la serie: rilevate "
+                    + failedRequests.size() + " occorrenze in conflitto (nessuna occorrenza salvata).");
+        } else {
+            conflictsDialog.setSummary("Impossibile registrare la prenotazione: rilevato un conflitto con prenotazioni esistenti.");
+        }
+
+        List<ConflictsDialog.ConflictRow> rows = new ArrayList<>(failedRequests.size());
+        for (BookingRequest failed : failedRequests) {
+            Booking requested = failed.getAddedBooking();
+            String occurrenceText = DATE_FORMATTER.format(requested.getDate())
+                    + " " + formatTimeRange(requested)
+                    + " - Aula " + requested.getClassroomId();
+            String conflictText = formatConflictDetails(failed);
+            //Alternative proposals for recurring series are a SHOULD requirement (UC15, FI3.15-FI3.20) not currently enabled (Archive uses NoOpAlternativeFinder).
+            String alternativeText = isSeries
+                    ? "Nessuna alternativa disponibile"
+                    : "Non applicabile (prenotazione singola)";
+            rows.add(new ConflictsDialog.ConflictRow(occurrenceText, conflictText, alternativeText));
+        }
+
+        conflictsDialog.setConflicts(rows);
+        conflictsDialog.setAcceptEnabled(false);
+        conflictsDialog.showAndWait();
+    }
+
+    //Formats classroom and/or professor collision details for a failed BookingRequest (FI3.11-FI3.13).
+    private String formatConflictDetails(BookingRequest failed) {
+        Booking requested = failed.getAddedBooking();
+        StringBuilder sb = new StringBuilder();
+
+        Collision classroomCol = failed.getClassroomCollision();
+        if (classroomCol != null) {
+            sb.append("Conflitto aula: ").append(formatOverlappingBookings(requested, classroomCol));
+        }
+
+        Collision professorCol = failed.getProfessorCollision();
+        if (professorCol != null) {
+            if (sb.length() > 0) {
+                sb.append("\n");
+            }
+            sb.append("Conflitto docente: ").append(formatOverlappingBookings(requested, professorCol));
+        }
+
+        return sb.toString();
+    }
+
+    //Describes the existing booking(s) inside a Collision that strictly overlap with the requested booking (FI3.13).
+    private String formatOverlappingBookings(Booking requested, Collision collision) {
+        List<String> descriptions = new ArrayList<>();
+        Booking before = collision.getBefore();
+        Booking after = collision.getAfter();
+
+        if (before != null && requested.overlaps(before)) {
+            descriptions.add(describeExistingBooking(before));
+        }
+        if (after != null && requested.overlaps(after) && !after.equals(before)) {
+            descriptions.add(describeExistingBooking(after));
+        }
+        //Fallback in case neither matched overlaps() check explicitly.
+        if (descriptions.isEmpty()) {
+            if (before != null) {
+                descriptions.add(describeExistingBooking(before));
+            }
+            if (after != null && !after.equals(before)) {
+                descriptions.add(describeExistingBooking(after));
+            }
+        }
+        //Join all overlapping booking descriptions with "; " (returns the single entry unchanged if only one overlaps, or both separated by "; ").
+        return String.join("; ", descriptions);
+    }
+
+    //Builds a compact Italian description of an existing conflicting booking (time, room, professor, activity).
+    private String describeExistingBooking(Booking existing) {
+        return formatTimeRange(existing)
+                + " Aula " + existing.getClassroomId()
+                + " (" + formatProfessorForBooking(existing)
+                + " - " + formatActivityType(existing.getActivityType())
+                + ": " + existing.getDescription() + ")";
+    }
+
+    //Collects only active classrooms sorted by code (FI1.10) into labels and populates label -> classroomId map (IU4).
+    private List<String> collectActiveClassroomLabels(Map<String, String> targetMap) {
+        Set<Classroom> active = new TreeSet<>();
+        Iterator<Classroom> it = archive.findClassroom("", null);
+        while (it.hasNext()) {
+            active.add(it.next());
+        }
+        List<String> labels = new ArrayList<>(active.size());
+        for (Classroom c : active) {
+            String label = formatClassroomLabel(c);
+            targetMap.put(label, c.getId());
+            labels.add(label);
+        }
+        return labels;
+    }
+
+    //Collects only active professors sorted by surname/name (FI2.9) into labels and populates label -> email map (IU4).
+    private List<String> collectActiveProfessorLabels(Map<String, String> targetMap) {
+        Set<Professor> active = new TreeSet<>();
+        Iterator<Professor> it = archive.findProfessor("");
+        while (it.hasNext()) {
+            active.add(it.next());
+        }
+        List<String> labels = new ArrayList<>(active.size());
+        for (Professor p : active) {
+            String label = formatProfessorLabel(p);
+            targetMap.put(label, p.getEmail());
+            labels.add(label);
+        }
+        return labels;
+    }
+
+    //Converts an "HH:MM" time string from NewBookingDialog (e.g., "09:00") into a BookingHour.
+    //Uses BookingHour.fromTime(hour, minute) instead of BookingHour.fromString(), because fromString() rejects leading zeros ("08:00", "09:00").
+    private static BookingHour parseBookingHour(String text) {
+        if (text == null) {
+            return null;
+        }
+        String[] parts = text.trim().split(":");
+        if (parts.length != 2) {
+            return null;
+        }
+        try {
+            int hour = Integer.parseInt(parts[0]);
+            int minute = Integer.parseInt(parts[1]);
+            return BookingHour.fromTime(hour, minute);
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
+    //Translates a weekday enum to its Italian name for inline validation errors (NF1).
+    private static String formatWeekdayItalian(DayOfWeek day) {
+        switch (day) {
+            case MONDAY:
+                return "Lunedì";
+            case TUESDAY:
+                return "Martedì";
+            case WEDNESDAY:
+                return "Mercoledì";
+            case THURSDAY:
+                return "Giovedì";
+            case FRIDAY:
+                return "Venerdì";
+            case SATURDAY:
+                return "Sabato";
+            case SUNDAY:
+            default:
+                return "Domenica";
+        }
+    }
+
+    //Returns a non-empty error detail string from an exception for Italian alert/error messages.
+    private static String safeErrorMessage(Exception ex) {
+        String msg = (ex == null) ? null : ex.getMessage();
+        return (msg == null || msg.trim().isEmpty()) ? "errore imprevisto" : msg;
     }
 
     //Displays a blocking Italian error dialog for invalid ranges or I/O failures (IU3, FI5.5, NF1).

@@ -155,7 +155,6 @@ public class ProfessorRegistry {
      * @return `true` if removed or marked deleted, `false` if not found (or
      * already logically deleted when `permanent` is `false`).
      */
-    //todo: change to remove control coupling
     public boolean removeProfessor(String email, boolean permanent) {
         if (email == null) {
             throw new IllegalArgumentException();
@@ -236,7 +235,6 @@ public class ProfessorRegistry {
      * @return Matching `Professor`, or `null` if not found (or deleted when
      * `allowDeleted` is `false`).
      */
-    //todo: change to remove control coupling
     public Professor getProfessor(String email, boolean allowDeleted) {
         if (email == null) {
             throw new IllegalArgumentException();

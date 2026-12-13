@@ -19,7 +19,7 @@ public class NavBar extends VBox {
 
     public NavBar() {
         this.buttons = new NavBarButtons();
-        VBox.setMargin(buttons, new Insets(8, 32, 16, 16));
+        VBox.setMargin(buttons, new Insets(0, 32, 16, 16));
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);

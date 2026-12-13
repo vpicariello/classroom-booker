@@ -1,0 +1,62 @@
+.label {
+    -fx-font-family: "Inter", "Regular", sans-serif;
+    -fx-font-weight: normal;
+    -fx-font-style: normal;
+}
+
+.option {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}
+
+.description {
+    -fx-font-size: 14px;
+    -fx-text-fill: #64748b;
+}
+
+.text-field {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10px;
+    -fx-border-color: #c5cbd5;
+    -fx-border-width: 2px;
+    -fx-border-radius: 10px;
+    -fx-padding: 12px;
+    -fx-font-size: 16px;
+}
+
+.error-label {
+    -fx-text-fill: #ee0000;
+    -fx-font-size: 14px;
+}
+
+.dialog-pane {
+    -fx-background-color: #f1f1f1
+}
+
+
+.button {
+    -fx-background-radius: 8px;
+    -fx-background-insets: 0;
+}
+
+.cancel-button {
+    -fx-padding: 10 30;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #c5cbd5;
+    -fx-border-radius: 6px;
+    -fx-border-width: 2px;
+}
+
+.save-button {
+    -fx-padding: 12 32;
+    -fx-background-color: #2b5b84;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.button:hover {
+    /*noinspection CssInvalidFunction*/
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.08), 99999, 0.5, 0, 0);
+}
+

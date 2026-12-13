@@ -26,7 +26,7 @@ public class BookerApplication extends Application {
     public void start(Stage stage) throws Exception {
         this.archive = new Archive();
         this.rootPane = new RootPane();
-        this.rootController = new RootController(rootPane);
+        this.rootController = new RootController(archive, rootPane);
 
         // Load css
         URL css = getClass().getResource(STYLE_SHEET_PATH);

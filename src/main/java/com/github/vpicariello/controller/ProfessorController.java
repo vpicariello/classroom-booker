@@ -109,7 +109,10 @@ public class ProfessorController {
         });
 
         professorDialog.getDialogPane().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-            if (event.getCode() == KeyCode.ESCAPE) {
+            if (event.getCode() == KeyCode.ENTER) {
+                event.consume();
+                handleSave();
+            } else if (event.getCode() == KeyCode.ESCAPE) {
                 professorDialog.closeDialog();
             }
         });

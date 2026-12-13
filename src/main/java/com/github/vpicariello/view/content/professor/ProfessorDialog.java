@@ -113,8 +113,9 @@ public class ProfessorDialog extends Dialog<Void> {
     }
 
     public void closeDialog() {
-        getDialogPane().getScene().getWindow().hide();
-    }
+        if (getDialogPane().getScene() != null && getDialogPane().getScene().getWindow() != null) {
+            getDialogPane().getScene().getWindow().hide();
+        }    }
 
     public TextField getEmailField() { return emailField; }
     public TextField getNameField() { return nameField; }

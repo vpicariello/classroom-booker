@@ -81,9 +81,9 @@ public class NewBookingDialog extends Dialog<Void> {
     private final ComboBox<String> singleEndBox = createTimeComboBox("11:00");
     private final VBox singleSection;
 
-    //Recurring series controls (UC13, FI3.4): date range, Mon-Fri checkboxes, shared or per-day time dropdowns, and their container.
-    private final DatePicker seriesStartDatePicker = createWeekdayDatePicker();
-    private final DatePicker seriesEndDatePicker = createWeekdayDatePicker();
+    //Recurring series controls (UC13, FI3.4, FI3.9): date range (weekends allowed as interval bounds), Mon-Fri checkboxes, shared or per-day time dropdowns, and their container.
+    private final DatePicker seriesStartDatePicker = createItalianDatePicker();
+    private final DatePicker seriesEndDatePicker = createItalianDatePicker();
     //EnumMap keeps Mon-Fri entries in natural weekday order with low memory overhead.
     private final Map<DayOfWeek, CheckBox> weekdayChecks = new EnumMap<>(DayOfWeek.class);
     private final ComboBox<String> seriesStartBox = createTimeComboBox("09:00");
@@ -311,8 +311,8 @@ public class NewBookingDialog extends Dialog<Void> {
         return Collections.unmodifiableList(slots);
     }
 
-    //Creates a DatePicker formatted as dd/MM/yyyy (NF3) with Saturday and Sunday disabled (FI3.9).
-    private static DatePicker createWeekdayDatePicker() {
+        //Creates an Italian DatePicker (gg/mm/aaaa, NF3) allowing any day (used for series period bounds, FI3.9).
+    private static DatePicker createItalianDatePicker() {
         DatePicker picker = new DatePicker();
         picker.setPromptText("gg/mm/aaaa");
         picker.setMaxWidth(Double.MAX_VALUE);
@@ -336,6 +336,12 @@ public class NewBookingDialog extends Dialog<Void> {
                 }
             }
         });
+        return picker;
+    }
+
+    //Creates an Italian DatePicker that disables Saturday and Sunday in the popup calendar (single booking, FI3.9).
+    private static DatePicker createWeekdayDatePicker() {
+        DatePicker picker = createItalianDatePicker();
 
         //Disables and grays out Saturday and Sunday in the popup calendar (FI3.9).
         picker.setDayCellFactory(new Callback<DatePicker, DateCell>() {
@@ -646,6 +652,45 @@ public class NewBookingDialog extends Dialog<Void> {
         return cancelButton;
     }
 
+        /**
+     * @brief Returns `true` if the single-booking date field contains non-empty
+     * text that does not match `dd/MM/yyyy` (NF3).
+     * @return `true` if malformed manual input was typed, `false` if empty or
+     * valid.
+     */
+    public boolean isSingleDateMalformed() {
+        return isDateMalformed(singleDatePicker);
+    }
+
+    /**
+     * @brief Returns `true` if the series start-date field contains non-empty
+     * text that does not match `dd/MM/yyyy` (NF3).
+     * @return `true` if malformed manual input was typed, `false` if empty or
+     * valid.
+     */
+    public boolean isSeriesStartDateMalformed() {
+        return isDateMalformed(seriesStartDatePicker);
+    }
+
+    /**
+     * @brief Returns `true` if the series end-date field contains non-empty
+     * text that does not match `dd/MM/yyyy` (NF3).
+     * @return `true` if malformed manual input was typed, `false` if empty or
+     * valid.
+     */
+    public boolean isSeriesEndDateMalformed() {
+        return isDateMalformed(seriesEndDatePicker);
+    }
+
+    //Returns true when the editor contains non-blank text that cannot be parsed with DATE_FORMATTER (NF3).
+    private static boolean isDateMalformed(DatePicker picker) {
+        if (picker.getScene() == null) {
+            return false;
+        }
+        String text = picker.getEditor().getText();
+        return text != null && !text.trim().isEmpty() && picker.getConverter().fromString(text) == null;
+    }
+    
     //Reads the DatePicker value safely even if the user typed a date manually without pressing Enter.
     private static LocalDate readDate(DatePicker picker) {
         if (picker.getScene() == null) {

@@ -22,6 +22,12 @@
             <version>5.14.4</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <version>5.14.4</version>
+            <scope>test</scope>
+        </dependency>
 
         <!-- Source: https://mvnrepository.com/artifact/org.jetbrains/annotations -->
         <dependency>
@@ -42,5 +48,15 @@
             <version>2.6.0</version>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>

@@ -1,0 +1,340 @@
+.bookings-pane {
+    -fx-background-color: #fdfdfd;
+    -fx-background-radius: 16px;
+    -fx-border-color: #dcdee3;
+    -fx-border-radius: 16px;
+    -fx-border-width: 1px;
+    -fx-padding: 16px;
+}
+
+.bookings-table {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d4d8e0;
+    -fx-border-radius: 8px;
+    -fx-font-size: 13px;
+}
+
+.bookings-table .column-header-background {
+    -fx-background-color: #f3f4f6;
+}
+
+.bookings-table .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}
+
+.bookings-table .table-row-cell:selected {
+    -fx-background-color: #dbeafe;
+}
+
+.bookings-table .table-row-cell:selected .label {
+    -fx-text-fill: #0f172a;
+}
+
+.calendar-cell-today {
+    -fx-border-color: #2b5b84;
+    -fx-border-width: 1.5px;
+}
+
+.calendar-cell-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.calendar-cell-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.calendar-cell-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 6px;
+    -fx-padding: 0 1 0 1;
+}
+
+.calendar-cell-scroll .scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.calendar-cell-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: #cbd5e1;
+    -fx-background-radius: 999px;
+    -fx-background-insets: 0;
+}
+
+.calendar-cell-scroll .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: #94a3b8;
+}
+
+.calendar-cell-scroll .scroll-bar:vertical .increment-button,
+.calendar-cell-scroll .scroll-bar:vertical .decrement-button {
+    -fx-padding: 0;
+    -fx-pref-height: 0;
+}
+
+.calendar-cell-scroll .scroll-bar:vertical .increment-arrow,
+.calendar-cell-scroll .scroll-bar:vertical .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
+}
+
+.calendar-booking-chip {
+    -fx-background-color: #e0eef9;
+    -fx-background-radius: 5px;
+    -fx-background-insets: 0;
+    -fx-text-fill: #1e3a5f;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 6;
+    -fx-cursor: hand;
+}
+
+.calendar-booking-chip:hover {
+    -fx-background-color: #c7e0f4;
+}
+
+.calendar-booking-chip-selected {
+    -fx-background-color: #2b5b84;
+    -fx-text-fill: #ffffff;
+}
+
+.calendar-booking-chip-selected:hover {
+    -fx-background-color: #234b6d;
+}
+
+.bookings-pane .find-available-button {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-background-insets: 0;
+    -fx-border-color: #c5cbd5;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 14;
+    -fx-graphic-text-gap: 8;
+    -fx-cursor: hand;
+}
+
+.bookings-pane .find-available-button .ikonli-font-icon {
+    -fx-icon-color: #374151;
+    -fx-icon-size: 15;
+}
+
+.bookings-pane .find-available-button:hover {
+    -fx-background-color: #f3f4f6;
+}
+
+.bookings-pane .add-booking-button {
+    -fx-background-radius: 8px;
+    -fx-background-color: #2b5b84;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 14;
+    -fx-graphic-text-gap: 8;
+    -fx-cursor: hand;
+}
+
+.bookings-pane .add-booking-button .ikonli-font-icon {
+    -fx-icon-color: #ffffff;
+    -fx-icon-size: 15;
+    -fx-stroke: #ffffff;
+    -fx-stroke-width: 1;
+}
+
+.bookings-pane .add-booking-button:hover {
+    -fx-background-color: #234b6d;
+}
+
+.filter-combo-box {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d4d8e0;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-font-size: 13px;
+    -fx-padding: 2 6;
+    -fx-cursor: hand;
+}
+
+.filter-combo-box:hover {
+    -fx-border-color: #b8c0cc;
+}
+
+.filter-combo-box > .list-cell {
+    -fx-text-fill: #0f172a;
+    -fx-background-color: transparent;
+}
+
+.filter-combo-box .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.filter-combo-box .arrow {
+    -fx-background-color: #64748b;
+}
+
+.view-mode-bar {
+    -fx-background-color: #e5e7eb;
+    -fx-background-radius: 10px;
+    -fx-padding: 3px;
+}
+
+.view-mode-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-background-insets: 0;
+    -fx-text-fill: #475569;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 14;
+    -fx-focus-traversable: false;
+    -fx-cursor: hand;
+}
+
+.view-mode-button:selected {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #0f172a;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+}
+
+.filter-date-picker {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d4d8e0;
+    -fx-border-radius: 8px;
+    -fx-font-size: 13px;
+}
+
+.filter-date-picker .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 5 8;
+}
+
+.filter-date-picker .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.clear-filters-button {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #c5cbd5;
+    -fx-border-radius: 8px;
+    -fx-text-fill: #374151;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 14;
+    -fx-cursor: hand;
+}
+
+.clear-filters-button:hover {
+    -fx-background-color: #f3f4f6;
+}
+
+.bookings-footer {
+    -fx-background-color: #f3f4f6;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d7dbe0;
+    -fx-border-radius: 8px;
+    -fx-padding: 8 14;
+}
+
+.bookings-footer .label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.bookings-pane .delete-booking-button {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 999px;
+    -fx-border-color: #bf1c1c;
+    -fx-border-radius: 999px;
+    -fx-text-fill: #bf1c1c;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 7 18;
+    -fx-cursor: hand;
+}
+
+.bookings-pane .delete-booking-button:hover {
+    -fx-background-color: #fef2f2;
+}
+
+.bookings-pane .delete-booking-button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.calendar-cell {
+    -fx-background-color: #ffffff;
+}
+
+.calendar-cell-weekend {
+    -fx-background-color: #eef4fa;
+}
+
+.calendar-cell-other-month {
+    -fx-background-color: #e9ebef;
+}
+
+.calendar-header {
+    -fx-background-color: #f3f4f6;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d7dbe0;
+    -fx-border-radius: 8px;
+}
+
+.calendar-header-button {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 999px;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 999px;
+    -fx-cursor: hand;
+}
+
+.calendar-days-grid {
+    -fx-background-color: #d8dce3;
+}
+
+.calendar-day-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+}
+
+.calendar-cell-weekend .calendar-day-label {
+    -fx-text-fill: #64748b;
+}
+
+.calendar-cell-other-month .calendar-day-label {
+    -fx-text-fill: #9ca3af;
+}
+
+.calendar-cell-other-month .calendar-booking-chip {
+    -fx-opacity: 0.65;
+}
+
+.calendar-cell-other-month .calendar-booking-chip-selected {
+    -fx-opacity: 1.0;
+}
+
+.calendar-month-label {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.calendar-weekday-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.calendar-weekday-label-weekend {
+    -fx-text-fill: #64748b;
+}

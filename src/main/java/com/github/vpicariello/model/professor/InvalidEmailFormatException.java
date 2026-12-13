@@ -15,6 +15,8 @@ package com.github.vpicariello.model.professor;
  */
 public class InvalidEmailFormatException extends Exception {
 
+    private static final long serialVersionUID = 1L;
+
     /**
      * @brief Reason why an email address was rejected.
      */

@@ -140,7 +140,7 @@ public class BookingsPane extends BorderPane {
         deleteSingleButton.getStyleClass().add("delete-booking-button");
         deleteFutureButton.getStyleClass().add("delete-booking-button");
         deleteSeriesButton.getStyleClass().add("delete-booking-button");
-        setDeleteButtonsState(false, false);
+        setDeleteButtonsState(false, false, false);
 
         //Create monthly calendar whose cells automatically request booking chips from the controller.
         this.calendar = new BookingCalendarPane(Locale.ITALIAN, YearMonth.now(), new Function<LocalDate, CalendarCell>() {
@@ -360,16 +360,18 @@ public class BookingsPane extends BorderPane {
 
     /**
      * @brief Enables or disables the footer deletion buttons according to the
-     * selected booking (UC17, UC18, FI4.6, FI4.8).
+     * selected booking (UC17, UC18, FI4.6, FI4.8-FI4.10).
      * @param canDeleteSingle `true` if the selected occurrence is in the future
-     * and can be deleted individually.
-     * @param canDeleteSeries `true` if the selected booking belongs to a
-     * recurring series with future occurrences.
+     * and can be deleted individually (FI4.6, FI4.10).
+     * @param canDeleteFuture `true` if future occurrences from a chosen date
+     * can be deleted (FI4.9, FI4.10).
+     * @param canDeleteSeries `true` if all future occurrences of the recurring
+     * series can be deleted (FI4.8, FI4.10).
      */
-    public void setDeleteButtonsState(boolean canDeleteSingle, boolean canDeleteSeries) {
+    public void setDeleteButtonsState(boolean canDeleteSingle, boolean canDeleteFuture, boolean canDeleteSeries) {
         deleteSingleButton.setDisable(!canDeleteSingle);
-        setVisibleAndManaged(deleteFutureButton, canDeleteSeries);
-        deleteFutureButton.setDisable(!canDeleteSeries);
+        setVisibleAndManaged(deleteFutureButton, canDeleteFuture);
+        deleteFutureButton.setDisable(!canDeleteFuture);
         setVisibleAndManaged(deleteSeriesButton, canDeleteSeries);
         deleteSeriesButton.setDisable(!canDeleteSeries);
     }

@@ -46,6 +46,17 @@ import java.io.IOException;
 import java.time.DayOfWeek;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.time.format.DateTimeParseException;
+import java.util.Optional;
+import javafx.geometry.Insets;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 
 /**
  * @brief Controller for the Bookings section (UC11-UC18, FI3.3-FI3.20,
@@ -611,12 +622,33 @@ public class BookingPaneController {
         }
     }
 
-    //Wires action buttons ("+ Nuova prenotazione", "Cerca aule libere", and footer delete buttons).
+    //Wires the top-bar "+ Nuova prenotazione" button and the 3 footer deletion buttons (UC12, UC13, UC17, UC18).
     private void bindActionButtons() {
         bookingsPane.getCreateNewButton().setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent event) {
                 openNewBookingDialog();
+            }
+        });
+
+        bookingsPane.getDeleteSingleButton().setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                handleDeleteSingleBooking();
+            }
+        });
+
+        bookingsPane.getDeleteFutureButton().setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                handleDeleteFutureOccurrencesFromDate();
+            }
+        });
+
+        bookingsPane.getDeleteSeriesButton().setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                handleDeleteAllFutureSeriesOccurrences();
             }
         });
     }
@@ -998,6 +1030,314 @@ public class BookingPaneController {
     private static String safeErrorMessage(Exception ex) {
         String msg = (ex == null) ? null : ex.getMessage();
         return (msg == null || msg.trim().isEmpty()) ? "errore imprevisto" : msg;
+    }
+
+    //Deletes the selected single booking or single occurrence of a recurring series after Italian confirmation (UC17, FI4.6, FI4.10, IU2, FI5.2, FI5.5).
+    private void handleDeleteSingleBooking() {
+        if (selectedBooking == null) {
+            return;
+        }
+
+        //Re-check against Archive's clock at click time so already-started bookings cannot be deleted (FI4.10).
+        if (!isFuture(selectedBooking)) {
+            showErrorAlert(
+                    "Cancellazione non consentita",
+                    "Prenotazione già iniziata o conclusa.",
+                    "Non è possibile cancellare una prenotazione già iniziata o passata."
+            );
+            updateFooterSelection();
+            return;
+        }
+
+        StringBuilder content = new StringBuilder();
+        content.append("Data: ").append(DATE_FORMATTER.format(selectedBooking.getDate()))
+                .append("\nOrario: ").append(formatTimeRange(selectedBooking))
+                .append("\nAula: ").append(formatClassroomForBooking(selectedBooking))
+                .append("\nDocente: ").append(formatProfessorForBooking(selectedBooking))
+                .append("\nAttività: ").append(formatActivityType(selectedBooking.getActivityType()))
+                .append(" - ").append(selectedBooking.getDescription());
+        if (selectedBooking instanceof GroupedBooking) {
+            content.append("\n\nVerrà rimossa solo questa occorrenza; le altre occorrenze della serie resteranno invariate.");
+        }
+
+        boolean confirmed = askConfirmation(
+                "Conferma cancellazione",
+                "Confermare la cancellazione della prenotazione selezionata?",
+                content.toString()
+        );
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            archive.removeBooking(selectedBooking);
+            selectedBooking = null;
+            refresh();
+        } catch (IOException ex) {
+            showErrorAlert(
+                    "Errore di salvataggio",
+                    "Impossibile salvare la cancellazione su file.",
+                    "La modifica è stata annullata per mantenere coerente l'archivio (" + safeErrorMessage(ex) + ")."
+            );
+            refresh();
+        }
+    }
+
+    //Deletes future occurrences of the selected recurring series starting from a user-chosen date >= today (UC18 3a, FI4.9, FI4.10, IU2, FI5.2, FI5.5).
+    private void handleDeleteFutureOccurrencesFromDate() {
+        if (!(selectedBooking instanceof GroupedBooking)) {
+            return;
+        }
+
+        BookingGroup group = ((GroupedBooking) selectedBooking).getGroup();
+        LocalDate today = LocalDate.now(archive.getClock());
+
+        //Default start date: the selected occurrence's date if not in the past, otherwise today.
+        LocalDate defaultStart = selectedBooking.getDate().isBefore(today) ? today : selectedBooking.getDate();
+        LocalDate chosenDate = askStartDateForSeriesDeletion(group, defaultStart);
+        if (chosenDate == null) {
+            return;
+        }
+
+        List<Booking> toRemove = new ArrayList<>();
+        int totalFutureCount = 0;
+        for (Booking occurrence : group.getBookings()) {
+            if (isFuture(occurrence)) {
+                totalFutureCount++;
+                if (!occurrence.getDate().isBefore(chosenDate)) {
+                    toRemove.add(occurrence);
+                }
+            }
+        }
+
+        //Defensive guard in case the clock passed the last matching occurrence's start time right after closing the date dialog (FI4.10).
+        if (toRemove.isEmpty()) {
+            showErrorAlert(
+                    "Nessuna occorrenza cancellabile",
+                    "Nessuna occorrenza futura trovata dalla data scelta.",
+                    "Dal " + DATE_FORMATTER.format(chosenDate) + " in poi la serie non ha occorrenze non ancora iniziate."
+            );
+            return;
+        }
+
+        String countLabel = (toRemove.size() == 1)
+                ? "1 occorrenza futura"
+                : toRemove.size() + " occorrenze future";
+        String content = "Verranno cancellate " + countLabel + " della serie a partire dal "
+                + DATE_FORMATTER.format(chosenDate) + ".\n"
+                + "Attività: " + formatActivityType(group.getActivityType()) + " - " + group.getDescription() + "\n"
+                + "Le eventuali occorrenze precedenti o già iniziate resteranno conservate.";
+
+        boolean confirmed = askConfirmation(
+                "Conferma cancellazione occorrenze future",
+                "Confermare la cancellazione delle occorrenze future dal " + DATE_FORMATTER.format(chosenDate) + "?",
+                content
+        );
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            //If all future occurrences of the series are included, use Archive's atomic batch removal directly.
+            if (toRemove.size() == totalFutureCount) {
+                archive.removeFutureBookings(group);
+            } else {
+                for (Booking occurrence : toRemove) {
+                    archive.removeBooking(occurrence);
+                }
+            }
+            selectedBooking = null;
+            refresh();
+        } catch (IOException ex) {
+            showErrorAlert(
+                    "Errore di salvataggio",
+                    "Impossibile salvare la cancellazione delle occorrenze su file.",
+                    "Si è verificato un errore durante il salvataggio (" + safeErrorMessage(ex) + ")."
+            );
+            refresh();
+        }
+    }
+
+    //Deletes all future occurrences of the selected recurring series while preserving past ones (UC18, FI4.8, FI4.10, IU2, FI5.2, FI5.5).
+    private void handleDeleteAllFutureSeriesOccurrences() {
+        if (!(selectedBooking instanceof GroupedBooking)) {
+            return;
+        }
+
+        BookingGroup group = ((GroupedBooking) selectedBooking).getGroup();
+        int futureCount = 0;
+        int pastCount = 0;
+        for (Booking occurrence : group.getBookings()) {
+            if (isFuture(occurrence)) {
+                futureCount++;
+            } else {
+                pastCount++;
+            }
+        }
+
+        //UC18 alternative flow 1a: series has no future occurrences left.
+        if (futureCount == 0) {
+            showErrorAlert(
+                    "Nessuna occorrenza cancellabile",
+                    "La serie non ha occorrenze future.",
+                    "Tutte le occorrenze della serie sono già iniziate o concluse e non possono essere cancellate."
+            );
+            updateFooterSelection();
+            return;
+        }
+
+        String countLabel = (futureCount == 1)
+                ? "1 occorrenza futura"
+                : futureCount + " occorrenze future";
+        StringBuilder content = new StringBuilder();
+        content.append("Verranno cancellate tutte le ").append(countLabel).append(" della serie.\n")
+                .append("Attività: ").append(formatActivityType(group.getActivityType()))
+                .append(" - ").append(group.getDescription());
+        if (pastCount > 0) {
+            content.append("\n\nLe ").append(pastCount)
+                    .append(" occorrenze già iniziate o concluse resteranno conservate nello storico.");
+        }
+
+        boolean confirmed = askConfirmation(
+                "Conferma cancellazione serie",
+                "Confermare la cancellazione di tutte le occorrenze future della serie?",
+                content.toString()
+        );
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            archive.removeFutureBookings(group);
+            selectedBooking = null;
+            refresh();
+        } catch (IOException ex) {
+            showErrorAlert(
+                    "Errore di salvataggio",
+                    "Impossibile salvare la cancellazione della serie su file.",
+                    "La modifica è stata annullata per mantenere coerente l'archivio (" + safeErrorMessage(ex) + ")."
+            );
+            refresh();
+        }
+    }
+
+    //Shows a small Italian modal dialog asking for the cutoff date >= today (UC18 3a, FI4.9, NF1, NF3); returns null if cancelled.
+    private LocalDate askStartDateForSeriesDeletion(final BookingGroup group, LocalDate defaultDate) {
+        final LocalDate today = LocalDate.now(archive.getClock());
+        final Dialog<LocalDate> dialog = new Dialog<>();
+        dialog.setTitle("Cancella occorrenze future da data");
+        dialog.setHeaderText("Scegli la data di partenza (gg/mm/aaaa)");
+
+        ButtonType cancelType = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType continueType = new ButtonType("Continua", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(cancelType, continueType);
+
+        final DatePicker datePicker = new DatePicker(defaultDate);
+        datePicker.setPromptText("gg/mm/aaaa");
+        datePicker.setConverter(new StringConverter<LocalDate>() {
+            @Override
+            public String toString(LocalDate date) {
+                return (date == null) ? "" : DATE_FORMATTER.format(date);
+            }
+
+            @Override
+            public LocalDate fromString(String text) {
+                if (text == null || text.trim().isEmpty()) {
+                    return null;
+                }
+                try {
+                    return LocalDate.parse(text.trim(), DATE_FORMATTER);
+                } catch (DateTimeParseException ex) {
+                    return null;
+                }
+            }
+        });
+
+        final Label errorLabel = new Label();
+        errorLabel.setStyle("-fx-text-fill: #bf1c1c; -fx-font-size: 12px;");
+        errorLabel.setWrapText(true);
+        errorLabel.setVisible(false);
+        errorLabel.setManaged(false);
+
+        Label hint = new Label("Verranno rimosse le occorrenze non ancora iniziate a partire dalla data scelta (inclusa).");
+        hint.setWrapText(true);
+
+        VBox box = new VBox(10, hint, datePicker, errorLabel);
+        box.setPadding(new Insets(12, 16, 4, 16));
+        box.setPrefWidth(360);
+        dialog.getDialogPane().setContent(box);
+
+        //Validate cutoff date inline before closing so invalid dates keep the dialog open (UC18 3a.1a, 3a.1b).
+        final LocalDate[] acceptedDate = new LocalDate[1];
+        Button continueButton = (Button) dialog.getDialogPane().lookupButton(continueType);
+        continueButton.addEventFilter(ActionEvent.ACTION, new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                String rawText = datePicker.getEditor().getText();
+                LocalDate parsed = (rawText == null || rawText.trim().isEmpty())
+                        ? null
+                        : datePicker.getConverter().fromString(rawText);
+
+                if (parsed == null) {
+                    errorLabel.setText("Inserisci una data valida nel formato gg/mm/aaaa.");
+                    errorLabel.setVisible(true);
+                    errorLabel.setManaged(true);
+                    dialog.getDialogPane().getScene().getWindow().sizeToScene();
+                    event.consume();
+                    return;
+                }
+                if (parsed.isBefore(today)) {
+                    errorLabel.setText("La data scelta non può essere precedente a oggi (" + DATE_FORMATTER.format(today) + ").");
+                    errorLabel.setVisible(true);
+                    errorLabel.setManaged(true);
+                    dialog.getDialogPane().getScene().getWindow().sizeToScene();
+                    event.consume();
+                    return;
+                }
+                boolean hasMatchingFuture = false;
+                for (Booking occurrence : group.getBookings()) {
+                    if (isFuture(occurrence) && !occurrence.getDate().isBefore(parsed)) {
+                        hasMatchingFuture = true;
+                        break;
+                    }
+                }
+                if (!hasMatchingFuture) {
+                    errorLabel.setText("Dal " + DATE_FORMATTER.format(parsed) + " in poi la serie non ha occorrenze future da cancellare.");
+                    errorLabel.setVisible(true);
+                    errorLabel.setManaged(true);
+                    dialog.getDialogPane().getScene().getWindow().sizeToScene();
+                    event.consume();
+                    return;
+                }
+                acceptedDate[0] = parsed;
+            }
+        });
+
+        dialog.setResultConverter(new Callback<ButtonType, LocalDate>() {
+            @Override
+            public LocalDate call(ButtonType buttonType) {
+                return (buttonType == continueType) ? acceptedDate[0] : null;
+            }
+        });
+
+        Optional<LocalDate> result = dialog.showAndWait();
+        //Return true only if the dialog produced a result (not closed externally/empty) and the user clicked "Conferma".
+        return result.isPresent() ? result.get() : null;
+    }
+
+    //Displays a blocking Italian confirmation dialog with explicit "Annulla" and "Conferma" buttons (IU2, NF1).
+    private boolean askConfirmation(String title, String header, String content) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(header);
+        alert.setContentText(content);
+
+        ButtonType cancelType = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType confirmType = new ButtonType("Conferma", ButtonBar.ButtonData.OK_DONE);
+        alert.getButtonTypes().setAll(cancelType, confirmType);
+
+        Optional<ButtonType> result = alert.showAndWait();
+        return result.isPresent() && result.get() == confirmType;
     }
 
     //Displays a blocking Italian error dialog for invalid ranges or I/O failures (IU3, FI5.5, NF1).

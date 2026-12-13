@@ -78,13 +78,13 @@ public class BookingHour implements Comparable<BookingHour> {
     }
 
     /**
-     * @brief Returns an {@link Iterator} over all valid {@link BookingHour}s matching the input prefix in ascending order.
+     * @brief Returns an {@code Iterator} over all valid {@link BookingHour}s matching the input prefix in ascending order.
      *
      * A {@link BookingHour} matches if its {@code display} string starts with {@code string} (including
      * matching without a colon where supported).
      *
      * @param string Prefix string to match against valid booking hours.
-     * @return An {@link Iterator} yielding matching {@link BookingHour} instances in chronological order.
+     * @return An {@code Iterator} yielding matching {@link BookingHour} instances in chronological order.
      *
      * @pre {@code string != null}.
      * @post The returned iterator traverses matching elements without altering {@link #HOURS}.

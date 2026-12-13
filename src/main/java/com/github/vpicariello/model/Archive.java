@@ -5,7 +5,7 @@
 package com.github.vpicariello.model;
 
 import com.github.vpicariello.model.alternative.AlternativeFinder;
-import com.github.vpicariello.model.alternative.NoOpAlternativeFinder;
+import com.github.vpicariello.model.alternative.StandardAlternativeFinder;
 import com.github.vpicariello.model.booking.*;
 import com.github.vpicariello.model.classroom.Building;
 import com.github.vpicariello.model.classroom.ClassroomFileStorage;
@@ -75,20 +75,20 @@ public class Archive {
     private final SettingsFileStorage settingsStorage;
 
     /**
-     * Creates an archive with the system clock and `NoOpAlternativeFinder`.
+     * Creates an archive with the system clock and `StandardAlternativeFinder`.
      */
     public Archive() {
-        this(Clock.systemDefaultZone(), new NoOpAlternativeFinder());
+        this(Clock.systemDefaultZone());
     }
 
     /**
-     * Creates an archive with a custom clock and `NoOpAlternativeFinder`.
+     * Creates an archive with a custom clock and `StandardAlternativeFinder`.
      *
      * @param clock Clock used for time-dependent checks.
      * @pre `clock != null`.
      */
     public Archive(Clock clock) {
-        this(clock, new NoOpAlternativeFinder());
+        this(clock, null, true);
     }
 
     /**
@@ -99,18 +99,25 @@ public class Archive {
      * @pre `clock != null` and `alternativeFinder != null`.
      */
     public Archive(Clock clock, AlternativeFinder alternativeFinder) {
+        this(clock, alternativeFinder, false);
+    }
+
+    //Shared internal constructor initializing registries and handler before creating StandardAlternativeFinder when useDefaultFinder is true.
+    private Archive(Clock clock, AlternativeFinder alternativeFinder, boolean useDefaultFinder) {
         if (clock == null) {
             throw new IllegalArgumentException("clock cannot be null");
         }
-        if (alternativeFinder == null) {
+        if (!useDefaultFinder && alternativeFinder == null) {
             throw new IllegalArgumentException("alternativeFinder cannot be null");
         }
         this.clock = clock;
-        this.alternativeFinder = alternativeFinder;
         this.classroomRegistry = new ClassroomRegistry();
         this.professorRegistry = new ProfessorRegistry();
         this.bookingHandler = new BookingHandler(clock);
         this.settings = new Settings();
+        this.alternativeFinder = useDefaultFinder
+                ? new StandardAlternativeFinder(this.bookingHandler, this.classroomRegistry, this.clock)
+                : alternativeFinder;
 
         this.classroomStorage = new ClassroomFileStorage(classroomRegistry, new File(ARCHIVE_FOLDER + "/classrooms.bin"));
         this.professorStorage = new ProfessorFileStorage(professorRegistry, new File(ARCHIVE_FOLDER + "/professors.bin"));

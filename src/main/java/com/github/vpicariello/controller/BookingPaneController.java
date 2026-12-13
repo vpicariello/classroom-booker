@@ -1,6 +1,7 @@
 package com.github.vpicariello.controller;
 
 import com.github.vpicariello.model.Archive;
+import com.github.vpicariello.model.alternative.Alternative;
 import com.github.vpicariello.model.booking.ActivityType;
 import com.github.vpicariello.model.booking.Booking;
 import com.github.vpicariello.model.booking.BookingGroup;
@@ -880,7 +881,7 @@ public class BookingPaneController {
         //Check classroom and professor overlaps without modifying Archive yet (UC14).
         BookingRequest request = archive.requestBooking(booking);
         if (!request.success()) {
-            showConflictsDialog(Collections.singletonList(request), false);
+            showConflictsDialog(dialog, null, Collections.singletonList(request));
             return;
         }
 
@@ -968,7 +969,7 @@ public class BookingPaneController {
         //Validate all occurrences atomically without mutating Archive (UC14, FI3.14).
         GroupBookingRequest groupRequest = archive.requestBooking(group);
         if (!groupRequest.success()) {
-            showConflictsDialog(groupRequest.getFailedRequests(), true);
+            showConflictsDialog(dialog, group, groupRequest.getFailedRequests());
             return;
         }
 
@@ -989,15 +990,13 @@ public class BookingPaneController {
         }
     }
 
-    //Displays ConflictsDialog listing every conflicting occurrence, its classroom/professor overlap details (FI3.13), and alternative status.
-    private void showConflictsDialog(List<BookingRequest> failedRequests, boolean isSeries) {
-        ConflictsDialog conflictsDialog = new ConflictsDialog();
-        if (isSeries) {
-            conflictsDialog.setSummary("Impossibile registrare la serie: rilevate "
-                    + failedRequests.size() + " occorrenze in conflitto (nessuna occorrenza salvata).");
-        } else {
-            conflictsDialog.setSummary("Impossibile registrare la prenotazione: rilevato un conflitto con prenotazioni esistenti.");
-        }
+    //Displays ConflictsDialog listing every conflicting occurrence, its overlap details (FI3.13), and proposed alternatives for series (UC15, FI3.18-FI3.20).
+    private void showConflictsDialog(final NewBookingDialog parentDialog, final BookingGroup group, List<BookingRequest> failedRequests) {
+        final ConflictsDialog conflictsDialog = new ConflictsDialog();
+        boolean isSeries = (group != null);
+
+        final List<Alternative> proposedAlternatives = new ArrayList<>();
+        boolean allHaveAlternatives = isSeries && !failedRequests.isEmpty();
 
         List<ConflictsDialog.ConflictRow> rows = new ArrayList<>(failedRequests.size());
         for (BookingRequest failed : failedRequests) {
@@ -1006,16 +1005,144 @@ public class BookingPaneController {
                     + " " + formatTimeRange(requested)
                     + " - Aula " + requested.getClassroomId();
             String conflictText = formatConflictDetails(failed);
-            //Alternative proposals for recurring series are a SHOULD requirement (UC15, FI3.15-FI3.20) not currently enabled (Archive uses NoOpAlternativeFinder).
-            String alternativeText = isSeries
-                    ? "Nessuna alternativa disponibile"
-                    : "Non applicabile (prenotazione singola)";
+            String alternativeText;
+
+            if (!isSeries) {
+                alternativeText = "Non applicabile (prenotazione singola)";
+            } else {
+                List<Alternative> found = archive.findAlternatives(failed);
+                if (!found.isEmpty()) {
+                    Alternative alt = found.get(0);
+                    proposedAlternatives.add(alt);
+                    alternativeText = formatAlternativeLabel(alt);
+                } else {
+                    allHaveAlternatives = false;
+                    alternativeText = "Nessuna alternativa disponibile";
+                }
+            }
             rows.add(new ConflictsDialog.ConflictRow(occurrenceText, conflictText, alternativeText));
         }
 
+        if (!isSeries) {
+            conflictsDialog.setSummary("Impossibile registrare la prenotazione: rilevato un conflitto con prenotazioni esistenti.");
+        } else if (allHaveAlternatives) {
+            String countText = (failedRequests.size() == 1)
+                    ? "Rilevata 1 occorrenza in conflitto"
+                    : "Rilevate " + failedRequests.size() + " occorrenze in conflitto";
+            conflictsDialog.setSummary(countText + ": sono disponibili alternative valide per tutte le occorrenze.");
+        } else {
+            String countText = (failedRequests.size() == 1)
+                    ? "rilevata 1 occorrenza in conflitto"
+                    : "rilevate " + failedRequests.size() + " occorrenze in conflitto";
+            conflictsDialog.setSummary("Impossibile registrare la serie: " + countText + " e non esistono alternative per tutte (nessuna occorrenza salvata).");
+        }
+
         conflictsDialog.setConflicts(rows);
-        conflictsDialog.setAcceptEnabled(false);
+        //Enable "Accetta alternative" only when every conflicting series occurrence has a valid alternative (FI3.19, FI3.20).
+        conflictsDialog.setAcceptEnabled(allHaveAlternatives);
+
+        if (allHaveAlternatives) {
+            //Intercept Accept with an event filter so ConflictsDialog stays open if re-validation or I/O save fails (FI5.5).
+            conflictsDialog.getAcceptButton().addEventFilter(ActionEvent.ACTION, new EventHandler<ActionEvent>() {
+                @Override
+                public void handle(ActionEvent event) {
+                    event.consume();
+                    handleAcceptSeriesAlternatives(parentDialog, conflictsDialog, group, proposedAlternatives);
+                }
+            });
+        }
+
         conflictsDialog.showAndWait();
+    }
+
+    //Replaces conflicting occurrences in the unsaved series with accepted alternatives and registers the series atomically (UC15, FI3.19, FI5.2, FI5.5).
+    private void handleAcceptSeriesAlternatives(NewBookingDialog parentDialog, ConflictsDialog conflictsDialog, BookingGroup group, List<Alternative> alternatives) {
+        conflictsDialog.clearError();
+
+        List<GroupedBooking> removedOriginals = new ArrayList<>();
+        List<GroupedBooking> addedReplacements = new ArrayList<>();
+
+        try {
+            //Apply each replacement in memory on the unsaved BookingGroup, tracking changes for rollback on failure.
+            for (Alternative alt : alternatives) {
+                GroupedBooking original = (GroupedBooking) alt.getOriginal();
+                Booking proposed = alt.getProposal().getAddedBooking();
+
+                if (group.removeOccurrence(original)) {
+                    removedOriginals.add(original);
+                }
+
+                BookingRequest addReq = group.add(proposed.getClassroomId(), proposed.getDate(), proposed.getStart().getHour(), proposed.getEnd().getHour());
+                if (!addReq.success()) {
+                    rollbackGroupReplacements(group, addedReplacements, removedOriginals);
+                    conflictsDialog.showError("Impossibile applicare una delle alternative proposte alla serie.");
+                    return;
+                }
+                addReq.apply();
+                addedReplacements.add((GroupedBooking) addReq.getAddedBooking());
+            }
+
+            //Re-verify that every occurrence still starts after the current instant (FI3.7) and collect the first one for selection.
+            Booking firstOccurrence = null;
+            for (Booking occurrence : group.getBookings()) {
+                if (firstOccurrence == null) {
+                    firstOccurrence = occurrence;
+                }
+                if (!isFuture(occurrence)) {
+                    rollbackGroupReplacements(group, addedReplacements, removedOriginals);
+                    conflictsDialog.showError("Almeno un'occorrenza della serie inizia prima dell'istante corrente.");
+                    return;
+                }
+            }
+
+            //Re-validate the whole modified series atomically before saving (FI3.14, FI3.19).
+            GroupBookingRequest modifiedRequest = archive.requestBooking(group);
+            if (!modifiedRequest.success()) {
+                rollbackGroupReplacements(group, addedReplacements, removedOriginals);
+                conflictsDialog.showError("Le alternative proposte non sono più disponibili. Chiudi la finestra e riprova.");
+                return;
+            }
+
+            modifiedRequest.apply();
+            conflictsDialog.closeDialog();
+            parentDialog.closeDialog();
+            selectedBooking = firstOccurrence;
+            refresh();
+            if (firstOccurrence != null) {
+                YearMonth targetMonth = YearMonth.from(firstOccurrence.getDate());
+                if (!targetMonth.equals(bookingsPane.getCalendar().currentMonthProperty().get())) {
+                    bookingsPane.getCalendar().currentMonthProperty().set(targetMonth);
+                }
+            }
+        } catch (IOException ex) {
+            rollbackGroupReplacements(group, addedReplacements, removedOriginals);
+            conflictsDialog.showError("Errore di salvataggio su file: la serie è stata annullata (" + safeErrorMessage(ex) + ").");
+        }
+    }
+
+    //Restores the original occurrences inside an unsaved BookingGroup if accepting or saving alternatives fails.
+    private static void rollbackGroupReplacements(BookingGroup group, List<GroupedBooking> addedReplacements, List<GroupedBooking> removedOriginals) {
+        for (GroupedBooking added : addedReplacements) {
+            group.removeOccurrence(added);
+        }
+        for (GroupedBooking original : removedOriginals) {
+            BookingRequest restoreReq = group.add(original.getClassroomId(), original.getDate(), original.getStart().getHour(), original.getEnd().getHour());
+            if (restoreReq.success()) {
+                try {
+                    restoreReq.apply();
+                } catch (IOException ignored) {
+                    //BookingGroup.add().apply() only updates the in-memory BookingList.
+                }
+            }
+        }
+    }
+
+    //Formats an Alternative proposal in Italian showing date, time range, and classroom details (FI3.18, NF1, NF3).
+    private String formatAlternativeLabel(Alternative alternative) {
+        Booking proposed = alternative.getProposal().getAddedBooking();
+        return DATE_FORMATTER.format(proposed.getDate())
+                + " " + formatTimeRange(proposed)
+                + " - " + formatClassroomForBooking(proposed);
     }
 
     //Formats classroom and/or professor collision details for a failed BookingRequest (FI3.11-FI3.13).

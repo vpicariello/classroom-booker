@@ -476,7 +476,7 @@ public class BookingPaneController {
         //Case 1: nothing selected -> show default text, disable "Cancella singola", and hide "Cancella future" / "Cancella serie".
         if (selectedBooking == null) {
             bookingsPane.clearSelectedSummary();
-            bookingsPane.setDeleteButtonsState(false, false);
+            bookingsPane.setDeleteButtonsState(false, false, false);
             return;
         }
 
@@ -493,7 +493,7 @@ public class BookingPaneController {
         //Series buttons ("Cancella future" / "Cancella serie") appear only for a recurring series that still has future occurrences (UC18, FI4.8).
         boolean canDeleteSeries = (selectedBooking instanceof GroupedBooking)
                 && hasFutureOccurrences(((GroupedBooking) selectedBooking).getGroup());
-        bookingsPane.setDeleteButtonsState(canDeleteSingle, canDeleteSeries);
+        bookingsPane.setDeleteButtonsState(canDeleteSingle, canDeleteSeries, canDeleteSeries);
     }
 
     //Returns true only if the booking starts strictly after the current instant from Archive's clock (SRS Glossary, FI3.7, FI4.10).
@@ -847,7 +847,9 @@ public class BookingPaneController {
     private void handleSaveSingleBooking(NewBookingDialog dialog, String classroomId, String professorEmail, ActivityType activityType, String description) {
         LocalDate date = dialog.getSingleDate();
         if (date == null) {
-            dialog.showError("Inserisci una data valida nel formato gg/mm/aaaa.");
+            dialog.showError(dialog.isSingleDateMalformed()
+                    ? "Formato data non valido: usa gg/mm/aaaa."
+                    : "Inserisci la data della prenotazione (gg/mm/aaaa).");
             return;
         }
         //Enforce weekday constraint Monday-Friday (FI3.9).
@@ -903,7 +905,11 @@ public class BookingPaneController {
         LocalDate startDate = dialog.getSeriesStartDate();
         LocalDate endDate = dialog.getSeriesEndDate();
         if (startDate == null || endDate == null) {
-            dialog.showError("Inserisci sia la data di inizio che la data di fine serie (gg/mm/aaaa).");
+            if (dialog.isSeriesStartDateMalformed() || dialog.isSeriesEndDateMalformed()) {
+                dialog.showError("Formato data non valido: usa gg/mm/aaaa per data di inizio e fine serie.");
+            } else {
+                dialog.showError("Inserisci sia la data di inizio che la data di fine serie (gg/mm/aaaa).");
+            }
             return;
         }
         if (endDate.isBefore(startDate)) {

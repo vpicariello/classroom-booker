@@ -36,7 +36,7 @@ public class SettingsController {
         StringProperty domain = settingsDialog.getEmailDomainField().textProperty();
 
         BooleanBinding isInvalid = Bindings.createBooleanBinding(
-                () -> !archive.isValidEmailDomain(domain.toString()),
+                () -> !archive.isValidEmailDomain(domain.getValue()),
                 domain
         );
 

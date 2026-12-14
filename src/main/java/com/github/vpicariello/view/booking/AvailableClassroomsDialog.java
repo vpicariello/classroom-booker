@@ -53,8 +53,14 @@ public class AvailableClassroomsDialog extends Dialog<Void>  {
 
         ButtonType closeType = new ButtonType("Chiudi", ButtonBar.ButtonData.CANCEL_CLOSE);
         getDialogPane().getButtonTypes().add(closeType);
+        ButtonBar buttonBar = (ButtonBar) getDialogPane().lookup(".button-bar");
+        if (buttonBar != null) {
+            buttonBar.setButtonOrder("+C");
+        }
         this.closeButton = (Button) getDialogPane().lookupButton(closeType);
         closeButton.getStyleClass().add("cancel-button");
+        ButtonBar.setButtonUniformSize(closeButton, false);
+        closeButton.setMinWidth(Region.USE_PREF_SIZE);
 
         List<String> timeSlots = buildTimeSlots();
 
@@ -83,11 +89,14 @@ public class AvailableClassroomsDialog extends Dialog<Void>  {
         this.errorLabel = new Label();
         errorLabel.getStyleClass().add("error-label");
         errorLabel.setWrapText(true);
+        errorLabel.setMinHeight(Region.USE_PREF_SIZE);
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
 
         this.statusLabel = new Label();
         statusLabel.getStyleClass().add("available-status-label");
+        statusLabel.setWrapText(true);
+        statusLabel.setMinHeight(Region.USE_PREF_SIZE);
         statusLabel.setVisible(false);
         statusLabel.setManaged(false);
 
@@ -96,10 +105,11 @@ public class AvailableClassroomsDialog extends Dialog<Void>  {
         VBox.setVgrow(table, Priority.ALWAYS);
 
         VBox content = new VBox(12, filterBox, errorLabel, statusLabel, table);
-        content.setPadding(new Insets(12, 12, 4, 12));
-        content.setPrefWidth(760);
+        content.setPadding(new Insets(16, 20, 8, 20));
+        content.setPrefWidth(780);
         content.setMinHeight(460);
 
+        getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         getDialogPane().setContent(content);
     }
 
@@ -154,6 +164,8 @@ public class AvailableClassroomsDialog extends Dialog<Void>  {
             @Override
             public void updateItem(LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
+                setDisable(false);
+                getStyleClass().remove("weekend-day-cell");
                 if (empty || item == null) {
                     return;
                 }

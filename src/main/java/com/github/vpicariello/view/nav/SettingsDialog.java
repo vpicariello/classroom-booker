@@ -27,37 +27,46 @@ public class SettingsDialog extends Dialog<Void> {
         getDialogPane().getButtonTypes().addAll(cancelType, saveType);
 
         ButtonBar buttonBar = (ButtonBar) getDialogPane().lookup(".button-bar");
-        buttonBar.setButtonOrder("+CA"); // Places CANCEL_CLOSE (C) before APPLY (A)
+        if (buttonBar != null) {
+            buttonBar.setButtonOrder("+CA"); // Places CANCEL_CLOSE (C) before APPLY (A)
+        }
 
         this.saveButton = (Button) getDialogPane().lookupButton(saveType);
         saveButton.getStyleClass().add("save-button");
+        ButtonBar.setButtonUniformSize(saveButton, false);
+        saveButton.setMinWidth(Region.USE_PREF_SIZE);
 
         this.cancelButton = (Button) getDialogPane().lookupButton(cancelType);
         cancelButton.getStyleClass().add("cancel-button");
+        ButtonBar.setButtonUniformSize(cancelButton, false);
+        cancelButton.setMinWidth(Region.USE_PREF_SIZE);
 
         // create content
         Label optionNameLabel = new Label("Dominio email istituzionale");
-        optionNameLabel.getStyleClass().add("option");
-        VBox.setMargin(optionNameLabel, new Insets(4, 8, 4, 8));
+        optionNameLabel.getStyleClass().add("field-label");
 
         this.emailDomainField = new TextField();
-        VBox.setMargin(emailDomainField, new Insets(4, 32, 4, 8));
 
         Label infoLabel = new Label("La modifica ha effetto solo sui nuovi docenti inseriti successivamente.\n" +
                 "I docenti già registrati rimarranno invariati.");
         infoLabel.getStyleClass().add("description");
-        VBox.setMargin(infoLabel, new Insets(4, 96, 4, 8));
+        infoLabel.setWrapText(true);
+        infoLabel.setMinHeight(Region.USE_PREF_SIZE);
 
         this.errorLabel = new Label();
         errorLabel.getStyleClass().add("error-label");
-        VBox.setMargin(errorLabel, new Insets(8, 96, 4, 8));
+        errorLabel.setWrapText(true);
+        errorLabel.setMinHeight(Region.USE_PREF_SIZE);
 
         // assemble
-        VBox graphic = new VBox(optionNameLabel, emailDomainField, infoLabel, errorLabel);
+        VBox graphic = new VBox(8, new VBox(4, optionNameLabel, emailDomainField), infoLabel, errorLabel);
         graphic.setFillWidth(true);
+        graphic.setPadding(new Insets(16, 20, 8, 20));
+        graphic.setPrefWidth(460);
         graphic.setMinHeight(Region.USE_PREF_SIZE);
 
         setTitle("Impostazioni");
+        getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         getDialogPane().setContent(graphic);
 
     }

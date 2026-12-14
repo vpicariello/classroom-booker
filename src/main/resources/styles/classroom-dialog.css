@@ -8,8 +8,31 @@
     -fx-background-color: #f1f1f1;
 }
 
-.field-label {
+.dialog-pane > .content.label {
+    -fx-padding: 16 20 8 20;
     -fx-font-size: 14px;
+    -fx-text-fill: #0f172a;
+}
+
+.dialog-pane:header .header-panel {
+    -fx-padding: 16 20 12 20;
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #dcdee3 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.dialog-pane:header .header-panel .label {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.dialog-pane > .button-bar > .container {
+    -fx-padding: 8 20 16 20;
+}
+
+.field-label {
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-text-fill: #374151;
 }
@@ -27,21 +50,25 @@
 
 .form-field,
 .form-combo {
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
     -fx-background-color: #ffffff;
-    -fx-background-radius: 10px;
+    -fx-background-radius: 8px;
     -fx-border-color: #c5cbd5;
-    -fx-border-width: 2px;
-    -fx-border-radius: 10px;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 8px;
     -fx-font-size: 14px;
     -fx-text-fill: #0f172a;
 }
 
 .form-field {
-    -fx-padding: 9 12;
+    -fx-padding: 0 12;
 }
 
 .form-combo {
-    -fx-padding: 4 6;
+    -fx-padding: 0 4;
+    -fx-cursor: hand;
 }
 
 .form-field:disabled {
@@ -52,6 +79,7 @@
 .error-label {
     -fx-text-fill: #ee0000;
     -fx-font-size: 13px;
+    -fx-font-weight: bold;
 }
 
 .warning-label {
@@ -71,29 +99,71 @@
 }
 
 .cancel-button {
-    -fx-padding: 10 26;
+    -fx-min-width: 110px;
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
+    -fx-padding: 0 22;
     -fx-background-color: #ffffff;
     -fx-border-color: #c5cbd5;
-    -fx-border-radius: 6px;
-    -fx-border-width: 2px;
-    -fx-text-fill: #0f172a;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1.5px;
+    -fx-background-radius: 8px;
+    -fx-text-fill: #374151;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.cancel-button:hover {
+    -fx-background-color: #f3f4f6;
 }
 
 .save-button {
-    -fx-padding: 12 28;
+    -fx-min-width: 110px;
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
+    -fx-padding: 0 22;
     -fx-background-color: #2b5b84;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1.5px;
+    -fx-background-radius: 8px;
     -fx-text-fill: #ffffff;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.save-button:hover {
+    -fx-background-color: #224a6c;
+}
+
+.save-button:disabled {
+    -fx-opacity: 0.5;
 }
 
 .danger-button {
-    -fx-padding: 12 28;
+    -fx-min-width: 110px;
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
+    -fx-padding: 0 22;
     -fx-background-color: #bf1c1c;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1.5px;
+    -fx-background-radius: 8px;
     -fx-text-fill: #ffffff;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
 }
 
-.button:hover {
-    /*noinspection CssInvalidFunction*/
-    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.08), 99999, 0.5, 0, 0);
+.danger-button:hover {
+    -fx-background-color: #a31717;
 }

@@ -57,13 +57,19 @@ public class DeleteClassroomDialog extends Dialog<Boolean> {
         getDialogPane().getButtonTypes().addAll(cancelType, confirmType);
 
         ButtonBar buttonBar = (ButtonBar) getDialogPane().lookup(".button-bar");
-        buttonBar.setButtonOrder("+CA");
+        if (buttonBar != null) {
+            buttonBar.setButtonOrder("+CA");
+        }
 
         Button cancelButton = (Button) getDialogPane().lookupButton(cancelType);
         cancelButton.getStyleClass().add("cancel-button");
+        ButtonBar.setButtonUniformSize(cancelButton, false);
+        cancelButton.setMinWidth(Region.USE_PREF_SIZE);
 
         Button confirmButton = (Button) getDialogPane().lookupButton(confirmType);
         confirmButton.getStyleClass().add("danger-button");
+        ButtonBar.setButtonUniformSize(confirmButton, false);
+        confirmButton.setMinWidth(Region.USE_PREF_SIZE);
 
         FontIcon warningIcon = new FontIcon(Feather.FTH_ALERT_TRIANGLE);
         warningIcon.getStyleClass().add("warning-icon");
@@ -73,6 +79,7 @@ public class DeleteClassroomDialog extends Dialog<Boolean> {
                         + " (" + classroom.getName() + ")?"
         );
         titleLabel.setWrapText(true);
+        titleLabel.setMinHeight(Region.USE_PREF_SIZE);
         titleLabel.getStyleClass().add("confirm-title");
 
         HBox header = new HBox(12, warningIcon, titleLabel);
@@ -82,11 +89,12 @@ public class DeleteClassroomDialog extends Dialog<Boolean> {
                 "Questa operazione non può essere annullata. Eventuali prenotazioni passate resteranno nello storico."
         );
         subtitleLabel.setWrapText(true);
+        subtitleLabel.setMinHeight(Region.USE_PREF_SIZE);
         subtitleLabel.getStyleClass().add("description");
 
         VBox content = new VBox(10, header, subtitleLabel);
-        content.setPadding(new Insets(10, 12, 6, 12));
-        content.setPrefWidth(440);
+        content.setPadding(new Insets(16, 20, 8, 20));
+        content.setPrefWidth(460);
         content.setMinHeight(Region.USE_PREF_SIZE);
 
         if (futureBookingsCount > 0) {
@@ -96,10 +104,12 @@ public class DeleteClassroomDialog extends Dialog<Boolean> {
                             + ". Rimuovere l'aula cancellerà tutte le sue prenotazioni future."
             );
             warningLabel.setWrapText(true);
+            warningLabel.setMinHeight(Region.USE_PREF_SIZE);
             warningLabel.getStyleClass().add("warning-label");
             content.getChildren().add(warningLabel);
         }
 
+        getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         getDialogPane().setContent(content);
         setResultConverter(buttonType -> buttonType == confirmType);
 

@@ -154,7 +154,11 @@ public class CalendarCell extends BorderPane {
                 chip.getStyleClass().add("calendar-booking-chip-selected");
             }
             if (!item.getTooltip().isEmpty()) {
-                chip.setTooltip(new Tooltip(item.getTooltip()));
+                Tooltip tip = new Tooltip(item.getTooltip());
+                tip.getStyleClass().add("calendar-booking-tooltip");
+                tip.setWrapText(true);
+                tip.setMaxWidth(380);
+                chip.setTooltip(tip);
             }
             if (onSelect != null) {
                 chip.setOnAction(new EventHandler<ActionEvent>() {

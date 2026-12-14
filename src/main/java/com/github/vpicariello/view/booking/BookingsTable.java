@@ -4,10 +4,13 @@ import java.net.URL;
 import java.util.List;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.value.ObservableValue;
+import javafx.scene.control.ContentDisplay;
+import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.text.Text;
 import javafx.util.Callback;
 
 /**
@@ -213,18 +216,25 @@ public class BookingsTable extends TableView<BookingsTable.BookingRow> {
         col.setCellFactory(new Callback<TableColumn<BookingRow, String>, TableCell<BookingRow, String>>() {
             @Override
             public TableCell<BookingRow, String> call(TableColumn<BookingRow, String> param) {
-                final Label cellLabel = new Label();
-                cellLabel.setWrapText(true);
-                cellLabel.maxWidthProperty().bind(col.widthProperty().subtract(14));
                 return new TableCell<BookingRow, String>() {
+                    private final Text cellText = new Text();
+
+                    {
+                        cellText.getStyleClass().add("wrapping-cell-text");
+                        cellText.wrappingWidthProperty().bind(col.widthProperty().subtract(18));
+                        setPrefHeight(Control.USE_COMPUTED_SIZE);
+                        setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+                    }
+
                     @Override
                     protected void updateItem(String item, boolean empty) {
                         super.updateItem(item, empty);
                         if (empty || item == null) {
+                            cellText.setText(null);
                             setGraphic(null);
                         } else {
-                            cellLabel.setText(item);
-                            setGraphic(cellLabel);
+                            cellText.setText(item);
+                            setGraphic(cellText);
                         }
                     }
                 };

@@ -10,12 +10,17 @@ import com.github.vpicariello.view.content.professor.ProfessorTable;
 import com.github.vpicariello.view.content.professor.ProfessorToolbar;
 import javafx.event.ActionEvent;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.Region;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -194,6 +199,20 @@ public class ProfessorController {
         alert.setTitle("Errore di salvataggio");
         alert.setHeaderText("Impossibile completare la rimozione");
         alert.setContentText("Si è verificato un errore durante il salvataggio su file. La modifica è stata annullata.");
+        alert.getDialogPane().setPrefWidth(460);
+        alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+
+        URL cssUrl = getClass().getResource("/styles/settings.css");
+        if (cssUrl != null) {
+            alert.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
+        }
+        Button okButton = (Button) alert.getDialogPane().lookupButton(ButtonType.OK);
+        if (okButton != null) {
+            okButton.getStyleClass().add("save-button");
+            ButtonBar.setButtonUniformSize(okButton, false);
+            okButton.setMinWidth(Region.USE_PREF_SIZE);
+        }
+
         alert.showAndWait();
     }
 }

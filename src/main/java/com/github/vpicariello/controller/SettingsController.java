@@ -49,7 +49,7 @@ public class SettingsController {
 
         // Binds the error message to whether the email domain input is valid
         errorMessage.bind(Bindings.when(writeErrorProperty)
-                .then("Si è verificato un errore durante il salvataggio della modifica.m+\n" +
+                .then("Si è verificato un errore durante il salvataggio della modifica.\n" +
                         "Per favore riprova in un altro momento.")
                 .otherwise(Bindings.when(isInvalid)
                         .then("Il dominio inserito non è valido.")
@@ -63,8 +63,10 @@ public class SettingsController {
             // ENTER to save settings
             if (event.getCode() == KeyCode.ENTER) {
                 if (!settingsDialog.getSaveButton().isDisabled()) {
-                    saveSettings();
-                    settingsDialog.closeSettings();
+                    if (saveSettings()) {
+                        settingsDialog.closeSettings();
+                    }
+                    event.consume();
                 }
             }
 
@@ -79,19 +81,22 @@ public class SettingsController {
      * Opens the settings dialog
      */
     public void openSettings() {
+        writeErrorProperty.setValue(false);
         // Set to current email domain
         settingsDialog.getEmailDomainField().setText(archive.getEmailDomain());
         settingsDialog.show();
     }
 
-    private void saveSettings() {
+    private boolean saveSettings() {
         writeErrorProperty.setValue(false);
 
         try {
             archive.setEmailDomain(settingsDialog.getEmailDomainField().getText());
+            return true;
         } catch (IOException e) {
             writeErrorProperty.setValue(true);
             settingsDialog.show();
+            return false;
         }
     }
 }

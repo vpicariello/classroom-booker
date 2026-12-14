@@ -11,6 +11,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
+import javafx.beans.property.SimpleObjectProperty;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -87,15 +88,22 @@ public class AvailableClassroomsTable extends TableView<AvailableClassroomsTable
         buildingCol.setPrefWidth(95);
         buildingCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getBuilding()));
 
-        TableColumn<AvailableClassroomRow, String> floorCol = new TableColumn<>("Piano");
+        TableColumn<AvailableClassroomRow, Integer> floorCol = new TableColumn<>("Piano");
         floorCol.setMinWidth(65);
         floorCol.setPrefWidth(70);
-        floorCol.setCellValueFactory(cell -> new SimpleStringProperty(String.valueOf(cell.getValue().getFloor())));
+        floorCol.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().getFloor()));
 
-        TableColumn<AvailableClassroomRow, String> capacityCol = new TableColumn<>("Capienza");
+        TableColumn<AvailableClassroomRow, Integer> capacityCol = new TableColumn<>("Capienza");
         capacityCol.setMinWidth(85);
         capacityCol.setPrefWidth(95);
-        capacityCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getCapacity() + " posti"));
+        capacityCol.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().getCapacity()));
+        capacityCol.setCellFactory(c -> new TableCell<AvailableClassroomRow, Integer>() {
+            @Override
+            protected void updateItem(Integer item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item + " posti");
+            }
+        });
 
         TableColumn<AvailableClassroomRow, Void> actionCol = createActionColumn();
 

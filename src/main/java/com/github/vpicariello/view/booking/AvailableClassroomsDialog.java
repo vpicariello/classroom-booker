@@ -18,6 +18,7 @@ import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
+import java.time.format.ResolverStyle;
 
 import java.net.URL;
 import java.time.DayOfWeek;
@@ -31,8 +32,8 @@ import java.util.List;
  * Modal dialog for searching available classrooms in a date and time interval.
  */
 public class AvailableClassroomsDialog extends Dialog<Void>  {
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
+    private static final DateTimeFormatter DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
     private final DatePicker datePicker;
     private final ComboBox<String> startHourBox;
     private final ComboBox<String> endHourBox;

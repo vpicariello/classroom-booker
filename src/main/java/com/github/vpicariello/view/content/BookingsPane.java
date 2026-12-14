@@ -12,6 +12,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.util.Callback;
 import java.net.URL;
@@ -116,11 +117,11 @@ public class BookingsPane extends BorderPane {
         this.createNewButton.setMinWidth(Region.USE_PREF_SIZE);
 
         //Initialize default filter options (UC16, FI4.2, FI4.3, FI4.5).
-        classroomDropdown.getStyleClass().add("filter-combo-box");
+        classroomDropdown.getStyleClass().addAll("filter-combo-box", "primary-filter-combo");
         classroomDropdown.getItems().add(ALL_CLASSROOMS);
         classroomDropdown.getSelectionModel().selectFirst();
 
-        professorDropdown.getStyleClass().add("filter-combo-box");
+        professorDropdown.getStyleClass().addAll("filter-combo-box", "primary-filter-combo");
         professorDropdown.getItems().add(ALL_PROFESSORS);
         professorDropdown.getSelectionModel().selectFirst();
 
@@ -199,7 +200,14 @@ public class BookingsPane extends BorderPane {
         Region secondarySpacer = new Region();
         HBox.setHgrow(secondarySpacer, Priority.ALWAYS);
 
-        HBox secondaryRow = new HBox(10, new Label("Dal:"), fromDatePicker, new Label("Al:"), toDatePicker, new Label("Tipo:"), activityTypeDropdown, clearFiltersButton, secondarySpacer, modeBar);
+        Label fromLabel = new Label("Dal:");
+        fromLabel.getStyleClass().add("filter-label");
+        Label toLabel = new Label("Al:");
+        toLabel.getStyleClass().add("filter-label");
+        Label typeLabel = new Label("Tipo:");
+        typeLabel.getStyleClass().add("filter-label");
+
+        HBox secondaryRow = new HBox(10, fromLabel, fromDatePicker, toLabel, toDatePicker, typeLabel, activityTypeDropdown, clearFiltersButton, secondarySpacer, modeBar);
         secondaryRow.setAlignment(Pos.CENTER_LEFT);
 
         return new VBox(10, primaryRow, secondaryRow);
@@ -208,6 +216,8 @@ public class BookingsPane extends BorderPane {
     //Builds the bottom selection bar showing the selected booking summary and delete actions.
     private HBox buildFooter() {
         selectedLabel.setMinWidth(0);
+        selectedLabel.setWrapText(true);
+        selectedLabel.setMinHeight(Region.USE_PREF_SIZE);
         HBox.setHgrow(selectedLabel, Priority.SOMETIMES);
 
         deleteSingleButton.setMinWidth(Region.USE_PREF_SIZE);
@@ -347,6 +357,10 @@ public class BookingsPane extends BorderPane {
             clearSelectedSummary();
         } else {
             selectedLabel.setText(summary);
+            Tooltip tip = new Tooltip(summary);
+            tip.setWrapText(true);
+            tip.setMaxWidth(420);
+            selectedLabel.setTooltip(tip);
         }
     }
 
@@ -356,6 +370,7 @@ public class BookingsPane extends BorderPane {
      */
     public void clearSelectedSummary() {
         selectedLabel.setText("Nessuna prenotazione selezionata");
+        selectedLabel.setTooltip(null);
     }
 
     /**

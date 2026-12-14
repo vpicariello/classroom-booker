@@ -12,11 +12,14 @@ import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ContentDisplay;
+import javafx.scene.control.Control;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 import javafx.util.Callback;
 
 /**
@@ -114,34 +117,39 @@ public class ConflictsDialog extends Dialog<Void> {
 
         this.closeButton = (Button) getDialogPane().lookupButton(closeType);
         closeButton.getStyleClass().add("cancel-button");
+        ButtonBar.setButtonUniformSize(closeButton, false);
+        closeButton.setMinWidth(Region.USE_PREF_SIZE);
         this.acceptButton = (Button) getDialogPane().lookupButton(acceptType);
         acceptButton.getStyleClass().add("save-button");
+        ButtonBar.setButtonUniformSize(acceptButton, false);
+        acceptButton.setMinWidth(Region.USE_PREF_SIZE);
         //Disabled by default; enabled by controller only when all occurrences have a valid alternative (FI3.18-FI3.20).
         acceptButton.setDisable(true);
 
         //Style the header summary label above the table.
         summaryLabel.getStyleClass().add("summary-label");
         summaryLabel.setWrapText(true);
+        summaryLabel.setMinHeight(Region.USE_PREF_SIZE);
 
         //Configure the 3-column conflicts table with automatic column sizing and wrapped text.
         table.getStyleClass().add("conflicts-table");
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPlaceholder(new Label("Nessun conflitto rilevato."));
-        table.setPrefHeight(240);
+        table.setPrefHeight(280);
 
-        table.getColumns().add(createColumn("Occorrenza richiesta", new Callback<ConflictRow, String>() {
+        table.getColumns().add(createColumn("Occorrenza richiesta", 180, 220, new Callback<ConflictRow, String>() {
             @Override
             public String call(ConflictRow row) {
                 return row.getOccurrence();
             }
         }));
-        table.getColumns().add(createColumn("Conflitto rilevato", new Callback<ConflictRow, String>() {
+        table.getColumns().add(createColumn("Conflitto rilevato", 280, 400, new Callback<ConflictRow, String>() {
             @Override
             public String call(ConflictRow row) {
                 return row.getConflict();
             }
         }));
-        table.getColumns().add(createColumn("Alternativa proposta", new Callback<ConflictRow, String>() {
+        table.getColumns().add(createColumn("Alternativa proposta", 200, 240, new Callback<ConflictRow, String>() {
             @Override
             public String call(ConflictRow row) {
                 return row.getAlternative();
@@ -151,28 +159,33 @@ public class ConflictsDialog extends Dialog<Void> {
         //Configure informative note and inline error label (hidden by default).
         noteLabel.getStyleClass().add("hint-label");
         noteLabel.setWrapText(true);
+        noteLabel.setMinHeight(Region.USE_PREF_SIZE);
         noteLabel.setText("Non sono disponibili alternative per tutte le occorrenze: chiudi la finestra e modifica i parametri della prenotazione.");
 
         errorLabel.getStyleClass().add("error-label");
         errorLabel.setWrapText(true);
+        errorLabel.setMinHeight(Region.USE_PREF_SIZE);
         setVisibleAndManaged(errorLabel, false);
 
         //Assemble dialog content vertically inside the DialogPane.
         VBox content = new VBox(12, summaryLabel, table, noteLabel, errorLabel);
         content.setPadding(new Insets(16, 20, 8, 20));
-        content.setPrefWidth(720);
+        content.setPrefWidth(880);
         content.setMinHeight(Region.USE_PREF_SIZE);
         VBox.setVgrow(table, Priority.ALWAYS);
 
         setTitle("Conflitti rilevati");
         setResizable(true);
+        getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         getDialogPane().setContent(content);
     }
 
     //Creates a non-sortable table column whose cells wrap long Italian descriptions onto multiple lines.
-    private static TableColumn<ConflictRow, String> createColumn(String title, final Callback<ConflictRow, String> valueExtractor) {
+    private static TableColumn<ConflictRow, String> createColumn(String title, double minWidth, double prefWidth, final Callback<ConflictRow, String> valueExtractor) {
         final TableColumn<ConflictRow, String> col = new TableColumn<>(title);
         col.setSortable(false);
+        col.setMinWidth(minWidth);
+        col.setPrefWidth(prefWidth);
         col.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<ConflictRow, String>, ObservableValue<String>>() {
             @Override
             public ObservableValue<String> call(TableColumn.CellDataFeatures<ConflictRow, String> data) {
@@ -182,18 +195,25 @@ public class ConflictsDialog extends Dialog<Void> {
         col.setCellFactory(new Callback<TableColumn<ConflictRow, String>, TableCell<ConflictRow, String>>() {
             @Override
             public TableCell<ConflictRow, String> call(TableColumn<ConflictRow, String> param) {
-                final Label cellLabel = new Label();
-                cellLabel.setWrapText(true);
-                cellLabel.maxWidthProperty().bind(col.widthProperty().subtract(16));
                 return new TableCell<ConflictRow, String>() {
+                    private final Text cellText = new Text();
+
+                    {
+                        cellText.getStyleClass().add("wrapping-cell-text");
+                        cellText.wrappingWidthProperty().bind(col.widthProperty().subtract(20));
+                        setPrefHeight(Control.USE_COMPUTED_SIZE);
+                        setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+                    }
+
                     @Override
                     protected void updateItem(String item, boolean empty) {
                         super.updateItem(item, empty);
                         if (empty || item == null) {
+                            cellText.setText(null);
                             setGraphic(null);
                         } else {
-                            cellLabel.setText(item);
-                            setGraphic(cellLabel);
+                            cellText.setText(item);
+                            setGraphic(cellText);
                         }
                     }
                 };
@@ -211,6 +231,8 @@ public class ConflictsDialog extends Dialog<Void> {
     //Resizes the dialog window height after showing or hiding dynamic elements.
     private void resizeDialog() {
         if (getDialogPane().getScene() != null && getDialogPane().getScene().getWindow() != null) {
+            getDialogPane().applyCss();
+            getDialogPane().layout();
             getDialogPane().getScene().getWindow().sizeToScene();
         }
     }

@@ -1,0 +1,70 @@
+.title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.version {
+    -fx-font-size: 16px;
+    -fx-text-fill: #64748b;
+    -fx-font-weight: bold;
+}
+
+.description {
+    -fx-font-size: 15px;
+    -fx-text-fill: #374151;
+}
+
+.authors {
+    -fx-font-size: 14px;
+    -fx-text-fill: #0f172a;
+}
+
+.dialog-pane {
+    -fx-background-color: #f1f1f1;
+}
+
+.dialog-pane > .content.label {
+    -fx-padding: 16 20 8 20;
+    -fx-font-size: 14px;
+    -fx-text-fill: #0f172a;
+}
+
+.dialog-pane:header .header-panel {
+    -fx-padding: 16 20 12 20;
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #dcdee3 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.dialog-pane:header .header-panel .label {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.dialog-pane > .button-bar > .container {
+    -fx-padding: 8 20 16 20;
+}
+
+.ok-button {
+    -fx-min-width: 110px;
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
+    -fx-background-radius: 8px;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1.5px;
+    -fx-padding: 0 22;
+    -fx-background-color: #2b5b84;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.ok-button:hover {
+    -fx-background-color: #224a6c;
+}

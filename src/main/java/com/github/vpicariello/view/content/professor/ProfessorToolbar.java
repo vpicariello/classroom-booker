@@ -29,13 +29,15 @@ public class ProfessorToolbar extends HBox {
         searchField.getStyleClass().add("professor-search-field");
 
         this.clearSearchButton = new Button("Pulisci", new FontIcon(Feather.FTH_X));
-        clearSearchButton.getStyleClass().add("professor-secondary-button");
+        clearSearchButton.getStyleClass().add("professor-toolbar-button");
+        clearSearchButton.setMinWidth(Region.USE_PREF_SIZE);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         this.addButton = new Button("Nuovo docente", new FontIcon(Feather.FTH_PLUS));
         addButton.getStyleClass().add("professor-add-button");
+        addButton.setMinWidth(Region.USE_PREF_SIZE);
 
         getChildren().addAll(searchField, clearSearchButton, spacer, addButton);
     }

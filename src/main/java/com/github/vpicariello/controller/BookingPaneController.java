@@ -23,6 +23,7 @@ import com.github.vpicariello.view.booking.NewBookingDialog;
 import com.github.vpicariello.view.calendar.CalendarCell;
 import com.github.vpicariello.view.content.BookingsPane;
 import java.io.IOException;
+import java.net.URL;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -55,6 +56,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.Callback;
 import javafx.util.StringConverter;
@@ -1474,12 +1476,29 @@ public class BookingPaneController {
         dialog.setTitle("Cancella occorrenze future da data");
         dialog.setHeaderText("Scegli la data di partenza (gg/mm/aaaa)");
 
+        URL cssUrl = getClass().getResource("/styles/booking-dialog.css");
+        if (cssUrl != null) {
+            dialog.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
+        }
+
         ButtonType cancelType = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
         ButtonType continueType = new ButtonType("Continua", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(cancelType, continueType);
 
+        ButtonBar buttonBar = (ButtonBar) dialog.getDialogPane().lookup(".button-bar");
+        if (buttonBar != null) {
+            buttonBar.setButtonOrder("+CO");
+        }
+        Button cancelButton = (Button) dialog.getDialogPane().lookupButton(cancelType);
+        if (cancelButton != null) {
+            cancelButton.getStyleClass().add("cancel-button");
+            ButtonBar.setButtonUniformSize(cancelButton, false);
+            cancelButton.setMinWidth(Region.USE_PREF_SIZE);
+        }
+
         final DatePicker datePicker = new DatePicker(defaultDate);
         datePicker.setPromptText("gg/mm/aaaa");
+        datePicker.setMaxWidth(Double.MAX_VALUE);
         datePicker.setConverter(new StringConverter<LocalDate>() {
             @Override
             public String toString(LocalDate date) {
@@ -1502,20 +1521,27 @@ public class BookingPaneController {
         final Label errorLabel = new Label();
         errorLabel.setStyle("-fx-text-fill: #bf1c1c; -fx-font-size: 12px;");
         errorLabel.setWrapText(true);
+        errorLabel.setMinHeight(Region.USE_PREF_SIZE);
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
 
         Label hint = new Label("Verranno rimosse le occorrenze non ancora iniziate a partire dalla data scelta (inclusa).");
         hint.setWrapText(true);
+        hint.setMinHeight(Region.USE_PREF_SIZE);
 
         VBox box = new VBox(10, hint, datePicker, errorLabel);
-        box.setPadding(new Insets(12, 16, 4, 16));
-        box.setPrefWidth(360);
+        box.setPadding(new Insets(16, 20, 8, 20));
+        box.setPrefWidth(380);
+        box.setMinHeight(Region.USE_PREF_SIZE);
+        dialog.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         dialog.getDialogPane().setContent(box);
 
         //Validate cutoff date inline before closing so invalid dates keep the dialog open (UC18 3a.1a, 3a.1b).
         final LocalDate[] acceptedDate = new LocalDate[1];
         Button continueButton = (Button) dialog.getDialogPane().lookupButton(continueType);
+        continueButton.getStyleClass().add("save-button");
+        ButtonBar.setButtonUniformSize(continueButton, false);
+        continueButton.setMinWidth(Region.USE_PREF_SIZE);
         continueButton.addEventFilter(ActionEvent.ACTION, new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent event) {
@@ -1577,10 +1603,34 @@ public class BookingPaneController {
         alert.setTitle(title);
         alert.setHeaderText(header);
         alert.setContentText(content);
+        alert.getDialogPane().setPrefWidth(460);
+        alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+
+        URL cssUrl = getClass().getResource("/styles/booking-dialog.css");
+        if (cssUrl != null) {
+            alert.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
+        }
 
         ButtonType cancelType = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
         ButtonType confirmType = new ButtonType("Conferma", ButtonBar.ButtonData.OK_DONE);
         alert.getButtonTypes().setAll(cancelType, confirmType);
+
+        ButtonBar buttonBar = (ButtonBar) alert.getDialogPane().lookup(".button-bar");
+        if (buttonBar != null) {
+            buttonBar.setButtonOrder("+CO");
+        }
+        Button cancelButton = (Button) alert.getDialogPane().lookupButton(cancelType);
+        if (cancelButton != null) {
+            cancelButton.getStyleClass().add("cancel-button");
+            ButtonBar.setButtonUniformSize(cancelButton, false);
+            cancelButton.setMinWidth(Region.USE_PREF_SIZE);
+        }
+        Button confirmButton = (Button) alert.getDialogPane().lookupButton(confirmType);
+        if (confirmButton != null) {
+            confirmButton.getStyleClass().add("danger-button");
+            ButtonBar.setButtonUniformSize(confirmButton, false);
+            confirmButton.setMinWidth(Region.USE_PREF_SIZE);
+        }
 
         Optional<ButtonType> result = alert.showAndWait();
         //Return true only if the dialog produced a result (not closed externally/empty) and the user clicked "Conferma".
@@ -1593,6 +1643,20 @@ public class BookingPaneController {
         alert.setTitle(title);
         alert.setHeaderText(header);
         alert.setContentText(content);
+        alert.getDialogPane().setPrefWidth(460);
+        alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+
+        URL cssUrl = getClass().getResource("/styles/booking-dialog.css");
+        if (cssUrl != null) {
+            alert.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
+        }
+        Button okButton = (Button) alert.getDialogPane().lookupButton(ButtonType.OK);
+        if (okButton != null) {
+            okButton.getStyleClass().add("save-button");
+            ButtonBar.setButtonUniformSize(okButton, false);
+            okButton.setMinWidth(Region.USE_PREF_SIZE);
+        }
+
         alert.showAndWait();
     }
 }

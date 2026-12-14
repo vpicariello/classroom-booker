@@ -25,7 +25,7 @@ public class NavBar extends VBox {
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
         this.bottom = new NavBarBottom();
-        VBox.setMargin(bottom, new Insets(12));
+        VBox.setMargin(bottom, new Insets(12, 16, 16, 16));
 
         getChildren().addAll(buttons, spacer, bottom);
     }

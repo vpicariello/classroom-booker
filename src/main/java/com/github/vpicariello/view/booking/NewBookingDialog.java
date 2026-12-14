@@ -131,8 +131,12 @@ public class NewBookingDialog extends Dialog<Void> {
 
         this.saveButton = (Button) getDialogPane().lookupButton(saveType);
         saveButton.getStyleClass().add("save-button");
+        ButtonBar.setButtonUniformSize(saveButton, false);
+        saveButton.setMinWidth(Region.USE_PREF_SIZE);
         this.cancelButton = (Button) getDialogPane().lookupButton(cancelType);
         cancelButton.getStyleClass().add("cancel-button");
+        ButtonBar.setButtonUniformSize(cancelButton, false);
+        cancelButton.setMinWidth(Region.USE_PREF_SIZE);
 
         //Build the top mode switcher bar (default: Singola).
         this.singleButton = createModeButton("Singola");
@@ -164,6 +168,7 @@ public class NewBookingDialog extends Dialog<Void> {
         //Apply red error CSS style and wrap long Italian error messages onto multiple lines (IU3, NF1).
         errorLabel.getStyleClass().add("error-label");
         errorLabel.setWrapText(true);
+        errorLabel.setMinHeight(Region.USE_PREF_SIZE);
         //Hide without reserving empty layout space until showError(...) is called.
         setVisibleAndManaged(errorLabel, false);
 
@@ -175,10 +180,11 @@ public class NewBookingDialog extends Dialog<Void> {
         //Assemble dialog content vertically inside the DialogPane.
         VBox content = new VBox(14, modeBar, commonGrid, singleSection, seriesSection, errorLabel);
         content.setPadding(new Insets(16, 20, 8, 20));
-        content.setPrefWidth(540);
+        content.setPrefWidth(600);
         content.setMinHeight(Region.USE_PREF_SIZE);
 
         setTitle("Nuova prenotazione");
+        getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         getDialogPane().setContent(content);
     }
 
@@ -438,6 +444,8 @@ public class NewBookingDialog extends Dialog<Void> {
     //Resizes the dialog window height after showing or hiding dynamic sections.
     private void resizeDialog() {
         if (getDialogPane().getScene() != null && getDialogPane().getScene().getWindow() != null) {
+            getDialogPane().applyCss();
+            getDialogPane().layout();
             getDialogPane().getScene().getWindow().sizeToScene();
         }
     }

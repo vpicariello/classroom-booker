@@ -34,53 +34,58 @@ public class ProfessorDialog extends Dialog<Void> {
         getDialogPane().getButtonTypes().addAll(cancelType, saveType);
 
         ButtonBar buttonBar = (ButtonBar) getDialogPane().lookup(".button-bar");
-        buttonBar.setButtonOrder("+CA");
+        if (buttonBar != null) {
+            buttonBar.setButtonOrder("+CA");
+        }
 
         this.saveButton = (Button) getDialogPane().lookupButton(saveType);
         saveButton.getStyleClass().add("save-button");
+        ButtonBar.setButtonUniformSize(saveButton, false);
+        saveButton.setMinWidth(Region.USE_PREF_SIZE);
 
         this.cancelButton = (Button) getDialogPane().lookupButton(cancelType);
         cancelButton.getStyleClass().add("cancel-button");
+        ButtonBar.setButtonUniformSize(cancelButton, false);
+        cancelButton.setMinWidth(Region.USE_PREF_SIZE);
 
         this.emailLabel = new Label("Email istituzionale");
-        emailLabel.getStyleClass().add("option");
-        VBox.setMargin(emailLabel, new Insets(4, 8, 2, 8));
+        emailLabel.getStyleClass().add("field-label");
 
         this.emailField = new TextField();
         emailField.setPromptText("es. m.rossi@unisa.it");
-        VBox.setMargin(emailField, new Insets(2, 16, 8, 8));
 
         Label nameLabel = new Label("Nome");
-        nameLabel.getStyleClass().add("option");
-        VBox.setMargin(nameLabel, new Insets(4, 8, 2, 8));
+        nameLabel.getStyleClass().add("field-label");
 
         this.nameField = new TextField();
         nameField.setPromptText("Nome");
-        VBox.setMargin(nameField, new Insets(2, 16, 8, 8));
 
         Label surnameLabel = new Label("Cognome");
-        surnameLabel.getStyleClass().add("option");
-        VBox.setMargin(surnameLabel, new Insets(4, 8, 2, 8));
+        surnameLabel.getStyleClass().add("field-label");
 
         this.surnameField = new TextField();
         surnameField.setPromptText("Cognome");
-        VBox.setMargin(surnameField, new Insets(2, 16, 8, 8));
 
         this.errorLabel = new Label();
         errorLabel.getStyleClass().add("error-label");
         errorLabel.setWrapText(true);
-        VBox.setMargin(errorLabel, new Insets(6, 16, 4, 8));
+        errorLabel.setMinHeight(Region.USE_PREF_SIZE);
+        errorLabel.setVisible(false);
+        errorLabel.setManaged(false);
 
         VBox content = new VBox(
-                emailLabel, emailField,
-                nameLabel, nameField,
-                surnameLabel, surnameField,
+                12,
+                new VBox(4, emailLabel, emailField),
+                new VBox(4, nameLabel, nameField),
+                new VBox(4, surnameLabel, surnameField),
                 errorLabel
         );
         content.setFillWidth(true);
-        content.setPrefWidth(420);
+        content.setPadding(new Insets(16, 20, 8, 20));
+        content.setPrefWidth(440);
         content.setMinHeight(Region.USE_PREF_SIZE);
 
+        getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         getDialogPane().setContent(content);
     }
 
@@ -93,7 +98,7 @@ public class ProfessorDialog extends Dialog<Void> {
         emailField.setDisable(false);
         nameField.setText("");
         surnameField.setText("");
-        errorLabel.setText("");
+        setErrorMessage("");
     }
 
     /** Configures the dialog for editing an existing professor (UC7, FI2.6). */
@@ -105,17 +110,31 @@ public class ProfessorDialog extends Dialog<Void> {
         emailField.setDisable(true);
         nameField.setText(name);
         surnameField.setText(surname);
-        errorLabel.setText("");
+        setErrorMessage("");
     }
 
     public void setErrorMessage(String message) {
-        errorLabel.setText(message == null ? "" : message);
+        String text = (message == null) ? "" : message;
+        errorLabel.setText(text);
+        boolean hasText = !text.isEmpty();
+        errorLabel.setVisible(hasText);
+        errorLabel.setManaged(hasText);
+        resizeDialog();
+    }
+
+    private void resizeDialog() {
+        if (getDialogPane().getScene() != null && getDialogPane().getScene().getWindow() != null) {
+            getDialogPane().applyCss();
+            getDialogPane().layout();
+            getDialogPane().getScene().getWindow().sizeToScene();
+        }
     }
 
     public void closeDialog() {
         if (getDialogPane().getScene() != null && getDialogPane().getScene().getWindow() != null) {
             getDialogPane().getScene().getWindow().hide();
-        }    }
+        }
+    }
 
     public TextField getEmailField() { return emailField; }
     public TextField getNameField() { return nameField; }

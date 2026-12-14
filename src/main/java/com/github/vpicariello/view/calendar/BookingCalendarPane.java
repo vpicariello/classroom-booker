@@ -183,7 +183,7 @@ public class BookingCalendarPane extends VBox {
     //Builds the top bar with previous/next month arrows and centered month label.
     private Pane buildHeader() {
         FontIcon iconPrev = new FontIcon(Feather.FTH_ARROW_LEFT);
-        iconPrev.setIconSize(24);
+        iconPrev.setIconSize(18);
 
         Button prevBtn = new Button("", iconPrev);
         prevBtn.getStyleClass().add("calendar-header-button");
@@ -195,7 +195,7 @@ public class BookingCalendarPane extends VBox {
         });
 
         FontIcon iconNext = new FontIcon(Feather.FTH_ARROW_RIGHT);
-        iconNext.setIconSize(24);
+        iconNext.setIconSize(18);
 
         Button nextBtn = new Button("", iconNext);
         nextBtn.getStyleClass().add("calendar-header-button");

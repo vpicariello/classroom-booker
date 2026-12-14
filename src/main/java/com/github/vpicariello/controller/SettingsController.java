@@ -5,6 +5,7 @@ import com.github.vpicariello.view.nav.SettingsDialog;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.StringProperty;
 import javafx.scene.control.DialogPane;
 import javafx.scene.input.KeyCode;
@@ -17,10 +18,12 @@ public class SettingsController {
 
     private final Archive archive;
     private final SettingsDialog settingsDialog;
+    private final BooleanProperty writeErrorProperty;
 
     public SettingsController(@NotNull Archive archive) {
         this.archive = archive;
         this.settingsDialog = new SettingsDialog();
+        this.writeErrorProperty = new SimpleBooleanProperty(false);
 
         // Settings dialog callback
         settingsDialog.getSaveButton().setOnAction(event -> {
@@ -36,7 +39,7 @@ public class SettingsController {
         StringProperty domain = settingsDialog.getEmailDomainField().textProperty();
 
         BooleanBinding isInvalid = Bindings.createBooleanBinding(
-                () -> !archive.isValidEmailDomain(domain.toString()),
+                () -> !archive.isValidEmailDomain(domain.getValue()),
                 domain
         );
 
@@ -45,10 +48,13 @@ public class SettingsController {
         disabled.bind(isInvalid);
 
         // Binds the error message to whether the email domain input is valid
-        errorMessage.bind(Bindings.when(isInvalid)
-                .then("Il dominio inserito non è valido.")
-                .otherwise("")
-        );
+        errorMessage.bind(Bindings.when(writeErrorProperty)
+                .then("Si è verificato un errore durante il salvataggio della modifica.m+\n" +
+                        "Per favore riprova in un altro momento.")
+                .otherwise(Bindings.when(isInvalid)
+                        .then("Il dominio inserito non è valido.")
+                        .otherwise("")
+                ));
     }
 
     private void addKeyboardShortcuts() {
@@ -79,10 +85,13 @@ public class SettingsController {
     }
 
     private void saveSettings() {
+        writeErrorProperty.setValue(false);
+
         try {
             archive.setEmailDomain(settingsDialog.getEmailDomainField().getText());
         } catch (IOException e) {
-            // todo: handle
+            writeErrorProperty.setValue(true);
+            settingsDialog.show();
         }
     }
 }

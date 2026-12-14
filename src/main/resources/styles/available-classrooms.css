@@ -1,0 +1,151 @@
+.available-filter-box {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10px;
+    -fx-border-color: #d4d8e0;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-padding: 14px;
+}
+
+.available-search-button {
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
+    -fx-background-color: #2b5b84;
+    -fx-background-radius: 8px;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1.5px;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 18;
+    -fx-graphic-text-gap: 8;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.available-search-button:hover {
+    -fx-background-color: #224a6c;
+    -fx-effect: null;
+}
+
+.available-search-button .ikonli-font-icon {
+    -fx-icon-color: #ffffff;
+    -fx-icon-size: 15;
+}
+
+.available-book-button {
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-max-height: 30px;
+    -fx-background-color: #2b5b84;
+    -fx-background-radius: 6px;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 12;
+    -fx-graphic-text-gap: 6;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.available-book-button:hover {
+    -fx-background-color: #224a6c;
+    -fx-effect: null;
+}
+
+.available-book-button .ikonli-font-icon {
+    -fx-icon-color: #ffffff;
+    -fx-icon-size: 13;
+}
+
+.available-status-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #334155;
+}
+
+.available-empty-label {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 14px;
+}
+
+.available-table {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10px;
+    -fx-border-color: #dcdee3;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-font-size: 13px;
+}
+
+.available-table .column-header-background {
+    -fx-background-color: #f3f4f6;
+    -fx-background-radius: 10px 10px 0 0;
+}
+
+.available-table .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #dcdee3 transparent;
+    -fx-padding: 10 8;
+}
+
+.available-table .column-header .label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}
+
+.available-table .table-row-cell {
+    -fx-cell-size: 46px;
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #eef0f4 transparent;
+}
+
+.available-table .table-row-cell:odd {
+    -fx-background-color: #f9fafb;
+}
+
+.available-table .table-row-cell:selected,
+.available-table .table-row-cell:filled:selected,
+.available-table .table-row-cell:odd:filled:selected,
+.available-table:focused > .virtual-flow > .clipped-container > .sheet > .table-row-cell:filled:selected {
+    -fx-background: #eef4fa;
+    -fx-background-color: #eef4fa;
+    -fx-table-cell-border-color: #dbeafe;
+    -fx-text-fill: #0f172a;
+}
+
+.available-table .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: #0f172a;
+}
+
+.available-table .table-row-cell:empty,
+.available-table .table-row-cell:odd:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-table-cell-border-color: transparent;
+}
+
+.available-table .table-row-cell:empty .table-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.available-table .table-cell {
+    -fx-alignment: CENTER-LEFT;
+    -fx-font-size: 14px;
+    -fx-text-fill: #0f172a;
+}
+
+.available-table .table-cell.available-cell-center {
+    -fx-alignment: CENTER;
+}

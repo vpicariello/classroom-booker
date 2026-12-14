@@ -10,7 +10,9 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import org.jetbrains.annotations.NotNull;
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
@@ -176,6 +178,22 @@ public class ClassroomTable extends TableView<ClassroomTable.ClassroomRow> {
         col.setMinWidth(minWidth);
         col.setPrefWidth(prefWidth);
         col.setCellValueFactory(cell -> new SimpleStringProperty(extractor.apply(cell.getValue())));
+        col.setCellFactory(c -> new TableCell<ClassroomRow, String>() {
+            private final Tooltip tooltip = new Tooltip();
+
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null || item.isEmpty()) {
+                    setText(null);
+                    setTooltip(null);
+                } else {
+                    setText(item);
+                    tooltip.setText(item);
+                    setTooltip(tooltip);
+                }
+            }
+        });
         return col;
     }
 
@@ -212,6 +230,7 @@ public class ClassroomTable extends TableView<ClassroomTable.ClassroomRow> {
             {
                 getStyleClass().add("classroom-cell-center");
                 showButton.getStyleClass().add("classroom-row-button");
+                showButton.setMinWidth(Region.USE_PREF_SIZE);
                 showButton.setOnAction(event -> {
                     ClassroomRow row = getTableView().getItems().get(getIndex());
                     if (onShowBookings != null) {
@@ -233,8 +252,8 @@ public class ClassroomTable extends TableView<ClassroomTable.ClassroomRow> {
     private TableColumn<ClassroomRow, Void> createActionsColumn() {
         TableColumn<ClassroomRow, Void> col = new TableColumn<>("Azioni");
         col.setSortable(false);
-        col.setMinWidth(210);
-        col.setPrefWidth(220);
+        col.setMinWidth(225);
+        col.setPrefWidth(235);
         col.setCellFactory(c -> new TableCell<ClassroomRow, Void>() {
             private final Button editButton = new Button("Modifica", new FontIcon(Feather.FTH_EDIT));
             private final Button deleteButton = new Button("Rimuovi", new FontIcon(Feather.FTH_TRASH_2));
@@ -243,7 +262,9 @@ public class ClassroomTable extends TableView<ClassroomTable.ClassroomRow> {
             {
                 getStyleClass().add("classroom-cell-center");
                 editButton.getStyleClass().add("classroom-row-button");
+                editButton.setMinWidth(Region.USE_PREF_SIZE);
                 deleteButton.getStyleClass().add("classroom-delete-button");
+                deleteButton.setMinWidth(Region.USE_PREF_SIZE);
                 box.setAlignment(Pos.CENTER);
 
                 editButton.setOnAction(event -> {

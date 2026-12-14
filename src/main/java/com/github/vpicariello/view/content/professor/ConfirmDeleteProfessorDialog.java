@@ -28,23 +28,29 @@ public class ConfirmDeleteProfessorDialog extends Dialog<ButtonType> {
         getDialogPane().getButtonTypes().addAll(cancelType, confirmType);
 
         ButtonBar buttonBar = (ButtonBar) getDialogPane().lookup(".button-bar");
-        buttonBar.setButtonOrder("+CO");
+        if (buttonBar != null) {
+            buttonBar.setButtonOrder("+CO");
+        }
 
         Button confirmButton = (Button) getDialogPane().lookupButton(confirmType);
-        confirmButton.setStyle(
-                "-fx-background-color: #bf1c1c; -fx-text-fill: white; " +
-                        "-fx-font-weight: bold; -fx-padding: 10 26; -fx-background-radius: 8px;"
-        );
+        confirmButton.getStyleClass().add("danger-button");
+        ButtonBar.setButtonUniformSize(confirmButton, false);
+        confirmButton.setMinWidth(Region.USE_PREF_SIZE);
 
         Button cancelButton = (Button) getDialogPane().lookupButton(cancelType);
         cancelButton.getStyleClass().add("cancel-button");
+        ButtonBar.setButtonUniformSize(cancelButton, false);
+        cancelButton.setMinWidth(Region.USE_PREF_SIZE);
 
         Label titleLabel = new Label("Confermare la rimozione di " + fullName + " (" + email + ")?");
         titleLabel.getStyleClass().add("option");
         titleLabel.setWrapText(true);
+        titleLabel.setMinHeight(Region.USE_PREF_SIZE);
 
         Label subtitleLabel = new Label("Questa operazione non può essere annullata.");
         subtitleLabel.getStyleClass().add("description");
+        subtitleLabel.setWrapText(true);
+        subtitleLabel.setMinHeight(Region.USE_PREF_SIZE);
 
         String warningText;
         if (futureBookingsCount == 1) {
@@ -60,6 +66,7 @@ public class ConfirmDeleteProfessorDialog extends Dialog<ButtonType> {
 
         Label warningLabel = new Label(warningText);
         warningLabel.setWrapText(true);
+        warningLabel.setMinHeight(Region.USE_PREF_SIZE);
         warningLabel.setStyle(
                 "-fx-background-color: #fef2f2; -fx-border-color: #fecaca; " +
                         "-fx-border-radius: 8px; -fx-background-radius: 8px; " +
@@ -67,10 +74,11 @@ public class ConfirmDeleteProfessorDialog extends Dialog<ButtonType> {
         );
 
         VBox content = new VBox(10, titleLabel, subtitleLabel, warningLabel);
-        content.setPadding(new Insets(8, 12, 8, 12));
+        content.setPadding(new Insets(16, 20, 8, 20));
         content.setPrefWidth(460);
         content.setMinHeight(Region.USE_PREF_SIZE);
 
+        getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         getDialogPane().setContent(content);
     }
 

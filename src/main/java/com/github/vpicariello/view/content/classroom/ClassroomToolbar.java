@@ -75,6 +75,7 @@ public class ClassroomToolbar extends HBox {
         FontIcon clearIcon = new FontIcon(Feather.FTH_X);
         this.clearFiltersButton = new Button("Pulisci", clearIcon);
         clearFiltersButton.getStyleClass().add("classroom-secondary-button");
+        clearFiltersButton.setMinWidth(Region.USE_PREF_SIZE);
 
         // Push primary action button to the right edge
         Region spacer = new Region();
@@ -84,6 +85,7 @@ public class ClassroomToolbar extends HBox {
         FontIcon addIcon = new FontIcon(Feather.FTH_PLUS);
         this.addButton = new Button("Nuova aula", addIcon);
         addButton.getStyleClass().add("classroom-add-button");
+        addButton.setMinWidth(Region.USE_PREF_SIZE);
 
         getChildren().addAll(
                 searchBox,

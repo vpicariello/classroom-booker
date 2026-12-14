@@ -79,7 +79,7 @@ public class ClassroomController {
         this.classroomPane = classroomPane;
         this.toolbar = classroomPane.getToolbar();
         this.table = classroomPane.getTable();
-        this.classroomDialog = new ClassroomDialog();
+        this.classroomDialog = new ClassroomDialog(allBuildingCodes());
         this.editMode = new SimpleBooleanProperty(false);
 
         bindToolbarActions();
@@ -158,7 +158,8 @@ public class ClassroomController {
         refreshBuildingFilter();
 
         String query = safeText(toolbar.getSearchField().getText());
-        Building selectedBuilding = toolbar.getBuildingFilter().getValue();
+        String selectedBuildingCode = toolbar.getBuildingFilter().getValue();
+        Building selectedBuilding = (selectedBuildingCode == null) ? null : Building.valueOf(selectedBuildingCode);
         Integer minCapacity = parseOptionalPositiveInt(toolbar.getMinCapacityField().getText());
 
         Filter<Classroom> filter = buildFilter(selectedBuilding, minCapacity);
@@ -170,7 +171,7 @@ public class ClassroomController {
             rows.add(new ClassroomTable.ClassroomRow(
                     classroom.getId(),
                     classroom.getName(),
-                    classroom.getBuilding(),
+                    classroom.getBuilding().name(),
                     classroom.getFloor(),
                     classroom.getCapacity()
             ));
@@ -193,12 +194,25 @@ public class ClassroomController {
             activeBuildings.add(allActive.next().getBuilding());
         }
 
+        List<String> buildingCodes = new ArrayList<>(activeBuildings.size());
+        for (Building building : activeBuildings) {
+            buildingCodes.add(building.name());
+        }
+
         updatingBuildingFilter = true;
         try {
-            toolbar.setAvailableBuildings(activeBuildings);
+            toolbar.setAvailableBuildings(buildingCodes);
         } finally {
             updatingBuildingFilter = false;
         }
+    }
+
+    private static List<String> allBuildingCodes() {
+        List<String> codes = new ArrayList<>(Building.VALUES.size());
+        for (Building building : Building.VALUES) {
+            codes.add(building.name());
+        }
+        return codes;
     }
 
     private @Nullable Filter<Classroom> buildFilter(Building building, Integer minCapacity) {
@@ -307,7 +321,7 @@ public class ClassroomController {
 
         String id = classroomDialog.getIdField().getText().trim();
         String name = classroomDialog.getNameField().getText().trim();
-        Building building = classroomDialog.getBuildingCombo().getValue();
+        Building building = Building.valueOf(classroomDialog.getBuildingCombo().getValue());
         int floor = Integer.parseInt(classroomDialog.getFloorField().getText().trim());
         int capacity = Integer.parseInt(classroomDialog.getCapacityField().getText().trim());
 

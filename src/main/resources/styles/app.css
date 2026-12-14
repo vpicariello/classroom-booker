@@ -102,8 +102,8 @@
 }
 
 .navbar-button:selected .ikonli-font-icon {
-    -fx-icon-color: #2b5b84;
-    -fx-stroke: #2b5b84;
+    -fx-icon-color: #0f172a;
+    -fx-stroke: #0f172a;
 }
 
 

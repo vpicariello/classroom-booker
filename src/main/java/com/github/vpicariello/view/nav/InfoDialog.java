@@ -53,7 +53,7 @@ public class InfoDialog extends Alert {
         Label authors = new Label("Autori:\n" +
                 "- Vincenzo Maria Picariello\n" +
                 "- Flavia Saldutti\n" +
-                "- Francesco Maria la Marca\n" +
+                "- Francesco Maria La Marca\n" +
                 "- Michele Simonetti\n"
         );
         authors.getStyleClass().add("authors");

@@ -137,27 +137,122 @@
 }
 
 .calendar-booking-chip {
-    -fx-background-color: #e0eef9;
-    -fx-background-radius: 5px;
+    -fx-background-color: #edf5fc;
+    -fx-background-radius: 6px;
     -fx-background-insets: 0;
+    -fx-border-width: 1px;
+    -fx-border-color: #cce1f5;
+    -fx-border-radius: 6px;
+    -fx-border-insets: 0;
     -fx-text-fill: #1e3a5f;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
-    -fx-padding: 4 6;
+    -fx-padding: 4 7;
     -fx-cursor: hand;
 }
 
 .calendar-booking-chip:hover {
-    -fx-background-color: #c7e0f4;
+    -fx-background-color: #dcebf9;
+    -fx-border-color: #b4d3f0;
 }
 
 .calendar-booking-chip-selected {
     -fx-background-color: #2b5b84;
+    -fx-border-color: #2b5b84;
     -fx-text-fill: #ffffff;
 }
 
 .calendar-booking-chip-selected:hover {
     -fx-background-color: #224a6c;
+    -fx-border-color: #224a6c;
+}
+
+.calendar-booking-chip-lesson {
+    -fx-background-color: #edf5fc;
+    -fx-border-color: #cce1f5;
+    -fx-text-fill: #1e3a5f;
+}
+
+.calendar-booking-chip-lesson:hover {
+    -fx-background-color: #dcebf9;
+    -fx-border-color: #b4d3f0;
+}
+
+.calendar-booking-chip-lesson.calendar-booking-chip-selected {
+    -fx-background-color: #2b5b84;
+    -fx-border-color: #2b5b84;
+    -fx-text-fill: #ffffff;
+}
+
+.calendar-booking-chip-lesson.calendar-booking-chip-selected:hover {
+    -fx-background-color: #224a6c;
+    -fx-border-color: #224a6c;
+}
+
+.calendar-booking-chip-exam {
+    -fx-background-color: #fef2f2;
+    -fx-border-color: #fecaca;
+    -fx-text-fill: #991b1b;
+}
+
+.calendar-booking-chip-exam:hover {
+    -fx-background-color: #fee2e2;
+    -fx-border-color: #fca5a5;
+}
+
+.calendar-booking-chip-exam.calendar-booking-chip-selected {
+    -fx-background-color: #b91c1c;
+    -fx-border-color: #b91c1c;
+    -fx-text-fill: #ffffff;
+}
+
+.calendar-booking-chip-exam.calendar-booking-chip-selected:hover {
+    -fx-background-color: #991b1b;
+    -fx-border-color: #991b1b;
+}
+
+.calendar-booking-chip-seminar {
+    -fx-background-color: #eefbf3;
+    -fx-border-color: #bbf7d0;
+    -fx-text-fill: #166534;
+}
+
+.calendar-booking-chip-seminar:hover {
+    -fx-background-color: #dcfce7;
+    -fx-border-color: #86efac;
+}
+
+.calendar-booking-chip-seminar.calendar-booking-chip-selected {
+    -fx-background-color: #15803d;
+    -fx-border-color: #15803d;
+    -fx-text-fill: #ffffff;
+}
+
+.calendar-booking-chip-seminar.calendar-booking-chip-selected:hover {
+    -fx-background-color: #166534;
+    -fx-border-color: #166534;
+}
+
+.calendar-booking-chip-other {
+    -fx-background-color: #f4f6f8;
+    -fx-border-color: #d8dee6;
+    -fx-text-fill: #334155;
+}
+
+.calendar-booking-chip-other:hover {
+    -fx-background-color: #e8edf2;
+    -fx-border-color: #cbd5e1;
+}
+
+.calendar-booking-chip-other.calendar-booking-chip-selected {
+    -fx-background-color: #475569;
+    -fx-border-color: #475569;
+    -fx-text-fill: #ffffff;
+}
+
+.calendar-booking-chip-other.calendar-booking-chip-selected:hover {
+    -fx-background-color: #334155;
+    -fx-border-color: #334155;
 }
 
 .bookings-pane .find-available-button {

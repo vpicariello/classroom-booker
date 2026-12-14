@@ -3,6 +3,7 @@ package com.github.vpicariello.view.calendar;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -41,6 +42,8 @@ public class CalendarCell extends BorderPane {
         private final String tooltip;
         //True if this booking is currently selected by the user.
         private final boolean selected;
+        //Optional CSS style class distinguishing activity type (e.g. "calendar-booking-chip-exam").
+        private final String styleClass;
 
         /**
          * @brief Creates an immutable calendar booking item.
@@ -50,10 +53,44 @@ public class CalendarCell extends BorderPane {
          * @param selected `true` if the booking is currently selected.
          */
         public BookingItem(int index, String label, String tooltip, boolean selected) {
+            this(index, label, tooltip, selected, null);
+        }
+
+        /**
+         * @brief Creates an immutable calendar booking item with an explicit
+         * CSS style class.
+         * @param index Position in the controller's displayed booking list.
+         * @param label Compact label displayed inside the day cell.
+         * @param tooltip Full Italian description displayed on mouse hover.
+         * @param selected `true` if the booking is currently selected.
+         * @param styleClass Optional CSS style class for the chip (if `null` or
+         * blank, inferred from `label`).
+         */
+        public BookingItem(int index, String label, String tooltip, boolean selected, String styleClass) {
             this.index = index;
             this.label = (label == null) ? "" : label;
             this.tooltip = (tooltip == null) ? "" : tooltip;
             this.selected = selected;
+            this.styleClass = (styleClass == null || styleClass.trim().isEmpty())
+                    ? inferActivityStyleClass(this.label)
+                    : styleClass.trim();
+        }
+
+        private static String inferActivityStyleClass(String label) {
+            String normalized = label.trim().toLowerCase(Locale.ROOT);
+            if (normalized.endsWith(" - lezione")) {
+                return "calendar-booking-chip-lesson";
+            }
+            if (normalized.endsWith(" - esame")) {
+                return "calendar-booking-chip-exam";
+            }
+            if (normalized.endsWith(" - seminario")) {
+                return "calendar-booking-chip-seminar";
+            }
+            if (normalized.endsWith(" - altro")) {
+                return "calendar-booking-chip-other";
+            }
+            return "";
         }
 
         /**
@@ -86,6 +123,14 @@ public class CalendarCell extends BorderPane {
          */
         public boolean isSelected() {
             return selected;
+        }
+
+        /**
+         * @brief Returns the optional CSS style class applied to this chip.
+         * @return CSS style class name, or empty string if none.
+         */
+        public String getStyleClass() {
+            return styleClass;
         }
     }
 
@@ -150,6 +195,9 @@ public class CalendarCell extends BorderPane {
             chip.setMaxWidth(Double.MAX_VALUE);
             chip.setAlignment(Pos.CENTER_LEFT);
             chip.getStyleClass().add("calendar-booking-chip");
+            if (!item.getStyleClass().isEmpty()) {
+                chip.getStyleClass().add(item.getStyleClass());
+            }
             if (item.isSelected()) {
                 chip.getStyleClass().add("calendar-booking-chip-selected");
             }

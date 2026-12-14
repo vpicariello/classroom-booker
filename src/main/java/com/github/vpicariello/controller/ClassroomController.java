@@ -28,8 +28,10 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -56,6 +58,7 @@ public class ClassroomController {
     private final BooleanProperty editMode;
 
     private Consumer<Classroom> onShowBookings;
+    private boolean updatingBuildingFilter;
 
     /**
      * Creates and wires the controller for the Classrooms section.
@@ -89,7 +92,11 @@ public class ClassroomController {
 
     private void bindToolbarActions() {
         toolbar.getSearchField().textProperty().addListener((obs, oldVal, newVal) -> refresh());
-        toolbar.getBuildingFilter().valueProperty().addListener((obs, oldVal, newVal) -> refresh());
+        toolbar.getBuildingFilter().valueProperty().addListener((obs, oldVal, newVal) -> {
+            if (!updatingBuildingFilter) {
+                refresh();
+            }
+        });
         toolbar.getMinCapacityField().textProperty().addListener((obs, oldVal, newVal) -> refresh());
 
         toolbar.getClearFiltersButton().setOnAction(event -> {
@@ -148,6 +155,8 @@ public class ClassroomController {
      * Reloads the classrooms table applying the current search text and active filters (UC4, FI1.10-FI1.17).
      */
     public void refresh() {
+        refreshBuildingFilter();
+
         String query = safeText(toolbar.getSearchField().getText());
         Building selectedBuilding = toolbar.getBuildingFilter().getValue();
         Integer minCapacity = parseOptionalPositiveInt(toolbar.getMinCapacityField().getText());
@@ -175,6 +184,21 @@ public class ClassroomController {
                 ? "Nessuna aula corrisponde ai criteri di ricerca."
                 : "Nessuna aula registrata.");
         table.setRows(rows);
+    }
+
+    private void refreshBuildingFilter() {
+        Set<Building> activeBuildings = EnumSet.noneOf(Building.class);
+        Iterator<Classroom> allActive = archive.findClassroom("", null);
+        while (allActive.hasNext()) {
+            activeBuildings.add(allActive.next().getBuilding());
+        }
+
+        updatingBuildingFilter = true;
+        try {
+            toolbar.setAvailableBuildings(activeBuildings);
+        } finally {
+            updatingBuildingFilter = false;
+        }
     }
 
     private @Nullable Filter<Classroom> buildFilter(Building building, Integer minCapacity) {

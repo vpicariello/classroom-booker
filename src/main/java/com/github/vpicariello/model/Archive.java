@@ -24,7 +24,9 @@ import com.github.vpicariello.persistence.PersistentFileStorage;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.util.*;
+import java.util.function.Predicate;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -46,6 +48,86 @@ import java.time.LocalTime;
  * @see Settings
  */
 public class Archive {
+
+    /**
+     * @brief Identifies each persistent storage managed by {@link Archive} (FI5.1, FI5.4, UC19).
+     */
+    public enum StorageType {
+        /** Professors registry storage (`professors.bin`). */
+        PROFESSORS("professors.bin"),
+        /** Classrooms registry storage (`classrooms.bin`). */
+        CLASSROOMS("classrooms.bin"),
+        /** Bookings and recurring series storage (`bookings.bin`). */
+        BOOKINGS("bookings.bin"),
+        /** Application configuration storage (`settings.txt`). */
+        SETTINGS("settings.txt");
+
+        private final String fileName;
+
+        StorageType(String fileName) {
+            this.fileName = fileName;
+        }
+
+        /**
+         * @brief Returns the file name associated with this storage type.
+         * @return File name relative to the archive folder.
+         */
+        public @NotNull String getFileName() {
+            return fileName;
+        }
+    }
+
+    /**
+     * @brief Represents a storage that failed to load during startup (FI5.4, FI5.9, UC19).
+     */
+    public static final class FailedLoad {
+
+        private final StorageType storageType;
+        private final IOException exception;
+
+        /**
+         * @brief Creates a load failure descriptor.
+         * @param storageType Storage that failed to load.
+         * @param exception   Cause of the load failure.
+         * @pre {@code storageType != null && exception != null}.
+         */
+        public FailedLoad(@NotNull StorageType storageType, @NotNull IOException exception) {
+            if (storageType == null) {
+                throw new IllegalArgumentException("storageType cannot be null");
+            }
+
+            if (exception == null) {
+                throw new IllegalArgumentException("exception cannot be null");
+            }
+
+            this.storageType = storageType;
+            this.exception = exception;
+        }
+
+        /**
+         * @brief Returns the storage type that failed to load.
+         * @return Non-null {@link StorageType}.
+         */
+        public @NotNull StorageType getStorageType() {
+            return storageType;
+        }
+
+        /**
+         * @brief Returns the {@link IOException} encountered during loading.
+         * @return Non-null {@link IOException}.
+         */
+        public @NotNull IOException getException() {
+            return exception;
+        }
+
+        /**
+         * @brief Returns {@code true} if the failure was caused by a missing file.
+         * @return {@code true} when {@code exception} is a {@link FileNotFoundException}.
+         */
+        public boolean isMissingFile() {
+            return exception instanceof FileNotFoundException;
+        }
+    }
 
     /** Default folder for local archive files. */
     public static final String ARCHIVE_FOLDER = "archive";
@@ -88,7 +170,7 @@ public class Archive {
      * @pre `clock != null`.
      */
     public Archive(Clock clock) {
-        this(clock, null, true);
+        this(clock, null, true, new File(ARCHIVE_FOLDER));
     }
 
     /**
@@ -99,16 +181,30 @@ public class Archive {
      * @pre `clock != null` and `alternativeFinder != null`.
      */
     public Archive(Clock clock, AlternativeFinder alternativeFinder) {
-        this(clock, alternativeFinder, false);
+        this(clock, alternativeFinder, false, new File(ARCHIVE_FOLDER));
+    }
+
+    /**
+     * Creates an archive with a custom clock, `StandardAlternativeFinder`, and storage folder.
+     *
+     * @param clock         Clock used for time-dependent checks.
+     * @param archiveFolder Directory containing archive and settings files.
+     * @pre `clock != null && archiveFolder != null`.
+     */
+    public Archive(@NotNull Clock clock, @NotNull File archiveFolder) {
+        this(clock, null, true, archiveFolder);
     }
 
     //Shared internal constructor initializing registries and handler before creating StandardAlternativeFinder when useDefaultFinder is true.
-    private Archive(Clock clock, AlternativeFinder alternativeFinder, boolean useDefaultFinder) {
+    private Archive(Clock clock, AlternativeFinder alternativeFinder, boolean useDefaultFinder, File archiveFolder) {
         if (clock == null) {
             throw new IllegalArgumentException("clock cannot be null");
         }
         if (!useDefaultFinder && alternativeFinder == null) {
             throw new IllegalArgumentException("alternativeFinder cannot be null");
+        }
+        if (archiveFolder == null) {
+            throw new IllegalArgumentException("archiveFolder cannot be null");
         }
         this.clock = clock;
         this.classroomRegistry = new ClassroomRegistry();
@@ -119,10 +215,10 @@ public class Archive {
                 ? new StandardAlternativeFinder(this.bookingHandler, this.classroomRegistry, this.clock)
                 : alternativeFinder;
 
-        this.classroomStorage = new ClassroomFileStorage(classroomRegistry, new File(ARCHIVE_FOLDER + "/classrooms.bin"));
-        this.professorStorage = new ProfessorFileStorage(professorRegistry, new File(ARCHIVE_FOLDER + "/professors.bin"));
-        this.bookingStorage = new BookingFileStorage(bookingHandler, new File(ARCHIVE_FOLDER + "/bookings.bin"));
-        this.settingsStorage = new SettingsFileStorage(settings, new File(ARCHIVE_FOLDER + "/settings.txt"));
+        this.classroomStorage = new ClassroomFileStorage(classroomRegistry, new File(archiveFolder, StorageType.CLASSROOMS.getFileName()));
+        this.professorStorage = new ProfessorFileStorage(professorRegistry, new File(archiveFolder, StorageType.PROFESSORS.getFileName()));
+        this.bookingStorage = new BookingFileStorage(bookingHandler, new File(archiveFolder, StorageType.BOOKINGS.getFileName()));
+        this.settingsStorage = new SettingsFileStorage(settings, new File(archiveFolder, StorageType.SETTINGS.getFileName()));
     }
 
     /**
@@ -807,6 +903,122 @@ public class Archive {
      */
     public void loadSettings() throws IOException {
         settingsStorage.load();
+    }
+
+    /**
+     * Loads all archive and configuration files from disk and reports any failures (FI5.1, FI5.3, FI5.4, FI5.8, FI5.9, UC19).
+     *
+     * Missing files are ignored unless loaded bookings depend on missing classrooms or professors (FI5.4).
+     *
+     * @return Unmodifiable list of {@link FailedLoad} entries for storages that failed to load (empty if all succeeded).
+     */
+    public @NotNull List<FailedLoad> loadAll() {
+        List<FailedLoad> failed = new ArrayList<>();
+        boolean classroomsMissing = false;
+        boolean professorsMissing = false;
+
+        for (StorageType type : StorageType.values()) {
+            try {
+                loadStorage(type);
+            } catch (FileNotFoundException e) {
+                // Missing files are expected on first run (FI5.3), unless loaded bookings depend on them (FI5.4)
+                if (type == StorageType.CLASSROOMS) {
+                    classroomsMissing = true;
+                } else if (type == StorageType.PROFESSORS) {
+                    professorsMissing = true;
+                }
+            } catch (IOException e) {
+                failed.add(new FailedLoad(type, e));
+            }
+        }
+
+        if (classroomsMissing && hasBookingsWithMissingClassroom()) {
+            failed.add(new FailedLoad(StorageType.CLASSROOMS, new FileNotFoundException(StorageType.CLASSROOMS.getFileName())));
+        }
+
+        if (professorsMissing && hasBookingsWithMissingProfessor()) {
+            failed.add(new FailedLoad(StorageType.PROFESSORS, new FileNotFoundException(StorageType.PROFESSORS.getFileName())));
+        }
+
+        return Collections.unmodifiableList(failed);
+    }
+
+    private void loadStorage(StorageType type) throws IOException {
+        switch (type) {
+            case PROFESSORS:
+                loadProfessors();
+                break;
+            case CLASSROOMS:
+                loadClassrooms();
+                break;
+            case BOOKINGS:
+                loadBookings();
+                break;
+            case SETTINGS:
+                loadSettings();
+                break;
+        }
+    }
+
+    /**
+     * Clears all classrooms, professors, and bookings in memory without modifying files on disk (FI5.4, FI5.10, UC19).
+     *
+     * @post Classroom registry, professor registry, and booking handler are empty in memory; files on disk are untouched.
+     */
+    public void clearArchive() {
+        bookingHandler.clearBookings();
+        classroomRegistry.clearClassrooms();
+        professorRegistry.clearProfessors();
+    }
+
+    /**
+     * Discards all bookings (including past bookings and recurring series occurrences) whose
+     * referenced classroom or professor is absent from the loaded registries (FI5.6, UC19).
+     *
+     * Does not modify files on disk (FI5.10).
+     *
+     * @return Number of discarded bookings.
+     * @post No booking referencing an unknown classroom or professor remains in memory.
+     */
+    public int discardOrphanedBookings() {
+        return bookingHandler.discardBookingsIf(
+                booking -> isClassroomMissing(booking) || isProfessorMissing(booking)
+        );
+    }
+
+    /**
+     * Checks whether at least one loaded booking references a classroom missing from the registry (FI5.4).
+     *
+     * @return {@code true} if at least one booking has no matching classroom (active or deleted).
+     */
+    public boolean hasBookingsWithMissingClassroom() {
+        return hasBookingMatching(this::isClassroomMissing);
+    }
+
+    /**
+     * Checks whether at least one loaded booking references a professor missing from the registry (FI5.4).
+     *
+     * @return {@code true} if at least one booking has no matching professor (active or deleted).
+     */
+    public boolean hasBookingsWithMissingProfessor() {
+        return hasBookingMatching(this::isProfessorMissing);
+    }
+
+    private boolean hasBookingMatching(Predicate<Booking> predicate) {
+        for (Booking booking : bookingHandler.getBookings()) {
+            if (predicate.test(booking)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isClassroomMissing(Booking booking) {
+        return classroomRegistry.getClassroom(booking.getClassroomId(), true) == null;
+    }
+
+    private boolean isProfessorMissing(Booking booking) {
+        return professorRegistry.getProfessor(booking.getProfessorEmail(), true) == null;
     }
 
     /**

@@ -23,10 +23,18 @@ public class ProfessorToolbar extends HBox {
         super(10);
         setAlignment(Pos.CENTER_LEFT);
 
+        FontIcon searchIcon = new FontIcon(Feather.FTH_SEARCH);
+        searchIcon.getStyleClass().add("professor-search-icon");
+
         this.searchField = new TextField();
         searchField.setPromptText("Cerca per nome, cognome o email...");
-        searchField.setPrefWidth(320);
-        searchField.getStyleClass().add("professor-search-field");
+        searchField.setPrefWidth(280);
+        searchField.getStyleClass().add("professor-search-input");
+        HBox.setHgrow(searchField, Priority.ALWAYS);
+
+        HBox searchBox = new HBox(8, searchIcon, searchField);
+        searchBox.setAlignment(Pos.CENTER_LEFT);
+        searchBox.getStyleClass().add("professor-search-box");
 
         this.clearSearchButton = new Button("Pulisci", new FontIcon(Feather.FTH_X));
         clearSearchButton.getStyleClass().add("professor-toolbar-button");
@@ -39,7 +47,7 @@ public class ProfessorToolbar extends HBox {
         addButton.getStyleClass().add("professor-add-button");
         addButton.setMinWidth(Region.USE_PREF_SIZE);
 
-        getChildren().addAll(searchField, clearSearchButton, spacer, addButton);
+        getChildren().addAll(searchBox, clearSearchButton, spacer, addButton);
     }
 
     public TextField getSearchField() {

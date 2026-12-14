@@ -1,0 +1,74 @@
+.available-filter-box {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10px;
+    -fx-border-color: #d4d8e0;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-padding: 14px;
+}
+
+.available-search-button {
+    -fx-background-color: #2b5b84;
+    -fx-background-radius: 8px;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 18;
+    -fx-cursor: hand;
+}
+
+.available-search-button:hover {
+    -fx-background-color: #224a6c;
+}
+
+.available-search-button .ikonli-font-icon {
+    -fx-icon-color: #ffffff;
+    -fx-icon-size: 15;
+}
+
+.available-book-button {
+    -fx-background-color: #2b5b84;
+    -fx-background-radius: 6px;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12;
+    -fx-cursor: hand;
+}
+
+.available-book-button:hover {
+    -fx-background-color: #224a6c;
+}
+
+.available-book-button .ikonli-font-icon {
+    -fx-icon-color: #ffffff;
+    -fx-icon-size: 13;
+}
+
+.available-status-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #334155;
+}
+
+.available-empty-label {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 14px;
+}
+
+.available-table {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d4d8e0;
+    -fx-border-radius: 8px;
+    -fx-font-size: 13px;
+}
+
+.available-table .column-header-background {
+    -fx-background-color: #f8fafc;
+}
+
+.available-table .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}

@@ -57,13 +57,19 @@ public class ClassroomDialog extends Dialog<Void> {
         getDialogPane().getButtonTypes().addAll(cancelType, saveType);
 
         ButtonBar buttonBar = (ButtonBar) getDialogPane().lookup(".button-bar");
-        buttonBar.setButtonOrder("+CA");
+        if (buttonBar != null) {
+            buttonBar.setButtonOrder("+CA");
+        }
 
         this.cancelButton = (Button) getDialogPane().lookupButton(cancelType);
         cancelButton.getStyleClass().add("cancel-button");
+        ButtonBar.setButtonUniformSize(cancelButton, false);
+        cancelButton.setMinWidth(Region.USE_PREF_SIZE);
 
         this.saveButton = (Button) getDialogPane().lookupButton(saveType);
         saveButton.getStyleClass().add("save-button");
+        ButtonBar.setButtonUniformSize(saveButton, false);
+        saveButton.setMinWidth(Region.USE_PREF_SIZE);
 
         // Classroom code field (FI1.3, FI1.6)
         Label idLabel = createFieldLabel("Codice aula");
@@ -73,6 +79,8 @@ public class ClassroomDialog extends Dialog<Void> {
 
         this.idHintLabel = new Label("Lettere, cifre e trattini, massimo 20 caratteri.");
         idHintLabel.getStyleClass().add("description");
+        idHintLabel.setWrapText(true);
+        idHintLabel.setMinHeight(Region.USE_PREF_SIZE);
 
         // Classroom name field
         Label nameLabel = createFieldLabel("Nome aula");
@@ -124,7 +132,20 @@ public class ClassroomDialog extends Dialog<Void> {
         // Live validation feedback label
         this.errorLabel = new Label();
         errorLabel.setWrapText(true);
+        errorLabel.setMinHeight(Region.USE_PREF_SIZE);
         errorLabel.getStyleClass().add("error-label");
+        errorLabel.setVisible(false);
+        errorLabel.setManaged(false);
+        errorLabel.textProperty().addListener((obs, oldText, newText) -> {
+            boolean hasText = newText != null && !newText.trim().isEmpty();
+            errorLabel.setVisible(hasText);
+            errorLabel.setManaged(hasText);
+            if (getDialogPane().getScene() != null && getDialogPane().getScene().getWindow() != null) {
+                getDialogPane().applyCss();
+                getDialogPane().layout();
+                getDialogPane().getScene().getWindow().sizeToScene();
+            }
+        });
 
         VBox content = new VBox(
                 10,
@@ -133,10 +154,11 @@ public class ClassroomDialog extends Dialog<Void> {
                 detailsGrid,
                 errorLabel
         );
-        content.setPadding(new Insets(8, 12, 4, 12));
-        content.setPrefWidth(440);
+        content.setPadding(new Insets(16, 20, 8, 20));
+        content.setPrefWidth(460);
         content.setMinHeight(Region.USE_PREF_SIZE);
 
+        getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         getDialogPane().setContent(content);
     }
 

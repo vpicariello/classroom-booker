@@ -40,7 +40,6 @@ public class RootPane extends GridPane {
         GridPane.setMargin(logo, new Insets(16, 32, 16, 16));
 
         this.navBar = new NavBar();
-        // todo: navbar margin
 
         this.contentTitle = new ContentTitle();
         GridPane.setMargin(contentTitle, new Insets(0, 0, 0, 16));
@@ -103,7 +102,7 @@ public class RootPane extends GridPane {
 
         getChildren().remove(currentContent);
         add(content, 2, 1);
-        GridPane.setMargin(content, new Insets(12));
+        GridPane.setMargin(content, new Insets(0, 16, 16, 16));
 
         currentContent = content;
     }

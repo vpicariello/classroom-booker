@@ -1,0 +1,211 @@
+.professor-pane {
+    -fx-background-color: #fdfdfd;
+    -fx-background-radius: 16px;
+    -fx-border-color: #dcdee3;
+    -fx-border-radius: 16px;
+    -fx-border-width: 1px;
+    -fx-padding: 16px;
+}
+
+.professor-search-field {
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #c5cbd5;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 0 12;
+    -fx-font-size: 14px;
+    -fx-text-fill: #0f172a;
+}
+
+.professor-toolbar-button {
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-background-insets: 0;
+    -fx-border-color: #c5cbd5;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 14;
+    -fx-graphic-text-gap: 6;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.professor-toolbar-button:hover {
+    -fx-background-color: #f3f4f6;
+}
+
+.professor-toolbar-button .ikonli-font-icon {
+    -fx-icon-color: #334155;
+    -fx-icon-size: 14;
+}
+
+.professor-add-button {
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
+    -fx-background-color: #2b5b84;
+    -fx-background-radius: 8px;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 16;
+    -fx-graphic-text-gap: 8;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.professor-add-button:hover {
+    -fx-background-color: #224a6c;
+}
+
+.professor-add-button .ikonli-font-icon {
+    -fx-icon-color: #ffffff;
+    -fx-icon-size: 16;
+}
+
+.professor-secondary-button {
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-max-height: 30px;
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 6px;
+    -fx-background-insets: 0;
+    -fx-border-color: #c5cbd5;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 13px;
+    -fx-padding: 0 12;
+    -fx-graphic-text-gap: 6;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.professor-secondary-button:hover {
+    -fx-background-color: #f3f4f6;
+}
+
+.professor-secondary-button .ikonli-font-icon {
+    -fx-icon-color: #334155;
+    -fx-icon-size: 14;
+}
+
+.professor-delete-button {
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-max-height: 30px;
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 6px;
+    -fx-background-insets: 0;
+    -fx-border-color: #bf1c1c;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #bf1c1c;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 12;
+    -fx-graphic-text-gap: 6;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.professor-delete-button:hover {
+    -fx-background-color: #fef2f2;
+}
+
+.professor-delete-button .ikonli-font-icon {
+    -fx-icon-color: #bf1c1c;
+    -fx-icon-size: 14;
+}
+
+.professor-table {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #dcdee3;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-background-radius: 10px;
+}
+
+.professor-table .column-header-background {
+    -fx-background-color: #f3f4f6;
+    -fx-background-radius: 10px 10px 0 0;
+}
+
+.professor-table .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #dcdee3 transparent;
+    -fx-padding: 10 8;
+}
+
+.professor-table .column-header .label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}
+
+.professor-table .table-row-cell {
+    -fx-cell-size: 46px;
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #eef0f4 transparent;
+}
+
+.professor-table .table-row-cell:odd {
+    -fx-background-color: #f9fafb;
+}
+
+.professor-table .table-row-cell:selected,
+.professor-table .table-row-cell:filled:selected,
+.professor-table .table-row-cell:odd:filled:selected,
+.professor-table:focused > .virtual-flow > .clipped-container > .sheet > .table-row-cell:filled:selected {
+    -fx-background: #eef4fa;
+    -fx-background-color: #eef4fa;
+    -fx-table-cell-border-color: #dbeafe;
+    -fx-text-fill: #0f172a;
+}
+
+.professor-table .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: #0f172a;
+}
+
+.professor-table .table-row-cell:empty,
+.professor-table .table-row-cell:odd:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-table-cell-border-color: transparent;
+}
+
+.professor-table .table-row-cell:empty .table-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.professor-table .table-cell {
+    -fx-alignment: CENTER-LEFT;
+    -fx-font-size: 14px;
+    -fx-text-fill: #0f172a;
+}
+
+.professor-table .table-cell.professor-cell-center {
+    -fx-alignment: CENTER;
+}
+
+.professor-empty-label {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 14px;
+}

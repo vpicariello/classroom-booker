@@ -15,13 +15,18 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.event.ActionEvent;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.DialogPane;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.Region;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -312,6 +317,20 @@ public class ClassroomController {
         alert.setContentText((details == null || details.trim().isEmpty())
                 ? "Si è verificato un errore imprevisto."
                 : details);
+        alert.getDialogPane().setPrefWidth(460);
+        alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+
+        URL cssUrl = getClass().getResource("/styles/classroom-dialog.css");
+        if (cssUrl != null) {
+            alert.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
+        }
+        Button okButton = (Button) alert.getDialogPane().lookupButton(ButtonType.OK);
+        if (okButton != null) {
+            okButton.getStyleClass().add("save-button");
+            ButtonBar.setButtonUniformSize(okButton, false);
+            okButton.setMinWidth(Region.USE_PREF_SIZE);
+        }
+
         alert.showAndWait();
     }
 

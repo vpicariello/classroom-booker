@@ -16,12 +16,15 @@
    =================== */
 
 .classroom-search-box {
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
     -fx-background-color: #ffffff;
-    -fx-background-radius: 999px;
+    -fx-background-radius: 8px;
     -fx-border-color: #c5cbd5;
-    -fx-border-radius: 999px;
+    -fx-border-radius: 8px;
     -fx-border-width: 1px;
-    -fx-padding: 4 12;
+    -fx-padding: 0 12;
 }
 
 .classroom-search-icon {
@@ -32,13 +35,16 @@
 .classroom-search-input {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
-    -fx-padding: 4 0;
+    -fx-padding: 0;
     -fx-font-size: 14px;
     -fx-text-fill: #0f172a;
 }
 
 .classroom-filter-combo,
 .classroom-filter-field {
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
     -fx-background-color: #ffffff;
     -fx-background-radius: 8px;
     -fx-border-color: #c5cbd5;
@@ -49,11 +55,12 @@
 }
 
 .classroom-filter-field {
-    -fx-padding: 7 12;
+    -fx-padding: 0 12;
 }
 
 .classroom-filter-combo {
-    -fx-padding: 2 6;
+    -fx-padding: 0 4;
+    -fx-cursor: hand;
 }
 
 /* ===================
@@ -61,14 +68,22 @@
    =================== */
 
 .classroom-add-button {
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
     -fx-background-color: #2b5b84;
     -fx-background-radius: 8px;
     -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
     -fx-text-fill: #ffffff;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-padding: 9 16;
+    -fx-padding: 0 16;
     -fx-graphic-text-gap: 8;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
 }
 
 .classroom-add-button .ikonli-font-icon {
@@ -77,6 +92,9 @@
 }
 
 .classroom-secondary-button {
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
     -fx-background-color: #ffffff;
     -fx-background-radius: 8px;
     -fx-background-insets: 0;
@@ -85,8 +103,11 @@
     -fx-border-width: 1px;
     -fx-text-fill: #0f172a;
     -fx-font-size: 13px;
-    -fx-padding: 7 14;
+    -fx-font-weight: bold;
+    -fx-padding: 0 14;
     -fx-graphic-text-gap: 6;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
 }
 
 .classroom-secondary-button .ikonli-font-icon {
@@ -95,16 +116,21 @@
 }
 
 .classroom-row-button {
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-max-height: 30px;
     -fx-background-color: #ffffff;
-    -fx-background-radius: 999px;
+    -fx-background-radius: 6px;
     -fx-background-insets: 0;
     -fx-border-color: #c5cbd5;
-    -fx-border-radius: 999px;
+    -fx-border-radius: 6px;
     -fx-border-width: 1px;
     -fx-text-fill: #0f172a;
     -fx-font-size: 13px;
-    -fx-padding: 5 12;
+    -fx-padding: 0 12;
     -fx-graphic-text-gap: 6;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
 }
 
 .classroom-row-button .ikonli-font-icon {
@@ -113,17 +139,22 @@
 }
 
 .classroom-delete-button {
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-max-height: 30px;
     -fx-background-color: #ffffff;
-    -fx-background-radius: 999px;
+    -fx-background-radius: 6px;
     -fx-background-insets: 0;
     -fx-border-color: #bf1c1c;
-    -fx-border-radius: 999px;
+    -fx-border-radius: 6px;
     -fx-border-width: 1px;
     -fx-text-fill: #bf1c1c;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-padding: 5 12;
+    -fx-padding: 0 12;
     -fx-graphic-text-gap: 6;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
 }
 
 .classroom-delete-button .ikonli-font-icon {
@@ -131,12 +162,17 @@
     -fx-icon-size: 14;
 }
 
-.classroom-add-button:hover,
+.classroom-add-button:hover {
+    -fx-background-color: #224a6c;
+}
+
 .classroom-secondary-button:hover,
-.classroom-row-button:hover,
+.classroom-row-button:hover {
+    -fx-background-color: #f3f4f6;
+}
+
 .classroom-delete-button:hover {
-    /*noinspection CssInvalidFunction*/
-    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.08), 99999, 0.5, 0, 0);
+    -fx-background-color: #fef2f2;
 }
 
 /* ===================
@@ -147,6 +183,7 @@
     -fx-background-color: #ffffff;
     -fx-border-color: #dcdee3;
     -fx-border-radius: 10px;
+    -fx-border-width: 1px;
     -fx-background-radius: 10px;
 }
 
@@ -177,9 +214,32 @@
     -fx-background-color: #f9fafb;
 }
 
-.classroom-table .table-row-cell:selected {
+.classroom-table .table-row-cell:selected,
+.classroom-table .table-row-cell:filled:selected,
+.classroom-table .table-row-cell:odd:filled:selected,
+.classroom-table:focused > .virtual-flow > .clipped-container > .sheet > .table-row-cell:filled:selected {
+    -fx-background: #eef4fa;
     -fx-background-color: #eef4fa;
+    -fx-table-cell-border-color: #dbeafe;
     -fx-text-fill: #0f172a;
+}
+
+.classroom-table .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: #0f172a;
+}
+
+.classroom-table .table-row-cell:empty,
+.classroom-table .table-row-cell:odd:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-table-cell-border-color: transparent;
+}
+
+.classroom-table .table-row-cell:empty .table-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
 }
 
 .classroom-table .table-cell {

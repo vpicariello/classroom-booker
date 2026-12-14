@@ -2,6 +2,8 @@ package com.github.vpicariello.controller;
 
 import com.github.vpicariello.model.Archive;
 import com.github.vpicariello.view.RootPane;
+import com.github.vpicariello.view.nav.NavBar;
+import javafx.scene.control.ToggleButton;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -17,13 +19,31 @@ public class RootController {
         this.rootPane = root;
 
         // Init controllers
-        new NavBarController(archive, root);
+        NavBarController navBarController = new NavBarController(archive, root);
         BookingPaneController bookingController = new BookingPaneController(archive, rootPane.getBookingsPane());
         ClassroomController classroomController = new ClassroomController(archive, root.getClassroomPane());
         ProfessorController professorController = new ProfessorController(archive, root.getProfessorPane());
+        AvailableClassroomsController availableClassroomsController = new AvailableClassroomsController(archive);
 
-        //classroomController.setOnShowBookings(classroom -> );
-        //professorController.setOnShowBookings(professor -> new Bookings);
+        bookingController.setOnOpenAvailableSearch(availableClassroomsController::openDialog);
+        availableClassroomsController.setOnBookClassroom(bookingController::openNewBookingPrefilled);
+
+        classroomController.setOnShowBookings(classroom -> {
+            selectBookingPane();
+            bookingController.filterByClassroom(classroom);
+        });
+
+        professorController.setOnShowBookings(professor -> {
+            selectBookingPane();
+            bookingController.filterByProfessor(professor);
+        });
+    }
+
+    private void selectBookingPane() {
+        NavBar navBar = rootPane.getNavBar();
+        ToggleButton button = navBar.getBookingButton();
+
+        navBar.getToggleGroup().selectToggle(button);
     }
 
     public RootPane getRootPane() {

@@ -28,6 +28,9 @@ public class BookerApplication extends Application {
         this.rootPane = new RootPane();
         this.rootController = new RootController(archive, rootPane);
 
+        // Load archive
+        loadArchive();
+
         // Load css
         URL css = getClass().getResource(STYLE_SHEET_PATH);
         if (css == null) {
@@ -43,14 +46,14 @@ public class BookerApplication extends Application {
         stage.setHeight(800);
         stage.show();
 
-        // Load archive
-        loadArchive();
+        // Update
+        rootController.refresh();
     }
 
     /**
      * Loads the archive and shows a dialog if something failed.
      */
-    private void loadArchive() {
+    private List<FailedLoad> loadArchive() {
         String[] names = {"professors", "classrooms", "bookings", "settings"};
         ThrowingRunnable[] runnables = {
                 archive::loadProfessors,
@@ -74,12 +77,7 @@ public class BookerApplication extends Application {
             }
         }
 
-        if (failed.isEmpty()) {
-            return;
-        }
-
-        // Show dialog that asks if the operator wants to quit or keep using the application with corrupted data
-        // todo: show dialog (feat/ui)
+        return failed;
     }
 
     /**

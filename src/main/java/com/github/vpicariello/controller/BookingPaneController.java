@@ -46,6 +46,7 @@ import java.util.TreeSet;
 import java.util.function.Supplier;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
+import javafx.collections.ListChangeListener;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -90,6 +91,8 @@ public class BookingPaneController {
     private final List<Booking> displayedBookings = new ArrayList<>();
     //Currently selected booking in either Calendar or List view (null if none).
     private Booking selectedBooking = null;
+    //Bookings currently selected (single selection in Calendar/List, or multi-selection in List view for FI4.7).
+    private final List<Booking> selectedBookings = new ArrayList<>();
 
     //Guard flags avoiding recursive listener triggers while updating controls programmatically.
     private boolean updatingFilters = false;
@@ -175,24 +178,25 @@ public class BookingPaneController {
         );
     }
 
-    //Listens to row clicks in BookingsTable (List view) and keeps footer summary, delete buttons (visible/enabled state), and calendar chip selection in sync.
+    //Listens to single or multi-row selection changes in BookingsTable (List view) and keeps footer summary, delete buttons (visible/enabled state), and calendar chip selection in sync (FI4.7).
     private void bindTableSelection() {
-        bookingsPane.getBookingsTable().getSelectionModel().selectedItemProperty().addListener(
-                new ChangeListener<BookingsTable.BookingRow>() {
+        bookingsPane.getBookingsTable().getSelectionModel().getSelectedItems().addListener(
+                new ListChangeListener<BookingsTable.BookingRow>() {
             @Override
-            public void changed(ObservableValue<? extends BookingsTable.BookingRow> obs,
-                    BookingsTable.BookingRow oldRow, BookingsTable.BookingRow newRow) {
-                //Skip events caused by code updates (e.g., refresh or click on a calendar chip) so selectBooking() is not called twice.
+            public void onChanged(ListChangeListener.Change<? extends BookingsTable.BookingRow> change) {
+                //Skip events caused by code updates (e.g., refresh or click on a calendar chip) so selectBookingsFromTable() is not called twice.
                 if (updatingSelection) {
                     return;
                 }
-                if (newRow != null && newRow.getIndex() >= 0 && newRow.getIndex() < displayedBookings.size()) {
-                    //Row selected: map its index back to the real Booking and update footer, delete buttons, and calendar highlight.
-                    selectBooking(displayedBookings.get(newRow.getIndex()));
-                } else {
-                    //No row selected: reset footer summary, disable "Cancella singola", and hide "Cancella future" / "Cancella serie".
-                    selectBooking(null);
+                //Map every selected table row's index back to the real Booking in displayedBookings (Passive View).
+                List<Booking> newlySelected = new ArrayList<>();
+                for (BookingsTable.BookingRow row : bookingsPane.getBookingsTable().getSelectedBookings()) {
+                    if (row != null && row.getIndex() >= 0 && row.getIndex() < displayedBookings.size()) {
+                        newlySelected.add(displayedBookings.get(row.getIndex()));
+                    }
                 }
+                //Update footer summary, delete buttons (disabled/hidden if empty, batch delete if > 1), and calendar chip highlight.
+                selectBookingsFromTable(newlySelected);
             }
         }
         );
@@ -359,10 +363,10 @@ public class BookingPaneController {
             displayedBookings.add(iterator.next());
         }
 
-        //Drop the old selection if that booking was hidden by the new filters.
-        if (selectedBooking != null && !displayedBookings.contains(selectedBooking)) {
-            selectedBooking = null;
-        }
+        //Remove from selectedBookings any booking hidden by the new filters (retainAll keeps only the intersection with displayedBookings).
+        selectedBookings.retainAll(displayedBookings);
+        //Keep single-selection reference in sync: point to the booking only when exactly one is selected, otherwise null.
+        selectedBooking = (selectedBookings.size() == 1) ? selectedBookings.get(0) : null;
 
         //Update the empty-table placeholder so the user distinguishes an empty archive from a filter with 0 results (IU5).
         boolean hasActiveFilter = classroomIdFilter != null
@@ -394,16 +398,16 @@ public class BookingPaneController {
         updateFooterSelection();
     }
 
-    //Converts displayedBookings into formatted Italian table rows (Passive View) and restores any active row selection.
+    //Converts displayedBookings into formatted Italian table rows (Passive View) and restores any active single/multi row selection (FI4.7).
     private void populateBookingsTable() {
         List<BookingsTable.BookingRow> rows = new ArrayList<>(displayedBookings.size());
-        int selectedIndex = -1;
+        List<Integer> selectedIndices = new ArrayList<>();
 
         for (int i = 0; i < displayedBookings.size(); i++) {
             Booking booking = displayedBookings.get(i);
-            //Remember the row position of the currently selected booking so we can highlight it again after reloading the table.
-            if (booking.equals(selectedBooking)) {
-                selectedIndex = i;
+            //Remember every selected row position so single or multi selection is restored after reloading the table.
+            if (selectedBookings.contains(booking)) {
+                selectedIndices.add(i);
             }
             //Build an immutable Passive View row with index i and Italian formatted fields (NF1, NF3, FI4.12).
             rows.add(new BookingsTable.BookingRow(
@@ -418,13 +422,12 @@ public class BookingPaneController {
             ));
         }
 
-        //Pause the table selection listener while replacing rows and restoring the highlighted row (avoids calling selectBooking() again).
+        //Pause the table selection listener while replacing rows and restoring highlighted rows.
         updatingSelection = true;
         bookingsPane.getBookingsTable().setBookings(rows);
-        if (selectedIndex >= 0) {
-            bookingsPane.getBookingsTable().getSelectionModel().select(selectedIndex);
-        } else {
-            bookingsPane.getBookingsTable().clearSelection();
+        bookingsPane.getBookingsTable().clearSelection();
+        for (int idx : selectedIndices) {
+            bookingsPane.getBookingsTable().getSelectionModel().select(idx);
         }
         updatingSelection = false;
     }
@@ -442,8 +445,8 @@ public class BookingPaneController {
                         + " - " + formatActivityType(booking.getActivityType());
                 //Full multi-line Italian description shown when hovering the mouse over the chip.
                 String tooltip = buildBookingTooltip(booking);
-                //True if this booking is currently selected (CalendarCell will highlight it in dark blue).
-                boolean selected = booking.equals(selectedBooking);
+                //True if this booking is part of the active selection (single or multi-selection, FI4.7); CalendarCell will highlight it in dark blue.
+                boolean selected = selectedBookings.contains(booking);
                 //Pass index i so clicking this chip lets bindCalendarCallbacks() find the real Booking in displayedBookings.
                 items.add(new CalendarCell.BookingItem(i, label, tooltip, selected));
             }
@@ -451,15 +454,24 @@ public class BookingPaneController {
         return items;
     }
 
-    //Sets the active booking selection and synchronizes List table row, footer summary/delete buttons, and Calendar chip highlight.
-    private void selectBooking(Booking booking) {
+    //Updates both selectedBooking and selectedBookings for a single selection (or clears both when booking is null).
+    private void setSingleSelectedBooking(Booking booking) {
+        selectedBookings.clear();
+        if (booking != null) {
+            selectedBookings.add(booking);
+        }
         this.selectedBooking = booking;
+    }
 
-        //Pause the table selection listener so updating the table selection from code does not re-invoke selectBooking().
+    //Sets a single active booking selection (e.g., from Calendar view) and synchronizes List table row, footer summary/delete buttons, and Calendar chip highlight.
+    private void selectBooking(Booking booking) {
+        setSingleSelectedBooking(booking);
+
+        //Pause the table selection listener so updating the table selection from code does not re-trigger selection handlers.
         updatingSelection = true;
-        if (booking == null) {
-            bookingsPane.getBookingsTable().clearSelection();
-        } else {
+        //Clear any previous multi-row selection first because in MULTIPLE mode select(idx) adds to existing selected rows.
+        bookingsPane.getBookingsTable().clearSelection();
+        if (booking != null) {
             int idx = displayedBookings.indexOf(booking);
             if (idx >= 0) {
                 bookingsPane.getBookingsTable().getSelectionModel().select(idx);
@@ -469,20 +481,50 @@ public class BookingPaneController {
 
         //Update footer summary text and enable/disable/show/hide the 3 delete buttons.
         updateFooterSelection();
-        //Redraw calendar chips so the selected chip turns dark blue and the previous one returns to light blue.
+        //Redraw calendar chips so the selected chip turns dark blue and the previous ones return to light blue.
         bookingsPane.getCalendar().refreshCells();
     }
 
-    //Updates the bottom footer summary and enables/shows deletion buttons according to FI4.6, FI4.8, and FI4.10.
+    //Synchronizes controller state, footer summary/delete buttons, and Calendar chip highlight after a single or multi-row selection in List view (FI4.7).
+    private void selectBookingsFromTable(List<Booking> bookings) {
+        selectedBookings.clear();
+        if (bookings != null) {
+            for (Booking booking : bookings) {
+                //Avoid duplicates while copying the currently selected rows from BookingsTable.
+                if (booking != null && !selectedBookings.contains(booking)) {
+                    selectedBookings.add(booking);
+                }
+            }
+        }
+        //Keep selectedBooking set only when exactly one booking is selected; otherwise set it to null (0 or multiple selections).
+        this.selectedBooking = (selectedBookings.size() == 1) ? selectedBookings.get(0) : null;
+
+        //Update footer summary text and enable/disable/show/hide the 3 delete buttons.
+        updateFooterSelection();
+        //Redraw calendar chips so all selected chips turn dark blue and unselected ones return to light blue.
+        bookingsPane.getCalendar().refreshCells();
+    }
+
+    //Updates the bottom footer summary and enables/shows deletion buttons according to FI4.6, FI4.7, FI4.8, and FI4.10.
     private void updateFooterSelection() {
-        //Case 1: nothing selected -> show default text, disable "Cancella singola", and hide "Cancella future" / "Cancella serie".
-        if (selectedBooking == null) {
+        //Case 1: nothing selected -> restore default button label, show default text, disable "Cancella singola", and hide "Cancella future" / "Cancella serie".
+        if (selectedBookings.isEmpty()) {
+            bookingsPane.getDeleteSingleButton().setText("Cancella singola");
             bookingsPane.clearSelectedSummary();
             bookingsPane.setDeleteButtonsState(false, false, false);
             return;
         }
 
-        //Build the one-line Italian summary shown on the left side of the footer.
+        //Case 2: multiple bookings selected in List view -> show count, update button label for multi-delete, keep it enabled so UC17 2a can report past items, and hide series buttons (FI4.7).
+        if (selectedBookings.size() > 1) {
+            bookingsPane.setSelectedSummary(selectedBookings.size() + " prenotazioni selezionate");
+            bookingsPane.getDeleteSingleButton().setText("Cancella selezionate (" + selectedBookings.size() + ")");
+            bookingsPane.setDeleteButtonsState(true, false, false);
+            return;
+        }
+
+        //Case 3: exactly one booking selected -> restore "Cancella singola" label and build the one-line Italian summary shown on the left side of the footer.
+        bookingsPane.getDeleteSingleButton().setText("Cancella singola");
         String summary = DATE_FORMATTER.format(selectedBooking.getDate())
                 + " " + formatTimeRange(selectedBooking)
                 + " | " + formatClassroomForBooking(selectedBooking)
@@ -891,7 +933,7 @@ public class BookingPaneController {
         try {
             request.apply();
             dialog.closeDialog();
-            selectedBooking = booking;
+            setSingleSelectedBooking(booking);
             refresh();
             YearMonth targetMonth = YearMonth.from(date);
             if (!targetMonth.equals(bookingsPane.getCalendar().currentMonthProperty().get())) {
@@ -979,7 +1021,7 @@ public class BookingPaneController {
         try {
             groupRequest.apply();
             dialog.closeDialog();
-            selectedBooking = firstOccurrence;
+            setSingleSelectedBooking(firstOccurrence);
             refresh();
             if (firstOccurrence != null) {
                 YearMonth targetMonth = YearMonth.from(firstOccurrence.getDate());
@@ -1108,7 +1150,7 @@ public class BookingPaneController {
             modifiedRequest.apply();
             conflictsDialog.closeDialog();
             parentDialog.closeDialog();
-            selectedBooking = firstOccurrence;
+            setSingleSelectedBooking(firstOccurrence);
             refresh();
             if (firstOccurrence != null) {
                 YearMonth targetMonth = YearMonth.from(firstOccurrence.getDate());
@@ -1280,8 +1322,13 @@ public class BookingPaneController {
         return (msg == null || msg.trim().isEmpty()) ? "errore imprevisto" : msg;
     }
 
-    //Deletes the selected single booking or single occurrence of a recurring series after Italian confirmation (UC17, FI4.6, FI4.10, IU2, FI5.2, FI5.5).
+    //Deletes the selected single booking/occurrence, or delegates to multi-delete when multiple rows are selected in List view (UC17, FI4.6, FI4.7, FI4.10, IU2, FI5.2, FI5.5).
     private void handleDeleteSingleBooking() {
+        //If multiple rows are selected in List view, run the multi-delete flow instead of single deletion (FI4.7).
+        if (selectedBookings.size() > 1) {
+            handleDeleteMultipleBookings();
+            return;
+        }
         if (selectedBooking == null) {
             return;
         }
@@ -1319,7 +1366,7 @@ public class BookingPaneController {
 
         try {
             archive.removeBooking(selectedBooking);
-            selectedBooking = null;
+            setSingleSelectedBooking(null);
             refresh();
         } catch (IOException ex) {
             showErrorAlert(
@@ -1329,6 +1376,100 @@ public class BookingPaneController {
             );
             refresh();
         }
+    }
+
+    //Deletes all currently selected bookings/occurrences in a single operation after checking that none has started yet (UC17, FI4.7, FI4.10, IU2, FI5.2, FI5.5).
+    private void handleDeleteMultipleBookings() {
+        //Copy the selection into a local list so iteration stays safe if the UI refreshes during or after deletion.
+        List<Booking> targets = new ArrayList<>(selectedBookings);
+        if (targets.isEmpty()) {
+            return;
+        }
+
+        //Check all selected bookings against Archive's clock first; if any is already started or past, list them and delete nothing (UC17 2a, FI4.10).
+        List<Booking> nonDeletable = new ArrayList<>();
+        for (Booking booking : targets) {
+            if (!isFuture(booking)) {
+                nonDeletable.add(booking);
+            }
+        }
+        if (!nonDeletable.isEmpty()) {
+            StringBuilder details = new StringBuilder();
+            details.append("Le seguenti prenotazioni sono già iniziate o concluse e non possono essere cancellate:\n\n");
+            //Cap the displayed list at 10 items so the error dialog remains readable on screen.
+            int shown = Math.min(nonDeletable.size(), 10);
+            for (int i = 0; i < shown; i++) {
+                details.append(formatBookingBullet(nonDeletable.get(i))).append("\n");
+            }
+            if (nonDeletable.size() > shown) {
+                details.append("... e altre ").append(nonDeletable.size() - shown).append(" prenotazioni.\n");
+            }
+            details.append("\nNessuna prenotazione è stata cancellata.");
+            showErrorAlert(
+                    "Cancellazione non consentita",
+                    "Almeno una prenotazione selezionata è già iniziata o conclusa.",
+                    details.toString()
+            );
+            updateFooterSelection();
+            return;
+        }
+
+        //Build the Italian confirmation message stating how many bookings will be deleted and listing them (UC17, IU2).
+        StringBuilder content = new StringBuilder();
+        content.append("Verranno cancellate ").append(targets.size()).append(" prenotazioni:\n\n");
+        int shown = Math.min(targets.size(), 10);
+        for (int i = 0; i < shown; i++) {
+            content.append(formatBookingBullet(targets.get(i))).append("\n");
+        }
+        if (targets.size() > shown) {
+            content.append("... e altre ").append(targets.size() - shown).append(" prenotazioni.\n");
+        }
+
+        //Check the full target list (not only the first 10 shown) to inform the operator when series occurrences are included (UC17).
+        boolean includesSeriesOccurrence = false;
+        for (Booking booking : targets) {
+            if (booking instanceof GroupedBooking) {
+                includesSeriesOccurrence = true;
+                break;
+            }
+        }
+        if (includesSeriesOccurrence) {
+            content.append("\nPer le prenotazioni appartenenti a una serie verranno rimosse solo le occorrenze selezionate; le altre occorrenze resteranno invariate.");
+        }
+
+        boolean confirmed = askConfirmation(
+                "Conferma cancellazione multipla",
+                "Confermare la cancellazione di " + targets.size() + " prenotazioni selezionate?",
+                content.toString()
+        );
+        if (!confirmed) {
+            return;
+        }
+
+        //Remove each selected booking through Archive and persist changes; refresh even on IOException to stay in sync with disk (FI5.2, FI5.5).
+        try {
+            for (Booking booking : targets) {
+                archive.removeBooking(booking);
+            }
+            setSingleSelectedBooking(null);
+            refresh();
+        } catch (IOException ex) {
+            showErrorAlert(
+                    "Errore di salvataggio",
+                    "Impossibile salvare la cancellazione multipla su file.",
+                    "La modifica non riuscita è stata annullata per mantenere coerente l'archivio (" + safeErrorMessage(ex) + ")."
+            );
+            refresh();
+        }
+    }
+
+    //Formats a compact single-line Italian bullet describing a booking for multi-delete error and confirmation dialogs.
+    private String formatBookingBullet(Booking booking) {
+        return "• " + DATE_FORMATTER.format(booking.getDate())
+                + " " + formatTimeRange(booking)
+                + " | " + formatClassroomForBooking(booking)
+                + " | " + formatProfessorForBooking(booking)
+                + " (" + formatActivityType(booking.getActivityType()) + ")";
     }
 
     //Deletes future occurrences of the selected recurring series starting from a user-chosen date >= today (UC18 3a, FI4.9, FI4.10, IU2, FI5.2, FI5.5).
@@ -1394,7 +1535,7 @@ public class BookingPaneController {
                     archive.removeBooking(occurrence);
                 }
             }
-            selectedBooking = null;
+            setSingleSelectedBooking(null);
             refresh();
         } catch (IOException ex) {
             showErrorAlert(
@@ -1457,7 +1598,7 @@ public class BookingPaneController {
 
         try {
             archive.removeFutureBookings(group);
-            selectedBooking = null;
+            setSingleSelectedBooking(null);
             refresh();
         } catch (IOException ex) {
             showErrorAlert(

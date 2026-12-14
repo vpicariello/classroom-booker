@@ -93,7 +93,7 @@ public class RootPane extends GridPane {
      *
      * @param content the new content
      * @pre {@code content != null}
-     * @post {@link currentContent} is now set to the {@code content} argument
+     * @post {@code currentContent} is now set to the {@code content} argument
      */
     public void setContentPane(@NotNull Region content) {
         if (currentContent == content) {

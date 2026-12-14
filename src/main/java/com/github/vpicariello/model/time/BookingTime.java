@@ -8,7 +8,7 @@ import java.util.Objects;
 /**
  * @brief Represents a booking timestamp at which a booking starts or ends.
  * <p>
- * Pairs a calendar {@link LocalDate} with an admitted {@link BookingHour}. Implements {@link Comparable}
+ * Pairs a calendar {@code LocalDate} with an admitted {@link BookingHour}. Implements {@code Comparable}
  * providing natural chronological ordering (first by {@code date}, then by {@code hour}).
  *
  * @see BookingHour
@@ -46,7 +46,7 @@ public class BookingTime implements Comparable<BookingTime> {
     /**
      * @brief Returns the calendar date of this timestamp.
      *
-     * @return The {@link LocalDate} component.
+     * @return The {@code LocalDate} component.
      */
     public LocalDate getDate() {
         return date;
@@ -134,7 +134,7 @@ public class BookingTime implements Comparable<BookingTime> {
      * @brief Compares this timestamp with another in ascending chronological order.
      * <p>
      * Compares {@code date} first; if both timestamps share the same date, breaks ties using
-     * {@link BookingHour#compareTo(BookingHour)}.
+     * {@code BookingHour.compareTo(BookingHour)}.
      *
      * @param other {@link BookingTime} to compare against.
      * @return Negative integer, zero, or positive integer if this timestamp precedes, matches,

@@ -11,7 +11,7 @@ import java.util.*;
  * of {@code 15} minutes ({@link #MINUTES_INCREMENT}). Objects of this class cannot be instantiated directly
  * from outside ({@code BookingHour(int, int)} is private); pre-created instances are exposed
  * in the read-only list {@link #HOURS} and retrieved through static factory and search methods
- * such as {@link #fromString(String)}, {@link #fromTime(int, int)}, and {@link #allMatching(String)}.
+ * such as {@code fromString(String)}, {@code fromTime(int, int)}, and {@code allMatching(String)}.
  * <p>
  * The natural ordering of the class is strictly chronological in ascending order
  * (e.g., {@code 8:00} comes before {@code 9:00}).

@@ -11,7 +11,10 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.text.Text;
+import java.util.ArrayList;
 import javafx.util.Callback;
+import java.util.Collections;
+import javafx.scene.control.SelectionMode;
 
 /**
  * @brief Table view displaying bookings in list mode (FI4.1).
@@ -156,6 +159,8 @@ public class BookingsTable extends TableView<BookingsTable.BookingRow> {
         getStyleClass().add("bookings-table");
         setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         setPlaceholder(placeholderLabel);
+        //Enable multi-row selection (Ctrl/Shift + click) for multi-delete (FI4.7, UC17).
+        getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
 
         //Add the 7 non-sortable columns preserving the chronological order provided by the controller (FI4.1).
         getColumns().add(createColumn("Data", 95, new Callback<BookingRow, String>() {
@@ -261,6 +266,14 @@ public class BookingsTable extends TableView<BookingsTable.BookingRow> {
      */
     public BookingRow getSelectedBooking() {
         return getSelectionModel().getSelectedItem();
+    }
+    
+    /**
+     * @brief Returns all currently selected booking rows (FI4.7, UC17).
+     * @return Unmodifiable list of selected `BookingRow` items (empty if none).
+     */
+    public List<BookingRow> getSelectedBookings() {
+        return Collections.unmodifiableList(new ArrayList<>(getSelectionModel().getSelectedItems()));
     }
 
     /**

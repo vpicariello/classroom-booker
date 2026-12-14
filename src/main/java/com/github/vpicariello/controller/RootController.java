@@ -18,6 +18,12 @@ public class RootController {
 
         // Init controllers
         new NavBarController(archive, root);
+        BookingPaneController bookingController = new BookingPaneController(archive, rootPane.getBookingsPane());
+        ClassroomController classroomController = new ClassroomController(archive, root.getClassroomPane());
+        ProfessorController professorController = new ProfessorController(archive, root.getProfessorPane());
+
+        //classroomController.setOnShowBookings(classroom -> );
+        //professorController.setOnShowBookings(professor -> new Bookings);
     }
 
     public RootPane getRootPane() {

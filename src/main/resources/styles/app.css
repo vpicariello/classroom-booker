@@ -46,6 +46,7 @@
 .root-pane-title .label {
     -fx-font-size: 28px;
     -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
 }
 
 .logo .label {
@@ -101,7 +102,8 @@
 }
 
 .navbar-button:selected .ikonli-font-icon {
-    -fx-icon-color: #0f172a;
+    -fx-icon-color: #2b5b84;
+    -fx-stroke: #2b5b84;
 }
 
 
@@ -127,7 +129,7 @@
 }
 
 .navbar-button-bottom .ikonli-font-icon {
-    -fx-icon-color: #0f0f0f;
+    -fx-icon-color: #0f172a;
     -fx-icon-size: 28;
 }
 

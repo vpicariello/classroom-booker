@@ -10,6 +10,8 @@ import com.github.vpicariello.view.booking.AvailableClassroomsTable.AvailableCla
 import javafx.scene.control.DialogPane;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.control.Button;
+import java.time.format.ResolverStyle;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -22,7 +24,8 @@ import java.util.List;
  * Controller for the available classrooms search dialog.
  */
 public class AvailableClassroomsController {
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
     @FunctionalInterface
     public interface BookCallback {
@@ -36,6 +39,7 @@ public class AvailableClassroomsController {
     private LocalDate lastDate;
     private BookingHour lastStartHour;
     private BookingHour lastEndHour;
+    private Classroom pendingClassroom;
 
     public AvailableClassroomsController(Archive archive) {
         if (archive == null) {
@@ -56,7 +60,7 @@ public class AvailableClassroomsController {
     private void addKeyboardShortcuts() {
         DialogPane pane = dialog.getDialogPane();
         pane.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-            if (event.getCode() == KeyCode.ENTER) {
+            if (event.getCode() == KeyCode.ENTER && !(event.getTarget() instanceof Button)) {
                 event.consume();
                 handleSearch();
             } else if (event.getCode() == KeyCode.ESCAPE) {
@@ -77,7 +81,11 @@ public class AvailableClassroomsController {
         LocalDate defaultDate = getDefaultWeekday();
         dialog.reset(defaultDate);
         handleSearch();
+        pendingClassroom = null;
         dialog.showAndWait();
+        if (pendingClassroom != null && onBookClassroom != null) {
+            onBookClassroom.onBook(pendingClassroom, lastDate, lastStartHour, lastEndHour);
+        }
     }
 
     private LocalDate getDefaultWeekday() {
@@ -152,13 +160,15 @@ public class AvailableClassroomsController {
         }
 
         dialog.getTable().setRows(rows);
+        String slotSummary = DATE_FORMATTER.format(date) + ", "
+                + dialog.getStartHourBox().getValue() + "-" + dialog.getEndHourBox().getValue();
         if (rows.isEmpty()) {
             dialog.getTable().setEmptyMessage("Nessuna aula disponibile per la fascia oraria indicata.");
             dialog.setStatusMessage("");
         } else if (rows.size() == 1) {
-            dialog.setStatusMessage("1 aula disponibile");
+            dialog.setStatusMessage("1 aula disponibile (" + slotSummary + ")");
         } else {
-            dialog.setStatusMessage(rows.size() + " aule disponibili");
+            dialog.setStatusMessage(rows.size() + " aule disponibili (" + slotSummary + ")");
         }
     }
 
@@ -170,8 +180,8 @@ public class AvailableClassroomsController {
         if (classroom == null) {
             return;
         }
+        pendingClassroom = classroom;
         dialog.closeDialog();
-        onBookClassroom.onBook(classroom, lastDate, lastStartHour, lastEndHour);
     }
 
     private LocalDate parseSelectedDate() {

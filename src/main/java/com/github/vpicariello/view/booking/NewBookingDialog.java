@@ -357,7 +357,8 @@ public class NewBookingDialog extends Dialog<Void> {
                     @Override
                     public void updateItem(LocalDate item, boolean empty) {
                         super.updateItem(item, empty);
-                        //Reset style class before checking because JavaFX recycles cells across months.
+                        //Reset disabled state and style class before checking because JavaFX recycles cells across months.
+                        setDisable(false);
                         getStyleClass().remove("weekend-day-cell");
                         if (!empty && item != null) {
                             DayOfWeek dow = item.getDayOfWeek();

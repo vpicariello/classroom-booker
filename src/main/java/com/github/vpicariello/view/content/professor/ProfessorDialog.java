@@ -1,5 +1,7 @@
 package com.github.vpicariello.view.content.professor;
 
+import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.Region;
@@ -87,6 +89,24 @@ public class ProfessorDialog extends Dialog<Void> {
 
         getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         getDialogPane().setContent(content);
+
+        ChangeListener<String> clearErrorOnEdit = (obs, oldVal, newVal) -> {
+            if (errorLabel.isVisible()) {
+                setErrorMessage("");
+            }
+        };
+        emailField.textProperty().addListener(clearErrorOnEdit);
+        nameField.textProperty().addListener(clearErrorOnEdit);
+        surnameField.textProperty().addListener(clearErrorOnEdit);
+
+        setOnShown(event -> Platform.runLater(() -> {
+            if (emailField.isEditable() && !emailField.isDisabled()) {
+                emailField.requestFocus();
+            } else {
+                nameField.requestFocus();
+                nameField.positionCaret(nameField.getText() == null ? 0 : nameField.getText().length());
+            }
+        }));
     }
 
     /** Configures the dialog for adding a new professor (UC6). */

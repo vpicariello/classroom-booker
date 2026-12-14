@@ -261,7 +261,7 @@ public class ClassroomController {
             showErrorAlert(
                     "Errore di salvataggio",
                     "Impossibile rimuovere l'aula " + row.getId() + ".",
-                    e.getMessage()
+                    "Le modifiche sono state annullate per mantenere coerente l'archivio. Verifica i permessi di scrittura e riprova."
             );
         }
     }
@@ -335,14 +335,20 @@ public class ClassroomController {
             }
             refresh();
             return true;
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            showErrorAlert("Dati non validi", "Impossibile salvare l'aula.", e.getMessage());
+        } catch (IllegalStateException e) {
+            String details = editMode.get()
+                    ? "L'aula selezionata non è più presente nell'archivio."
+                    : "Esiste già un'aula registrata con il codice inserito.";
+            showErrorAlert("Dati non validi", "Impossibile salvare l'aula.", details);
+            return false;
+        } catch (IllegalArgumentException e) {
+            showErrorAlert("Dati non validi", "Impossibile salvare l'aula.", "Controlla i campi inseriti e riprova.");
             return false;
         } catch (IOException e) {
             showErrorAlert(
                     "Errore di salvataggio",
                     "Impossibile salvare le modifiche su file. Le modifiche sono state annullate.",
-                    e.getMessage()
+                    "Verifica i permessi di scrittura nella cartella dell'archivio e riprova."
             );
             return false;
         }

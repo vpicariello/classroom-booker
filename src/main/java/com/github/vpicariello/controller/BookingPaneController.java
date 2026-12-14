@@ -940,7 +940,7 @@ public class BookingPaneController {
                 bookingsPane.getCalendar().currentMonthProperty().set(targetMonth);
             }
         } catch (IOException ex) {
-            dialog.showError("Errore di salvataggio su file: la prenotazione è stata annullata (" + safeErrorMessage(ex) + ").");
+            dialog.showError("Errore di salvataggio su file: la prenotazione è stata annullata. Verifica i permessi di scrittura e riprova.");
         }
     }
 
@@ -1030,7 +1030,7 @@ public class BookingPaneController {
                 }
             }
         } catch (IOException ex) {
-            dialog.showError("Errore di salvataggio su file: la serie è stata annullata (" + safeErrorMessage(ex) + ").");
+            dialog.showError("Errore di salvataggio su file: la serie è stata annullata. Verifica i permessi di scrittura e riprova.");
         }
     }
 
@@ -1160,7 +1160,7 @@ public class BookingPaneController {
             }
         } catch (IOException ex) {
             rollbackGroupReplacements(group, addedReplacements, removedOriginals);
-            conflictsDialog.showError("Errore di salvataggio su file: la serie è stata annullata (" + safeErrorMessage(ex) + ").");
+            conflictsDialog.showError("Errore di salvataggio su file: la serie è stata annullata. Verifica i permessi di scrittura e riprova.");
         }
     }
 
@@ -1316,12 +1316,6 @@ public class BookingPaneController {
         }
     }
 
-    //Returns a non-empty error detail string from an exception for Italian alert/error messages.
-    private static String safeErrorMessage(Exception ex) {
-        String msg = (ex == null) ? null : ex.getMessage();
-        return (msg == null || msg.trim().isEmpty()) ? "errore imprevisto" : msg;
-    }
-
     //Deletes the selected single booking/occurrence, or delegates to multi-delete when multiple rows are selected in List view (UC17, FI4.6, FI4.7, FI4.10, IU2, FI5.2, FI5.5).
     private void handleDeleteSingleBooking() {
         //If multiple rows are selected in List view, run the multi-delete flow instead of single deletion (FI4.7).
@@ -1372,7 +1366,7 @@ public class BookingPaneController {
             showErrorAlert(
                     "Errore di salvataggio",
                     "Impossibile salvare la cancellazione su file.",
-                    "La modifica è stata annullata per mantenere coerente l'archivio (" + safeErrorMessage(ex) + ")."
+                    "La modifica è stata annullata per mantenere coerente l'archivio. Verifica i permessi di scrittura e riprova."
             );
             refresh();
         }
@@ -1457,7 +1451,7 @@ public class BookingPaneController {
             showErrorAlert(
                     "Errore di salvataggio",
                     "Impossibile salvare la cancellazione multipla su file.",
-                    "La modifica non riuscita è stata annullata per mantenere coerente l'archivio (" + safeErrorMessage(ex) + ")."
+                    "La modifica non riuscita è stata annullata per mantenere coerente l'archivio. Verifica i permessi di scrittura e riprova."
             );
             refresh();
         }
@@ -1541,7 +1535,7 @@ public class BookingPaneController {
             showErrorAlert(
                     "Errore di salvataggio",
                     "Impossibile salvare la cancellazione delle occorrenze su file.",
-                    "Si è verificato un errore durante il salvataggio (" + safeErrorMessage(ex) + ")."
+                    "Si è verificato un errore durante il salvataggio. Verifica i permessi di scrittura e riprova."
             );
             refresh();
         }
@@ -1604,7 +1598,7 @@ public class BookingPaneController {
             showErrorAlert(
                     "Errore di salvataggio",
                     "Impossibile salvare la cancellazione della serie su file.",
-                    "La modifica è stata annullata per mantenere coerente l'archivio (" + safeErrorMessage(ex) + ")."
+                    "La modifica è stata annullata per mantenere coerente l'archivio. Verifica i permessi di scrittura e riprova."
             );
             refresh();
         }

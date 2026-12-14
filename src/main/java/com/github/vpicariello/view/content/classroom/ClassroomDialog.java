@@ -1,6 +1,5 @@
 package com.github.vpicariello.view.content.classroom;
 
-import com.github.vpicariello.model.classroom.Building;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -19,6 +18,7 @@ import javafx.scene.layout.VBox;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URL;
+import java.util.Collection;
 
 /**
  * Modal dialog for registering a new classroom (UC1) or editing an existing one (UC2).
@@ -35,7 +35,7 @@ public class ClassroomDialog extends Dialog<Void> {
     private final TextField idField;
     private final Label idHintLabel;
     private final TextField nameField;
-    private final ComboBox<Building> buildingCombo;
+    private final ComboBox<String> buildingCombo;
     private final TextField floorField;
     private final TextField capacityField;
     private final Label errorLabel;
@@ -43,9 +43,15 @@ public class ClassroomDialog extends Dialog<Void> {
     private final Button cancelButton;
 
     /**
-     * Creates a reusable classroom form dialog.
+     * Creates a reusable classroom form dialog populated with the selectable building codes.
+     *
+     * @param availableBuildings Building codes shown in the building selector.
+     * @pre {@code availableBuildings != null}.
      */
-    public ClassroomDialog() {
+    public ClassroomDialog(@NotNull Collection<String> availableBuildings) {
+        if (availableBuildings == null) {
+            throw new IllegalArgumentException("availableBuildings must not be null.");
+        }
         URL cssUrl = getClass().getResource(STYLE_SHEET_PATH);
         if (cssUrl != null) {
             getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
@@ -91,7 +97,7 @@ public class ClassroomDialog extends Dialog<Void> {
         // Building, floor, and capacity in a compact row grid
         Label buildingLabel = createFieldLabel("Edificio");
         this.buildingCombo = new ComboBox<>();
-        buildingCombo.getItems().addAll(Building.VALUES);
+        buildingCombo.getItems().addAll(availableBuildings);
         buildingCombo.setMaxWidth(Double.MAX_VALUE);
         buildingCombo.getStyleClass().add("form-combo");
         buildingCombo.setButtonCell(createBuildingCell());
@@ -168,15 +174,15 @@ public class ClassroomDialog extends Dialog<Void> {
         return label;
     }
 
-    private ListCell<Building> createBuildingCell() {
-        return new ListCell<Building>() {
+    private ListCell<String> createBuildingCell() {
+        return new ListCell<String>() {
             @Override
-            protected void updateItem(Building item, boolean empty) {
+            protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
                     setText(null);
                 } else {
-                    setText("Edificio " + item.name());
+                    setText("Edificio " + item);
                 }
             }
         };
@@ -191,7 +197,7 @@ public class ClassroomDialog extends Dialog<Void> {
         idField.clear();
         idHintLabel.setText("Lettere, cifre e trattini, massimo 20 caratteri.");
         nameField.clear();
-        buildingCombo.setValue(Building.A);
+        buildingCombo.setValue(buildingCombo.getItems().isEmpty() ? null : buildingCombo.getItems().get(0));
         floorField.setText("0");
         capacityField.clear();
     }
@@ -245,11 +251,11 @@ public class ClassroomDialog extends Dialog<Void> {
     }
 
     /**
-     * Returns the campus building selector.
+     * Returns the campus building code selector.
      *
-     * @return Non-null {@code ComboBox} of {@code Building}.
+     * @return Non-null {@code ComboBox} of building codes.
      */
-    public @NotNull ComboBox<Building> getBuildingCombo() {
+    public @NotNull ComboBox<String> getBuildingCombo() {
         return buildingCombo;
     }
 

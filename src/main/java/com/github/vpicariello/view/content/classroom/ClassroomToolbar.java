@@ -1,6 +1,5 @@
 package com.github.vpicariello.view.content.classroom;
 
-import com.github.vpicariello.model.classroom.Building;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -30,7 +29,7 @@ import java.util.List;
 public class ClassroomToolbar extends HBox {
 
     private final TextField searchField;
-    private final ComboBox<Building> buildingFilter;
+    private final ComboBox<String> buildingFilter;
     private final TextField minCapacityField;
     private final Button clearFiltersButton;
     private final Button addButton;
@@ -100,17 +99,17 @@ public class ClassroomToolbar extends HBox {
         );
     }
 
-    private ListCell<Building> createBuildingCell() {
-        return new ListCell<Building>() {
+    private ListCell<String> createBuildingCell() {
+        return new ListCell<String>() {
             @Override
-            protected void updateItem(Building item, boolean empty) {
+            protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty) {
                     setText(null);
                 } else if (item == null) {
                     setText("Tutti gli edifici");
                 } else {
-                    setText("Edificio " + item.name());
+                    setText("Edificio " + item);
                 }
             }
         };
@@ -122,10 +121,10 @@ public class ClassroomToolbar extends HBox {
      * Preserves the current selection when still present among {@code buildings};
      * otherwise resets the filter to all buildings ({@code null}).
      *
-     * @param buildings Active buildings to display after the "all buildings" option.
+     * @param buildings Active building codes to display after the "all buildings" option.
      */
-    public void setAvailableBuildings(@NotNull Collection<Building> buildings) {
-        List<Building> expected = new ArrayList<>(buildings.size() + 1);
+    public void setAvailableBuildings(@NotNull Collection<String> buildings) {
+        List<String> expected = new ArrayList<>(buildings.size() + 1);
         expected.add(null);
         expected.addAll(buildings);
 
@@ -133,7 +132,7 @@ public class ClassroomToolbar extends HBox {
             return;
         }
 
-        Building current = buildingFilter.getValue();
+        String current = buildingFilter.getValue();
         buildingFilter.getItems().setAll(expected);
         buildingFilter.setValue((current != null && buildings.contains(current)) ? current : null);
     }
@@ -161,7 +160,7 @@ public class ClassroomToolbar extends HBox {
      *
      * @return Non-null building {@code ComboBox}.
      */
-    public @NotNull ComboBox<Building> getBuildingFilter() {
+    public @NotNull ComboBox<String> getBuildingFilter() {
         return buildingFilter;
     }
 

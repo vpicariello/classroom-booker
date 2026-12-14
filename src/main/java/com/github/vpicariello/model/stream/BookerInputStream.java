@@ -10,7 +10,7 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 
 /**
- * {@link InputStream} decorator. Extends {@link DataInputStream} to add logic to read
+ * {@code InputStream} decorator. Extends {@code DataInputStream} to add logic to read
  * more data types from the stream.
  */
 public class BookerInputStream extends DataInputStream {
@@ -26,7 +26,7 @@ public class BookerInputStream extends DataInputStream {
 
 
     /**
-     * Reads a {@link LocalDate} from the stream.
+     * Reads a {@code LocalDate} from the stream.
      *
      * @return the read date
      * @throws IOException if an I/O error occurs

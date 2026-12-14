@@ -15,6 +15,7 @@ import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
 import javafx.beans.property.SimpleObjectProperty;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -132,7 +133,7 @@ public class AvailableClassroomsTable extends TableView<AvailableClassroomsTable
 
         TableColumn<AvailableClassroomRow, Void> actionCol = createActionColumn();
 
-        getColumns().addAll(idCol, nameCol, buildingCol, floorCol, capacityCol, actionCol);
+        getColumns().addAll(Arrays.asList(idCol, nameCol, buildingCol, floorCol, capacityCol, actionCol));
     }
 
     private TableColumn<AvailableClassroomRow, String> createTextColumn(

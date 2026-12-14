@@ -827,7 +827,7 @@ public class Archive {
     /**
      * Returns {@code true} if the argument is a valid string to use as the email domain.
      * If this method returns {@code true}, using the same string when calling {@link Archive#setEmailDomain(String)}
-     * will never throw an {@link IllegalArgumentException}.
+     * will never throw an {@code IllegalArgumentException}.
      *
      * @param emailDomain the domain
      * @return {@code true} if the argument is a valid email domain
@@ -910,7 +910,7 @@ public class Archive {
      *
      * Missing files are ignored unless loaded bookings depend on missing classrooms or professors (FI5.4).
      *
-     * @return Unmodifiable list of {@link FailedLoad} entries for storages that failed to load (empty if all succeeded).
+     * @return Unmodifiable list of {@code FailedLoad} entries for storages that failed to load (empty if all succeeded).
      */
     public @NotNull List<FailedLoad> loadAll() {
         List<FailedLoad> failed = new ArrayList<>();
@@ -1022,7 +1022,7 @@ public class Archive {
     }
 
     /**
-     * Executes a bulk save using {@link PersistentFileStorage#bulkSave(Collection)}.
+     * Executes a bulk save using {@code PersistentFileStorage.bulkSave(Collection)}.
      *
      * @param storages the storages to save
      */

@@ -5,7 +5,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Represents a collision that happened when creating a booking request.
  * This class holds a reference to the bookings before and after the booking that conflicted.
- * A collision check which one conflicted, check for overlaps with {@link Booking#overlaps(Booking)}.
+ * A collision check which one conflicted, check for overlaps with {@code Booking.overlaps(Booking)}.
  */
 public class Collision {
 

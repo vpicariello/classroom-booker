@@ -460,7 +460,7 @@ public class BookingHandler {
      * Removes all bookings (including past ones and series occurrences) matching {@code predicate}.
      *
      * Used during startup recovery (FI5.6) to discard bookings referencing missing classrooms
-     * or professors, bypassing the future-only restriction of {@link #removeBooking(Booking)}.
+     * or professors, bypassing the future-only restriction of {@code removeBooking(Booking)}.
      * Empty recurring groups are automatically removed.
      *
      * @param predicate Predicate identifying bookings to discard.

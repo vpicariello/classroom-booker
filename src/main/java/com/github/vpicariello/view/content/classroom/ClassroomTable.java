@@ -1,6 +1,5 @@
 package com.github.vpicariello.view.content.classroom;
 
-import com.github.vpicariello.model.classroom.Building;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -17,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -39,7 +39,7 @@ public class ClassroomTable extends TableView<ClassroomTable.ClassroomRow> {
 
         private final String id;
         private final String name;
-        private final Building building;
+        private final String building;
         private final int floor;
         private final int capacity;
 
@@ -48,14 +48,14 @@ public class ClassroomTable extends TableView<ClassroomTable.ClassroomRow> {
          *
          * @param id       Unique classroom code.
          * @param name     Display name of the classroom.
-         * @param building Campus building hosting the classroom.
+         * @param building Campus building code hosting the classroom.
          * @param floor    Floor number inside the building.
          * @param capacity Maximum seat capacity.
          */
         public ClassroomRow(
                 @NotNull String id,
                 @NotNull String name,
-                @NotNull Building building,
+                @NotNull String building,
                 int floor,
                 int capacity
         ) {
@@ -95,11 +95,11 @@ public class ClassroomTable extends TableView<ClassroomTable.ClassroomRow> {
         }
 
         /**
-         * Returns the campus building of the classroom.
+         * Returns the campus building code of the classroom.
          *
-         * @return Non-null {@code Building}.
+         * @return Non-null building code.
          */
-        public @NotNull Building getBuilding() {
+        public @NotNull String getBuilding() {
             return building;
         }
 
@@ -146,7 +146,7 @@ public class ClassroomTable extends TableView<ClassroomTable.ClassroomRow> {
         TableColumn<ClassroomRow, String> nameCol = createTextColumn("Nome", ClassroomRow::getName, 160, 240);
         TableColumn<ClassroomRow, String> buildingCol = createCenteredTextColumn(
                 "Edificio",
-                row -> "Edificio " + row.getBuilding().name(),
+                row -> "Edificio " + row.getBuilding(),
                 95,
                 115
         );
@@ -165,7 +165,7 @@ public class ClassroomTable extends TableView<ClassroomTable.ClassroomRow> {
         TableColumn<ClassroomRow, Void> bookingsCol = createBookingsColumn();
         TableColumn<ClassroomRow, Void> actionsCol = createActionsColumn();
 
-        getColumns().addAll(idCol, nameCol, buildingCol, floorCol, capacityCol, bookingsCol, actionsCol);
+        getColumns().addAll(Arrays.asList(idCol, nameCol, buildingCol, floorCol, capacityCol, bookingsCol, actionsCol));
     }
 
     private TableColumn<ClassroomRow, String> createTextColumn(

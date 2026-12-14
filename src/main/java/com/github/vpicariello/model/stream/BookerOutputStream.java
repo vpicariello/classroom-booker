@@ -7,7 +7,7 @@ import java.io.*;
 import java.time.LocalDate;
 
 /**
- * {@link OutputStream} decorator. Extends {@link DataOutputStream} to add logic to write
+ * {@code OutputStream} decorator. Extends {@code DataOutputStream} to add logic to write
  * more data types to the stream.
  */
 public class BookerOutputStream extends DataOutputStream {
@@ -22,7 +22,7 @@ public class BookerOutputStream extends DataOutputStream {
     }
 
     /**
-     * Writes a {@link LocalDate} to the stream.
+     * Writes a {@code LocalDate} to the stream.
      *
      * @param date the date
      * @throws IOException if an I/O error occurs
@@ -49,7 +49,7 @@ public class BookerOutputStream extends DataOutputStream {
     }
 
     /**
-     * Writes a {@link Enum} constant to the stream.
+     * Writes an {@code Enum} constant to the stream.
      *
      * @param value the enum constant
      * @throws IOException if an I/O error occurs

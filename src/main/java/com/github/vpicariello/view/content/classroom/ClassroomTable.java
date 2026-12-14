@@ -17,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -165,7 +166,7 @@ public class ClassroomTable extends TableView<ClassroomTable.ClassroomRow> {
         TableColumn<ClassroomRow, Void> bookingsCol = createBookingsColumn();
         TableColumn<ClassroomRow, Void> actionsCol = createActionsColumn();
 
-        getColumns().addAll(idCol, nameCol, buildingCol, floorCol, capacityCol, bookingsCol, actionsCol);
+        getColumns().addAll(Arrays.asList(idCol, nameCol, buildingCol, floorCol, capacityCol, bookingsCol, actionsCol));
     }
 
     private TableColumn<ClassroomRow, String> createTextColumn(

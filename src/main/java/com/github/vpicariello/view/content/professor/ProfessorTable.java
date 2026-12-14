@@ -8,6 +8,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -72,7 +73,7 @@ public class ProfessorTable extends TableView<ProfessorTable.ProfessorRow> {
         TableColumn<ProfessorRow, Void> bookingsCol = createBookingsColumn();
         TableColumn<ProfessorRow, Void> actionsCol = createActionsColumn();
 
-        getColumns().addAll(surnameCol, nameCol, emailCol, bookingsCol, actionsCol);
+        getColumns().addAll(Arrays.asList(surnameCol, nameCol, emailCol, bookingsCol, actionsCol));
     }
 
     private TableColumn<ProfessorRow, String> createTextColumn(

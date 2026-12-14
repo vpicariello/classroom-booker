@@ -14,6 +14,10 @@ import org.jetbrains.annotations.NotNull;
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
 /**
  * Top search, filter, and action bar of the Classrooms section (UC1, UC4, FI1.11-FI1.17).
  *
@@ -52,10 +56,9 @@ public class ClassroomToolbar extends HBox {
         searchBox.setAlignment(Pos.CENTER_LEFT);
         searchBox.getStyleClass().add("classroom-search-box");
 
-        // Building filter (null represents "all buildings")
+        // Building filter (null represents "all buildings"; populated from active classrooms, FI1.14)
         this.buildingFilter = new ComboBox<>();
         buildingFilter.getItems().add(null);
-        buildingFilter.getItems().addAll(Building.VALUES);
         buildingFilter.setValue(null);
         buildingFilter.setPrefWidth(165);
         buildingFilter.getStyleClass().add("classroom-filter-combo");
@@ -111,6 +114,28 @@ public class ClassroomToolbar extends HBox {
                 }
             }
         };
+    }
+
+    /**
+     * Updates the selectable buildings in the filter combo box (FI1.14).
+     * <p>
+     * Preserves the current selection when still present among {@code buildings};
+     * otherwise resets the filter to all buildings ({@code null}).
+     *
+     * @param buildings Active buildings to display after the "all buildings" option.
+     */
+    public void setAvailableBuildings(@NotNull Collection<Building> buildings) {
+        List<Building> expected = new ArrayList<>(buildings.size() + 1);
+        expected.add(null);
+        expected.addAll(buildings);
+
+        if (buildingFilter.getItems().equals(expected)) {
+            return;
+        }
+
+        Building current = buildingFilter.getValue();
+        buildingFilter.getItems().setAll(expected);
+        buildingFilter.setValue((current != null && buildings.contains(current)) ? current : null);
     }
 
     /**

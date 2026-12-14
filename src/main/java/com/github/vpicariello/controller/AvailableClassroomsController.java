@@ -15,6 +15,8 @@ import java.time.format.ResolverStyle;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -75,11 +77,11 @@ public class AvailableClassroomsController {
     }
 
     /**
-     * Opens the dialog prefilled with the next available weekday and runs an initial search.
+     * Opens the dialog prefilled with the next available future weekday slot and runs an initial search.
      */
     public void openDialog() {
-        LocalDate defaultDate = getDefaultWeekday();
-        dialog.reset(defaultDate);
+        DefaultSlot slot = computeDefaultSlot();
+        dialog.reset(slot.date, slot.startHour, slot.endHour);
         handleSearch();
         pendingClassroom = null;
         dialog.showAndWait();
@@ -88,15 +90,45 @@ public class AvailableClassroomsController {
         }
     }
 
-    private LocalDate getDefaultWeekday() {
-        LocalDate today = LocalDate.now(archive.getClock());
-        if (today.getDayOfWeek() == DayOfWeek.SATURDAY) {
-            return today.plusDays(2);
+    private DefaultSlot computeDefaultSlot() {
+        LocalDateTime now = LocalDateTime.now(archive.getClock());
+        LocalDate today = now.toLocalDate();
+        DayOfWeek dow = today.getDayOfWeek();
+
+        if (dow == DayOfWeek.SATURDAY) {
+            return new DefaultSlot(today.plusDays(2), "09:00", "11:00");
         }
-        if (today.getDayOfWeek() == DayOfWeek.SUNDAY) {
-            return today.plusDays(1);
+        if (dow == DayOfWeek.SUNDAY) {
+            return new DefaultSlot(today.plusDays(1), "09:00", "11:00");
         }
-        return today;
+        if (now.toLocalTime().isBefore(LocalTime.of(9, 0))) {
+            return new DefaultSlot(today, "09:00", "11:00");
+        }
+
+        int nextQuarterMinutes = ((now.getHour() * 60 + now.getMinute()) / 15 + 1) * 15;
+        if (nextQuarterMinutes >= 20 * 60) {
+            LocalDate nextWeekday = (dow == DayOfWeek.FRIDAY) ? today.plusDays(3) : today.plusDays(1);
+            return new DefaultSlot(nextWeekday, "09:00", "11:00");
+        }
+
+        int endMinutes = Math.min(nextQuarterMinutes + 120, 20 * 60);
+        return new DefaultSlot(today, formatMinutes(nextQuarterMinutes), formatMinutes(endMinutes));
+    }
+
+    private static String formatMinutes(int totalMinutes) {
+        return String.format("%02d:%02d", totalMinutes / 60, totalMinutes % 60);
+    }
+
+    private static final class DefaultSlot {
+        private final LocalDate date;
+        private final String startHour;
+        private final String endHour;
+
+        private DefaultSlot(LocalDate date, String startHour, String endHour) {
+            this.date = date;
+            this.startHour = startHour;
+            this.endHour = endHour;
+        }
     }
 
     private void handleSearch() {

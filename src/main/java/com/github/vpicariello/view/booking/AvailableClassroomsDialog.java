@@ -11,6 +11,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -71,6 +72,9 @@ public class AvailableClassroomsDialog extends Dialog<Void>  {
         this.minCapacityField = new TextField();
         minCapacityField.setPromptText("Opzionale");
         minCapacityField.setPrefWidth(110);
+        minCapacityField.setTextFormatter(new TextFormatter<>(change ->
+                change.getControlNewText().matches("\\d{0,5}") ? change : null
+        ));
 
         this.searchButton = new Button("Cerca", new FontIcon(Feather.FTH_SEARCH));
         searchButton.getStyleClass().add("available-search-button");
@@ -111,6 +115,27 @@ public class AvailableClassroomsDialog extends Dialog<Void>  {
 
         getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         getDialogPane().setContent(content);
+
+        datePicker.getEditor().textProperty().addListener((obs, oldVal, newVal) -> {
+            if (errorLabel.isVisible()) {
+                setErrorMessage("");
+            }
+        });
+        startHourBox.valueProperty().addListener((obs, oldVal, newVal) -> {
+            if (errorLabel.isVisible()) {
+                setErrorMessage("");
+            }
+        });
+        endHourBox.valueProperty().addListener((obs, oldVal, newVal) -> {
+            if (errorLabel.isVisible()) {
+                setErrorMessage("");
+            }
+        });
+        minCapacityField.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (errorLabel.isVisible()) {
+                setErrorMessage("");
+            }
+        });
     }
 
     private void loadStylesheet(String path) {
@@ -202,10 +227,14 @@ public class AvailableClassroomsDialog extends Dialog<Void>  {
     }
 
     public void reset(LocalDate defaultDate) {
+        reset(defaultDate, "09:00", "11:00");
+    }
+
+    public void reset(LocalDate defaultDate, String defaultStartHour, String defaultEndHour) {
         datePicker.setValue(defaultDate);
         datePicker.getEditor().setText(defaultDate == null ? "" : DATE_FORMATTER.format(defaultDate));
-        startHourBox.setValue("09:00");
-        endHourBox.setValue("11:00");
+        startHourBox.setValue(startHourBox.getItems().contains(defaultStartHour) ? defaultStartHour : "09:00");
+        endHourBox.setValue(endHourBox.getItems().contains(defaultEndHour) ? defaultEndHour : "11:00");
         minCapacityField.setText("");
         setErrorMessage("");
         setStatusMessage("");

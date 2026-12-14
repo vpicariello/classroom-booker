@@ -6,7 +6,6 @@ import org.jetbrains.annotations.NotNull;
  * Filters values of type {@link T}.
  *
  * @author Vincenzo
- * @see FilteredIterator
  */
 @FunctionalInterface
 public interface Filter<T> {

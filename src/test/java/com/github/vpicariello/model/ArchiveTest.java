@@ -12,8 +12,13 @@ import com.github.vpicariello.persistence.PersistentFileStorage;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.*;
 import java.util.*;
 
@@ -389,7 +394,7 @@ class ArchiveTest {
     @Test
     void testNullArgumentsThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> new Archive(null));
-        assertThrows(IllegalArgumentException.class, () -> new Archive(clock, null));
+        assertThrows(IllegalArgumentException.class, () -> new Archive(clock, (File) null));
         assertThrows(IllegalArgumentException.class, () -> archive.getClassroom(null));
         assertThrows(IllegalArgumentException.class, () -> archive.addClassroom(null));
         assertThrows(IllegalArgumentException.class, () -> archive.updateClassroom(null));
@@ -402,6 +407,118 @@ class ArchiveTest {
         assertThrows(IllegalArgumentException.class, () -> archive.requestBooking((BookingGroup) null));
         assertThrows(IllegalArgumentException.class, () -> archive.findAvailableClassrooms(null, null));
         assertThrows(IllegalArgumentException.class, () -> archive.isValidEmailDomain(null));
+    }
+
+    @Test
+    void testClearArchiveAndDiscardOrphanedBookingsFI54FI56() throws Exception {
+        archive.addClassroom(new Classroom("F-01", "Aula F", Building.F, 0, 120));
+        archive.addClassroom(new Classroom("DEL-01", "Aula Cancellata", Building.A, 1, 50, true));
+        archive.addProfessor(new Professor("m.rossi@unisa.it", "Mario", "Rossi"));
+        archive.addProfessor(new Professor("del.prof@unisa.it", "Ex", "Docente", true));
+
+        // Valid booking (active classroom + active professor)
+        Booking validBooking = new SingleBooking(
+                "F-01", "m.rossi@unisa.it", THURSDAY,
+                BookingHour.fromTime(9, 0), BookingHour.fromTime(11, 0),
+                "Valida", ActivityType.LESSON
+        );
+        // Valid past booking referencing logically deleted classroom and professor (FI4.11)
+        Booking validDeletedRefs = new SingleBooking(
+                "DEL-01", "del.prof@unisa.it", MONDAY,
+                BookingHour.fromTime(8, 0), BookingHour.fromTime(10, 0),
+                "Storica", ActivityType.SEMINAR
+        );
+        // Orphaned booking referencing missing classroom
+        Booking missingClassroomBooking = new SingleBooking(
+                "MISSING-ROOM", "m.rossi@unisa.it", MONDAY,
+                BookingHour.fromTime(11, 0), BookingHour.fromTime(13, 0),
+                "Aula assente", ActivityType.EXAM
+        );
+        // Orphaned booking referencing missing professor
+        Booking missingProfessorBooking = new SingleBooking(
+                "F-01", "missing.prof@unisa.it", THURSDAY,
+                BookingHour.fromTime(14, 0), BookingHour.fromTime(16, 0),
+                "Docente assente", ActivityType.OTHER
+        );
+
+        archive.requestBooking(validBooking).apply();
+        archive.requestBooking(validDeletedRefs).apply();
+        archive.requestBooking(missingClassroomBooking).apply();
+        archive.requestBooking(missingProfessorBooking).apply();
+
+        assertTrue(archive.hasBookingsWithMissingClassroom());
+        assertTrue(archive.hasBookingsWithMissingProfessor());
+
+        // Recovery operations must not save to disk (FI5.10)
+        archive.failOnSave = true;
+        int discarded = archive.discardOrphanedBookings();
+        assertEquals(2, discarded);
+        assertFalse(archive.hasBookingsWithMissingClassroom());
+        assertFalse(archive.hasBookingsWithMissingProfessor());
+
+        List<Booking> remaining = collect(archive.findBookings(null));
+        assertEquals(2, remaining.size());
+        assertTrue(remaining.contains(validBooking));
+        assertTrue(remaining.contains(validDeletedRefs));
+
+        // Clear archive resets classrooms, professors, and bookings without touching disk
+        archive.clearArchive();
+        assertNull(archive.getClassroom("F-01", true));
+        assertNull(archive.getProfessor("m.rossi@unisa.it", true));
+        assertEquals(0, collect(archive.findBookings(null)).size());
+    }
+
+    @Test
+    void testLoadAllWithMissingCorruptedAndPartialArchive(@TempDir Path tempDir) throws Exception {
+        File folder = tempDir.toFile();
+
+        // Empty folder: all files missing -> no failed loads (FI5.3)
+        Archive emptyLoaded = new Archive(clock, folder);
+        assertTrue(emptyLoaded.loadAll().isEmpty());
+
+        // Populate and save a full archive
+        Archive writer = new Archive(clock, folder);
+        writer.addClassroom(new Classroom("F-01", "Aula Magna", Building.F, 0, 200));
+        writer.addProfessor(new Professor("m.rossi@unisa.it", "Mario", "Rossi"));
+        writer.setEmailDomain("unibo.it");
+        writer.requestBooking(new SingleBooking(
+                "F-01", "m.rossi@unisa.it", THURSDAY,
+                BookingHour.fromTime(9, 0), BookingHour.fromTime(11, 0),
+                "Lezione", ActivityType.LESSON
+        )).apply();
+
+        // Full valid load succeeds with empty failure list (FI5.1)
+        Archive validReloaded = new Archive(clock, folder);
+        assertTrue(validReloaded.loadAll().isEmpty());
+        assertNotNull(validReloaded.getClassroom("F-01"));
+        assertNotNull(validReloaded.getProfessor("m.rossi@unisa.it"));
+        assertEquals(1, collect(validReloaded.findBookings(null)).size());
+        assertEquals("unibo.it", validReloaded.getEmailDomain());
+
+        // Corrupt classrooms.bin -> FailedLoad for CLASSROOMS (non-missing)
+        Files.write(tempDir.resolve(Archive.StorageType.CLASSROOMS.getFileName()), new byte[]{1, 2, 3});
+        Archive corruptedReloaded = new Archive(clock, folder);
+        List<Archive.FailedLoad> corruptedFailures = corruptedReloaded.loadAll();
+        assertEquals(1, corruptedFailures.size());
+        assertEquals(Archive.StorageType.CLASSROOMS, corruptedFailures.get(0).getStorageType());
+        assertFalse(corruptedFailures.get(0).isMissingFile());
+        assertEquals(1, corruptedReloaded.discardOrphanedBookings());
+        assertEquals(0, collect(corruptedReloaded.findBookings(null)).size());
+
+        // Delete classrooms.bin while bookings.bin has bookings -> FailedLoad for CLASSROOMS (missing file, FI5.4)
+        Files.delete(tempDir.resolve(Archive.StorageType.CLASSROOMS.getFileName()));
+        Archive partialReloaded = new Archive(clock, folder);
+        List<Archive.FailedLoad> partialFailures = partialReloaded.loadAll();
+        assertEquals(1, partialFailures.size());
+        assertEquals(Archive.StorageType.CLASSROOMS, partialFailures.get(0).getStorageType());
+        assertTrue(partialFailures.get(0).isMissingFile());
+
+        // Null guards
+        assertThrows(IllegalArgumentException.class, () -> new Archive(clock, (File) null));
+        assertThrows(IllegalArgumentException.class, () -> new Archive.FailedLoad(null, new IOException()));
+        assertThrows(IllegalArgumentException.class, () -> new Archive.FailedLoad(Archive.StorageType.BOOKINGS, null));
+        assertTrue(new Archive.FailedLoad(Archive.StorageType.SETTINGS, new FileNotFoundException()).isMissingFile());
+        assertEquals("settings.txt", Archive.StorageType.SETTINGS.getFileName());
     }
 
     private void assertEmailError(String badEmail, InvalidEmailFormatException.Reason expectedReason) {

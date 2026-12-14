@@ -4,32 +4,38 @@ import com.github.vpicariello.controller.RootController;
 import com.github.vpicariello.model.Archive;
 import com.github.vpicariello.view.RootPane;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
+/**
+ * @brief Main JavaFX application entry point for ClassroomBooker (UC19).
+ */
 public class BookerApplication extends Application {
 
     private static final String STYLE_SHEET_PATH = "/styles/app.css";
 
-    private Archive archive;
-    private RootPane rootPane;
-    private RootController rootController;
-
+    /**
+     * @brief Initializes the application state, loads the archive through {@link RootController}, and shows the main window (UC19).
+     *
+     * @param stage Primary application stage.
+     * @throws Exception If loading required UI resources fails.
+     */
     @Override
     public void start(Stage stage) throws Exception {
-        this.archive = new Archive();
-        this.rootPane = new RootPane();
-        this.rootController = new RootController(archive, rootPane);
+        Archive archive = new Archive();
+        RootPane rootPane = new RootPane();
+        RootController rootController = new RootController(archive, rootPane);
 
-        // Load archive
-        loadArchive();
+        // Load archive and abort startup if operator chooses to exit on load error
+        if (!rootController.loadArchive()) {
+            Platform.exit();
+            return;
+        }
 
         // Load css
         URL css = getClass().getResource(STYLE_SHEET_PATH);
@@ -48,56 +54,6 @@ public class BookerApplication extends Application {
 
         // Update
         rootController.refresh();
-    }
-
-    /**
-     * Loads the archive and shows a dialog if something failed.
-     */
-    private List<FailedLoad> loadArchive() {
-        String[] names = {"professors", "classrooms", "bookings", "settings"};
-        ThrowingRunnable[] runnables = {
-                archive::loadProfessors,
-                archive::loadClassrooms,
-                archive::loadBookings,
-                archive::loadSettings,
-        };
-
-        List<FailedLoad> failed = new ArrayList<>();
-
-        // Load all
-        for (int i = 0; i < runnables.length; i++) {
-            ThrowingRunnable runnable = runnables[i];
-
-            try {
-                runnable.run();
-            } catch (FileNotFoundException ignored) {
-                // Don't report, file will be created when
-            } catch (IOException e) {
-                failed.add(new FailedLoad(names[i], e));
-            }
-        }
-
-        return failed;
-    }
-
-    /**
-     * Represents a storage that failed to load.
-     */
-    private static class FailedLoad {
-
-        private final String archiveName;
-        private final IOException exception;
-
-        private FailedLoad(String name, IOException exception) {
-            this.archiveName = name;
-            this.exception = exception;
-        }
-    }
-
-    private interface ThrowingRunnable {
-
-        void run() throws IOException;
-
     }
 
 }

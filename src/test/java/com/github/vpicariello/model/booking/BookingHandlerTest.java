@@ -346,4 +346,33 @@ public class BookingHandlerTest {
         assertTrue(handler.getBookings().isEmpty());
         assertTrue(handler.getBookingGroups().isEmpty());
     }
+
+    @Test
+    void testDiscardBookingsIfRemovesPastFutureAndGroupsFI56() throws IOException {
+        Booking past = single("F-01", "mario.rossi@unisa.it", MON_PAST, H08, H10);
+        Booking futureKeep = single("E-14", "mario.rossi@unisa.it", THU_FUTURE, H09, H11);
+        handler.requestBooking(past).apply();
+        handler.requestBooking(futureKeep).apply();
+
+        BookingGroup group = new BookingGroup("anna.verdi@unisa.it", "Corso", ActivityType.LESSON);
+        group.add("F-01", MON_PAST, H14, H16).apply();
+        group.add("E-14", MON_NEXT, H14, H16).apply();
+        handler.requestBooking(group).apply();
+
+        int discarded = handler.discardBookingsIf(b -> "F-01".equalsIgnoreCase(b.getClassroomId()));
+        assertEquals(2, discarded);
+        assertFalse(handler.getBookings().contains(past));
+        assertTrue(handler.getBookings().contains(futureKeep));
+        assertEquals(1, group.getBookings().size());
+        assertEquals(1, handler.getBookingGroups().size());
+
+        // Discarding remaining occurrence removes the empty group as well
+        int discardedRemainingGroup = handler.discardBookingsIf(b -> "anna.verdi@unisa.it".equalsIgnoreCase(b.getProfessorEmail()));
+        assertEquals(1, discardedRemainingGroup);
+        assertEquals(0, group.getBookings().size());
+        assertTrue(handler.getBookingGroups().isEmpty());
+        assertEquals(1, handler.getBookings().size());
+
+        assertThrows(IllegalArgumentException.class, () -> handler.discardBookingsIf(null));
+    }
 }

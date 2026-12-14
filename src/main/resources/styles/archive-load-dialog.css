@@ -1,0 +1,106 @@
+.label {
+    -fx-font-family: "Inter", "Regular", sans-serif;
+    -fx-font-weight: normal;
+    -fx-font-style: normal;
+}
+
+.dialog-pane {
+    -fx-background-color: #f1f1f1;
+}
+
+.confirm-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.field-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}
+
+.description {
+    -fx-font-size: 13px;
+    -fx-text-fill: #475569;
+}
+
+.warning-icon {
+    -fx-icon-color: #bf1c1c;
+    -fx-icon-size: 24;
+}
+
+.failed-list-box {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d4d8e0;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1.5px;
+    -fx-padding: 10 12;
+}
+
+.failed-item {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.settings-banner {
+    -fx-background-color: #eff6ff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #bfdbfe;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 10 12;
+    -fx-font-size: 13px;
+    -fx-text-fill: #1e3a8a;
+}
+
+.warning-banner {
+    -fx-background-color: #fef2f2;
+    -fx-background-radius: 8px;
+    -fx-border-color: #fecaca;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 10 12;
+    -fx-font-size: 13px;
+    -fx-text-fill: #991b1b;
+}
+
+.button {
+    -fx-background-radius: 8px;
+    -fx-background-insets: 0;
+    -fx-font-size: 13px;
+}
+
+.cancel-button {
+    -fx-padding: 10 18;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #c5cbd5;
+    -fx-border-radius: 6px;
+    -fx-border-width: 2px;
+    -fx-text-fill: #0f172a;
+    -fx-font-weight: bold;
+}
+
+.secondary-action-button {
+    -fx-padding: 10 18;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #2b5b84;
+    -fx-border-radius: 6px;
+    -fx-border-width: 2px;
+    -fx-text-fill: #2b5b84;
+    -fx-font-weight: bold;
+}
+
+.save-button {
+    -fx-padding: 12 20;
+    -fx-background-color: #2b5b84;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+}
+
+.button:hover {
+    /*noinspection CssInvalidFunction*/
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.08), 99999, 0.5, 0, 0);
+}

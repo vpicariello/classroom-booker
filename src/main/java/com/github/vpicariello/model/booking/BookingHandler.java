@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Central manager for classroom bookings, recurring series, conflict detection, querying, and cancellation (BF3, BF4, FI1.9, FI2.8, FI3.1-FI3.14, FI4.1-FI4.11).
@@ -453,6 +454,40 @@ public class BookingHandler {
 
         BookingList list = professorBookings.get(normalizeKey(professorEmail));
         return removeFutureFromList(list);
+    }
+
+    /**
+     * Removes all bookings (including past ones and series occurrences) matching {@code predicate}.
+     *
+     * Used during startup recovery (FI5.6) to discard bookings referencing missing classrooms
+     * or professors, bypassing the future-only restriction of {@link #removeBooking(Booking)}.
+     * Empty recurring groups are automatically removed.
+     *
+     * @param predicate Predicate identifying bookings to discard.
+     * @return Number of discarded bookings.
+     *
+     * @pre {@code predicate != null}.
+     * @post No booking satisfying {@code predicate} remains registered; internal invariants hold.
+     *
+     * @throws IllegalArgumentException If {@code predicate} is null.
+     */
+    public int discardBookingsIf(@NotNull Predicate<Booking> predicate) {
+        if (predicate == null) {
+            throw new IllegalArgumentException("predicate must not be null.");
+        }
+
+        List<Booking> toRemove = new ArrayList<>();
+        for (Booking booking : bookings) {
+            if (predicate.test(booking)) {
+                toRemove.add(booking);
+            }
+        }
+
+        for (Booking booking : toRemove) {
+            unregisterBooking(booking);
+        }
+
+        return toRemove.size();
     }
 
     /**

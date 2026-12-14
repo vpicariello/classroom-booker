@@ -62,6 +62,8 @@ public class BookerApplication extends Application {
         stage.setScene(scene);
         stage.setWidth(1200);
         stage.setHeight(800);
+        stage.setMinWidth(1000);
+        stage.setMinHeight(680);
         stage.show();
 
         // Update

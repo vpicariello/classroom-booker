@@ -26,6 +26,7 @@ import javafx.scene.control.Label;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -72,6 +73,8 @@ public class BookingCalendarPane extends VBox {
 
     //Header label displaying the current month and year (e.g., "Dicembre 2026").
     private final Label monthLabel;
+    //Quick-jump button returning the calendar to the current month.
+    private final Button todayButton;
     //Clipped container holding the currently visible days grid (and the incoming grid during slide animations).
     private final StackPane gridViewport;
     //Current 6x7 grid containing the 42 day cells.
@@ -98,6 +101,7 @@ public class BookingCalendarPane extends VBox {
         this.cellFactory = Objects.requireNonNull(cellFactory, "cellFactory must not be null");
 
         this.monthLabel = new Label();
+        this.todayButton = new Button("Oggi");
 
         getStyleClass().add("calendar-pane");
         setSpacing(8);
@@ -194,6 +198,15 @@ public class BookingCalendarPane extends VBox {
             }
         });
 
+        todayButton.getStyleClass().add("calendar-today-button");
+        todayButton.setMinWidth(Region.USE_PREF_SIZE);
+        todayButton.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                navigateToMonth(getTodayMonth());
+            }
+        });
+
         FontIcon iconNext = new FontIcon(Feather.FTH_ARROW_RIGHT);
         iconNext.setIconSize(18);
 
@@ -206,6 +219,11 @@ public class BookingCalendarPane extends VBox {
             }
         });
 
+        HBox rightControls = new HBox(8, todayButton, nextBtn);
+        rightControls.setAlignment(Pos.CENTER_RIGHT);
+        rightControls.setPickOnBounds(false);
+        rightControls.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+
         StackPane.setAlignment(prevBtn, Pos.CENTER_LEFT);
         StackPane.setMargin(prevBtn, new Insets(12, 0, 12, 16));
 
@@ -213,10 +231,10 @@ public class BookingCalendarPane extends VBox {
         StackPane.setAlignment(monthLabel, Pos.CENTER);
         StackPane.setMargin(monthLabel, new Insets(12, 8, 12, 8));
 
-        StackPane.setAlignment(nextBtn, Pos.CENTER_RIGHT);
-        StackPane.setMargin(nextBtn, new Insets(12, 16, 12, 0));
+        StackPane.setAlignment(rightControls, Pos.CENTER_RIGHT);
+        StackPane.setMargin(rightControls, new Insets(12, 16, 12, 0));
 
-        StackPane header = new StackPane(prevBtn, monthLabel, nextBtn);
+        StackPane header = new StackPane(prevBtn, monthLabel, rightControls);
         header.getStyleClass().add("calendar-header");
         return header;
     }
@@ -277,21 +295,35 @@ public class BookingCalendarPane extends VBox {
 
     //Moves the displayed month forward or backward by deltaMonths.
     private void navigateByMonths(int deltaMonths) {
-        if (isAnimating || currentMonth.get() == null) {
+        if (currentMonth.get() == null) {
             return;
         }
-        YearMonth target = currentMonth.get().plusMonths(deltaMonths);
+        navigateToMonth(currentMonth.get().plusMonths(deltaMonths));
+    }
+
+    //Moves the displayed month directly to targetMonth with the appropriate slide direction.
+    private void navigateToMonth(YearMonth targetMonth) {
+        if (isAnimating || currentMonth.get() == null || targetMonth == null || targetMonth.equals(currentMonth.get())) {
+            return;
+        }
+        int direction = targetMonth.compareTo(currentMonth.get()) > 0 ? 1 : -1;
         suppressMonthListener = true;
-        currentMonth.set(target);
+        currentMonth.set(targetMonth);
         suppressMonthListener = false;
 
         //Animate only if the calendar is visible on screen (width > 0); otherwise (e.g., on startup or while hidden) update immediately.
         if (gridViewport.getWidth() > 0) {
-            animateMonthChange(target, deltaMonths > 0 ? 1 : -1);
+            animateMonthChange(targetMonth, direction);
         } else {
-            updateMonthLabel(target);
-            populateGrid(daysGrid, target);
+            updateMonthLabel(targetMonth);
+            populateGrid(daysGrid, targetMonth);
         }
+    }
+
+    //Returns the current calendar month using clockSupplier when configured.
+    private YearMonth getTodayMonth() {
+        Clock clock = clockSupplier != null ? clockSupplier.get() : null;
+        return clock != null ? YearMonth.now(clock) : YearMonth.now();
     }
 
     //Slides out the current month grid and slides in the new month grid (+1 next, -1 previous).
@@ -334,6 +366,7 @@ public class BookingCalendarPane extends VBox {
         String formatted = ym.format(fmt);
         formatted = Character.toUpperCase(formatted.charAt(0)) + formatted.substring(1);
         monthLabel.setText(formatted);
+        todayButton.setDisable(ym.equals(getTodayMonth()));
     }
 
     //Fills a 6x7 grid with 42 CalendarCells starting from the Monday of the first visible week.
@@ -407,5 +440,8 @@ public class BookingCalendarPane extends VBox {
     public void setClockSupplier(Supplier<Clock> clockSupplier) {
         this.clockSupplier = clockSupplier;
         refreshCells();
+        if (currentMonth.get() != null) {
+            todayButton.setDisable(currentMonth.get().equals(getTodayMonth()));
+        }
     }
 }

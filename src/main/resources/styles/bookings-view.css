@@ -529,6 +529,32 @@
     -fx-background-color: #f3f4f6;
 }
 
+.calendar-today-button {
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-max-height: 36px;
+    -fx-padding: 0 14;
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 999px;
+    -fx-background-insets: 0;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 999px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.calendar-today-button:hover {
+    -fx-background-color: #f3f4f6;
+}
+
+.calendar-today-button:disabled {
+    -fx-opacity: 0.45;
+}
+
 .calendar-days-grid {
     -fx-background-color: #d8dce3;
 }

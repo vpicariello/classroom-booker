@@ -79,14 +79,17 @@ public class ArchiveLoadErrorDialog extends Dialog<ArchiveLoadErrorDialog.Recove
 
         Button exitButton = (Button) getDialogPane().lookupButton(exitType);
         exitButton.getStyleClass().add("cancel-button");
+        exitButton.setMinWidth(Region.USE_PREF_SIZE);
         ButtonBar.setButtonUniformSize(exitButton, false);
 
         Button emptyButton = (Button) getDialogPane().lookupButton(emptyType);
         emptyButton.getStyleClass().add("secondary-action-button");
+        emptyButton.setMinWidth(Region.USE_PREF_SIZE);
         ButtonBar.setButtonUniformSize(emptyButton, false);
 
         Button readableButton = (Button) getDialogPane().lookupButton(readableType);
         readableButton.getStyleClass().add("save-button");
+        readableButton.setMinWidth(Region.USE_PREF_SIZE);
         ButtonBar.setButtonUniformSize(readableButton, false);
 
         FontIcon warningIcon = new FontIcon(Feather.FTH_ALERT_TRIANGLE);
@@ -94,6 +97,7 @@ public class ArchiveLoadErrorDialog extends Dialog<ArchiveLoadErrorDialog.Recove
 
         Label titleLabel = new Label("Impossibile caricare alcuni file all'avvio");
         titleLabel.setWrapText(true);
+        titleLabel.setMinHeight(Region.USE_PREF_SIZE);
         titleLabel.getStyleClass().add("confirm-title");
 
         HBox header = new HBox(12, warningIcon, titleLabel);
@@ -103,6 +107,7 @@ public class ArchiveLoadErrorDialog extends Dialog<ArchiveLoadErrorDialog.Recove
                 "I seguenti dati salvati su file risultano parzialmente mancanti o non leggibili:"
         );
         subtitleLabel.setWrapText(true);
+        subtitleLabel.setMinHeight(Region.USE_PREF_SIZE);
         subtitleLabel.getStyleClass().add("description");
 
         VBox failedListBox = new VBox(6);
@@ -110,12 +115,13 @@ public class ArchiveLoadErrorDialog extends Dialog<ArchiveLoadErrorDialog.Recove
         for (String entry : failedEntries) {
             Label itemLabel = new Label("• " + entry);
             itemLabel.setWrapText(true);
+            itemLabel.setMinHeight(Region.USE_PREF_SIZE);
             itemLabel.getStyleClass().add("failed-item");
             failedListBox.getChildren().add(itemLabel);
         }
 
         VBox content = new VBox(12, header, subtitleLabel, failedListBox);
-        content.setPadding(new Insets(12, 16, 6, 16));
+        content.setPadding(new Insets(16, 20, 8, 20));
         content.setPrefWidth(640);
         content.setMinHeight(Region.USE_PREF_SIZE);
 
@@ -124,6 +130,7 @@ public class ArchiveLoadErrorDialog extends Dialog<ArchiveLoadErrorDialog.Recove
                     "Configurazione non leggibile o non valida: continuando verrà utilizzato il dominio email istituzionale predefinito (unisa.it)."
             );
             settingsLabel.setWrapText(true);
+            settingsLabel.setMinHeight(Region.USE_PREF_SIZE);
             settingsLabel.getStyleClass().add("settings-banner");
             content.getChildren().add(settingsLabel);
         }
@@ -136,13 +143,16 @@ public class ArchiveLoadErrorDialog extends Dialog<ArchiveLoadErrorDialog.Recove
                         + "sostituiranno i file esistenti al primo salvataggio.";
         Label warningLabel = new Label(warningText);
         warningLabel.setWrapText(true);
+        warningLabel.setMinHeight(Region.USE_PREF_SIZE);
         warningLabel.getStyleClass().add("warning-banner");
         content.getChildren().add(warningLabel);
 
         Label choicePrompt = new Label("Scegli come procedere:");
+        choicePrompt.setMinHeight(Region.USE_PREF_SIZE);
         choicePrompt.getStyleClass().add("field-label");
         content.getChildren().add(choicePrompt);
 
+        getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         getDialogPane().setContent(content);
 
         setResultConverter(buttonType -> {

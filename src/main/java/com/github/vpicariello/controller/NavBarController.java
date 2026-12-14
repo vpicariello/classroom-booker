@@ -63,11 +63,6 @@ public class NavBarController {
                 throw new AssertionError();
             }
 
-            //noinspection StatementWithEmptyBody
-            if (root.getCurrentContentPane() == newPane) {
-                //todo: reset pane
-            }
-
             root.setContentPane(newPane);
             root.getPageTitle().getLabel().setText(button.getText());
         });

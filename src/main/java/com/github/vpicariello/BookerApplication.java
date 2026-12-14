@@ -13,6 +13,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -37,6 +38,7 @@ public class BookerApplication extends Application {
      */
     @Override
     public void start(Stage stage) throws Exception {
+        Locale.setDefault(Locale.ITALY);
         Archive archive = new Archive();
         RootPane rootPane = new RootPane();
         RootController rootController = new RootController(archive, rootPane);

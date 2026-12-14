@@ -48,7 +48,8 @@ public class Classroom implements Comparable<Classroom> {
      * @param name     Classroom name.
      * @param building Campus building.
      * @param floor    Floor number.
-     * @param capacity Maximum seat capacity (`> 0`, FI1.4).
+     * @param capacity Maximum seat capacity ({@code > 0}, FI1.4).
+     * @param deleted  Logical deletion flag ({@code true} if kept only for past bookings history).
      *
      * @pre `id` and `name` are non-null and non-blank, `id` matches the admitted code format (FI1.3),
      *      `building != null` and `capacity > 0` (FI1.4).
@@ -76,7 +77,7 @@ public class Classroom implements Comparable<Classroom> {
      * @param name     Classroom name.
      * @param building Campus building.
      * @param floor    Floor number.
-     * @param capacity Maximum seat capacity (`> 0`, FI1.4).
+     * @param capacity Maximum seat capacity ({@code > 0}, FI1.4).
      *
      * @pre `id` and `name` are non-null and non-blank, `id` matches the admitted code format (FI1.3),
      *      `building != null` and `capacity > 0` (FI1.4).

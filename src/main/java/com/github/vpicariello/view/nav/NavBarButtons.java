@@ -47,7 +47,7 @@ public class NavBarButtons extends VBox {
         });
 
         this.bookingButton = addButton("Prenotazioni", Feather.FTH_CALENDAR);
-        this.professorButton = addButton("Professori", Feather.FTH_USERS);
+        this.professorButton = addButton("Docenti", Feather.FTH_USERS);
         this.classroomButton = addButton("Aule", Feather.FTH_MONITOR);
 
         toggleGroup.selectToggle(bookingButton);

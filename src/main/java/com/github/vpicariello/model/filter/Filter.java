@@ -3,7 +3,7 @@ package com.github.vpicariello.model.filter;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Filters values of type {@link T}.
+ * Filters values of type {@code T}.
  *
  * @author Vincenzo
  */
@@ -15,7 +15,7 @@ public interface Filter<T> {
      * filters passed as arguments.
      *
      * @param filters the filters
-     * @param <T>     the type
+     * @tparam T      the type
      * @return the new filter
      * @pre all of the filters != null
      * @post the filter is the logic AND of the filter arguments
@@ -38,7 +38,7 @@ public interface Filter<T> {
      * filters passed as arguments.
      *
      * @param filters the filters
-     * @param <T>     the type
+     * @tparam T      the type
      * @return the new filter
      * @pre all of the filters != null
      * @post the filter is the logic OR of the filter arguments
@@ -61,7 +61,7 @@ public interface Filter<T> {
      * original filter.
      *
      * @param filter the filter
-     * @param <T>    the filter type
+     * @tparam T     the filter type
      * @return the opposite filter
      * @pre filter != null
      * @post the filter is the logic NOT of the filter argument

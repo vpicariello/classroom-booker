@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 /**
  * Handles the serialization of the {@link Settings}.
  * <p>
- * The serialization happens in plain text through {@link BufferedWriter} and {@link BufferedReader}.
+ * The serialization happens in plain text through {@code BufferedWriter} and {@code BufferedReader}.
  *
  * @author Vincenzo
  */

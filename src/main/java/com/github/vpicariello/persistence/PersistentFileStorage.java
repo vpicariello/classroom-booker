@@ -17,7 +17,7 @@ public abstract class PersistentFileStorage implements PersistentStorage {
      * Executes a bulk write using all storages passed as arguments.
      * <p>
      * The bulk write executes a best-effort atomic write, i.e. either all writes happen or,
-     * if an {@link IOException} is raised, no write happens and the storage state is unchanged;
+     * if an {@code IOException} is raised, no write happens and the storage state is unchanged;
      * however, if a rollback fails the files may not be restored correctly, but {@code .bak} files
      * are kept on the disk in case of a failure to restore the data manually.
      *

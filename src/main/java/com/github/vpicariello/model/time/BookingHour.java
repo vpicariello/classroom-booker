@@ -11,7 +11,7 @@ import java.util.*;
  * of {@code 15} minutes ({@link #MINUTES_INCREMENT}). Objects of this class cannot be instantiated directly
  * from outside ({@code BookingHour(int, int)} is private); pre-created instances are exposed
  * in the read-only list {@link #HOURS} and retrieved through static factory and search methods
- * such as {@link #fromString(String)}, {@link #fromTime(int, int)}, and {@link #allMatching(String)}.
+ * such as {@code fromString(String)}, {@code fromTime(int, int)}, and {@code allMatching(String)}.
  * <p>
  * The natural ordering of the class is strictly chronological in ascending order
  * (e.g., {@code 8:00} comes before {@code 9:00}).
@@ -78,13 +78,13 @@ public class BookingHour implements Comparable<BookingHour> {
     }
 
     /**
-     * @brief Returns an {@link Iterator} over all valid {@link BookingHour}s matching the input prefix in ascending order.
+     * @brief Returns an {@code Iterator} over all valid {@link BookingHour}s matching the input prefix in ascending order.
      *
      * A {@link BookingHour} matches if its {@code display} string starts with {@code string} (including
      * matching without a colon where supported).
      *
      * @param string Prefix string to match against valid booking hours.
-     * @return An {@link Iterator} yielding matching {@link BookingHour} instances in chronological order.
+     * @return An {@code Iterator} yielding matching {@link BookingHour} instances in chronological order.
      *
      * @pre {@code string != null}.
      * @post The returned iterator traverses matching elements without altering {@link #HOURS}.

@@ -64,7 +64,7 @@ public class Settings {
      * does not start or end with '.' and has no consecutive '.' (FI5.7)
      *
      * @param domain the domain
-     * @return {@code} true if valid
+     * @return {@code true} if valid
      */
     public boolean isEmailDomainFormatValid(@NotNull String domain) {
         return EMAIL_DOMAIN_PATTERN.matcher(domain).matches();

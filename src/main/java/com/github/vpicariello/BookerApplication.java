@@ -6,9 +6,12 @@ import com.github.vpicariello.view.RootPane;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.util.Objects;
 
@@ -18,6 +21,13 @@ import java.util.Objects;
 public class BookerApplication extends Application {
 
     private static final String STYLE_SHEET_PATH = "/styles/app.css";
+    private static final String WINDOW_TITLE = "ClassroomBooker";
+    private static final String[] ICON_PATHS = {
+            "/icons/icon-16.png",
+            "/icons/icon-32.png",
+            "/icons/icon-64.png",
+            "/icons/icon-128.png"
+    };
 
     /**
      * @brief Initializes the application state, loads the archive through {@link RootController}, and shows the main window (UC19).
@@ -47,6 +57,8 @@ public class BookerApplication extends Application {
         Scene scene = new Scene(rootPane);
         scene.getStylesheets().add(Objects.requireNonNull(css).toExternalForm());
 
+        stage.setTitle(WINDOW_TITLE);
+        loadIcons(stage);
         stage.setScene(scene);
         stage.setWidth(1200);
         stage.setHeight(800);
@@ -56,4 +68,20 @@ public class BookerApplication extends Application {
         rootController.refresh();
     }
 
+    /**
+     * Loads the application icons into the given {@code stage}.
+     *
+     * @param stage primary application stage
+     */
+    private void loadIcons(Stage stage) {
+        for (String path : ICON_PATHS) {
+            try (InputStream stream = getClass().getResourceAsStream(path)) {
+                if (stream != null) {
+                    stage.getIcons().add(new Image(stream));
+                }
+            } catch (IOException ignored) {
+                // Skip unreadable icon resource and keep startup resilient
+            }
+        }
+    }
 }
